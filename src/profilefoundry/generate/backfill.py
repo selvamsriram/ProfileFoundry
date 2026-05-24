@@ -79,12 +79,17 @@ def backfill_events(
     today: Optional[date] = None,
     rng: Optional[random.Random] = None,
     spouse_lookup: Optional[dict] = None,
+    marriage_date_lookup: Optional[dict] = None,
 ) -> list[Event]:
     """Produce a chronological event list for ``person``.
 
     ``spouse_lookup`` (optional) maps ``spouse_profile_id → "Given Family"``
     so marriage events can carry the resolved spouse name instead of the
     "(redacted)" placeholder. Resolves PF-050.
+
+    ``marriage_date_lookup`` (optional) maps a frozenset of two spouse
+    profile_ids → shared marriage date. When provided, both spouses get the
+    same marriage event date. Resolves PF-064 (asymmetric marriage dates).
     """
     today = today or date.today()
     if rng is None:
@@ -120,16 +125,22 @@ def backfill_events(
 
     # --- 3. Marriage (snapshot-time, not historical) ---
     if person.identity.marital_status == "Married" and person.family.spouse:
-        # Marriage date approximated 1-15 years before today.
-        years_back = rng.randint(1, 15)
-        try:
-            m_date = date(today.year - years_back, today.month, min(today.day, 28))
-        except ValueError:
-            m_date = date(today.year - years_back, today.month, 28)
-        # Don't backdate to before the younger partner could have been 18.
-        floor = date(person.identity.dob.year + 18, 1, 1)
-        if m_date < floor:
-            m_date = floor
+        # PF-064: shared marriage date with spouse when available
+        key = frozenset({person.profile_id, person.family.spouse})
+        if marriage_date_lookup and key in marriage_date_lookup:
+            m_date = marriage_date_lookup[key]
+        else:
+            # Independent sampling (only happens when called outside the
+            # household orchestrator, where there's no spouse to align with).
+            years_back = rng.randint(1, 15)
+            try:
+                m_date = date(today.year - years_back, today.month, min(today.day, 28))
+            except ValueError:
+                m_date = date(today.year - years_back, today.month, 28)
+            # Don't backdate to before the younger partner could have been 18.
+            floor = date(person.identity.dob.year + 18, 1, 1)
+            if m_date < floor:
+                m_date = floor
         resolved_spouse_name = "(unknown)"
         if spouse_lookup and person.family.spouse and person.family.spouse in spouse_lookup:
             resolved_spouse_name = spouse_lookup[person.family.spouse]

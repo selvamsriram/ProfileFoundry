@@ -1,0 +1,25 @@
+{
+  "_meta": {
+    "locale": "PH",
+    "description": "Common Philippine surnames. Resolves PF-068 surname half.",
+    "source": "PSA 2020 surname-frequency tabulation + Forbes / Esquire PH lists.",
+    "notes": "Spanish-origin surnames dominate (legacy of 1849 Clavería decree); regional indigenous surnames included."
+  },
+  "surnames": [
+    "Dela Cruz", "Cruz", "Reyes", "Santos", "Garcia", "Mendoza", "Torres", "Tomas",
+    "Andrada", "Bautista", "Castillo", "Aquino", "Diaz", "Flores", "Gonzales", "Hernandez",
+    "Ramos", "Rivera", "Soriano", "Villanueva", "Lopez", "Martinez", "Mercado", "Navarro",
+    "Pascual", "Pineda", "Salazar", "Tan", "Lim", "Yap", "Sy", "Co",
+    "Magbanua", "Magsaysay", "Marcos", "Macapagal", "Aguilar", "Aguinaldo", "Quirino",
+    "Roxas", "Macaraeg", "Romualdez", "Quezon", "Lualhati", "Pangilinan", "Buenaventura",
+    "Manalo", "Manansala", "Manuel", "Velasco", "Velasquez", "Padilla", "Palacios",
+    "Concepcion", "Cabrera", "Sanchez", "Aguilar", "Alvarez", "Castro", "De Leon",
+    "Del Rosario", "Domingo", "Esguerra", "Estrada", "Fajardo", "Francisco", "Galang",
+    "Gatchalian", "Gonzaga", "Guevara", "Herrera", "Ibanez", "Lazaro", "Llanes",
+    "Macaraig", "Maglaya", "Magsino", "Mallari", "Marquez", "Mojica", "Monteverde",
+    "Nava", "Ocampo", "Olivares", "Orellana", "Padua", "Pagulayan", "Pangan",
+    "Paredes", "Pelaez", "Perez", "Quintos", "Recto", "Robles", "Sandoval",
+    "Santiago", "Tagle", "Tamayo", "Tolentino", "Trinidad", "Uy", "Vega", "Vergara",
+    "Villamor", "Villar", "Yulo", "Zaragoza", "Zubiri"
+  ]
+}

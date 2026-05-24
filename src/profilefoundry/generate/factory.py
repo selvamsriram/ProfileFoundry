@@ -113,7 +113,7 @@ def make_person(
 
     # --- 2. names ---
     given = identity.sample_given_name(fake, sex, locale=locale, dob=dob, rng=rng)
-    birth_surname = hint.shared_surname if (hint and hint.shared_surname) else identity.sample_family_name(fake)
+    birth_surname = hint.shared_surname if (hint and hint.shared_surname) else identity.sample_family_name(fake, locale=locale, rng=rng)
     # PF-052: sample middle names with locale convention.
     father_given_for_middle = getattr(hint, "father_given_name", None) if hint else None
     mother_maiden_for_middle = getattr(hint, "mother_maiden_surname", None) if hint else None
@@ -139,7 +139,7 @@ def make_person(
         current_surname = hint.shared_surname
     else:
         spouse_surname = (
-            hint.spouse_birth_surname if (hint and hint.spouse_birth_surname) else identity.sample_family_name(fake)
+            hint.spouse_birth_surname if (hint and hint.spouse_birth_surname) else identity.sample_family_name(fake, locale=locale, rng=rng)
         )
         current_surname = identity.apply_surname_change(
             rng,
@@ -380,9 +380,25 @@ def _make_completion_date(
     min_age = MIN_AGE_FOR_LEVEL.get(degree, 18)  # type: ignore[arg-type]
 
     # PF-019: completion year cannot be before (dob.year + min_age).
-    # The historical formula ``today.year - max(0, age - 22)`` placed recent
-    # grads at age 22 regardless of degree; tighten by using ``min_age``.
-    completion_year = max(dob.year + min_age, today.year - max(0, age - min_age))
+    # PF-066: widen the age-at-completion distribution. Real-world degree
+    # completion spans a long tail — many people finish later than the
+    # nominal minimum age (e.g., 15% of Bachelor's holders graduate at 26+).
+    # Sample an extra "late completion" offset 0-6 years (triangular peaked
+    # at +0 — most people graduate on time).
+    earliest_year = dob.year + min_age
+    latest_year = today.year - 1  # cap at last year (avoid future dates)
+    if earliest_year > latest_year:
+        # Person isn't old enough to have completed this degree yet
+        return None
+    # Triangular peaked at the nominal-completion year (earliest_year + 0),
+    # ranging up to +6 years late (or to latest_year, whichever is smaller).
+    on_time_year = earliest_year
+    late_cap = min(earliest_year + 6, latest_year)
+    if late_cap <= on_time_year:
+        completion_year = on_time_year
+    else:
+        completion_year = int(round(rng.triangular(on_time_year, late_cap, on_time_year)))
+    completion_year = max(earliest_year, min(completion_year, latest_year))
 
     # PF-034: completion must not be in the future. If the only valid year
     # is after today, drop the record entirely (person is still in school).

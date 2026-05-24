@@ -5,8 +5,9 @@ generator. Every section pairs a feature with **the exact command to run**
 and **what to check in the output**.
 
 The current build:
-* **60/60 known realism bugs fixed** (see `notes/BUGS.tsv`)
-* **65/65 automated tests pass** (`pytest tests/`)
+* **72/72 known realism bugs fixed** (see `notes/BUGS.tsv`)
+* **70/70 automated tests pass** (`pytest tests/`)
+* **Adults-only** — generator never produces a profile under age 18 (F9 design decision)
 * **100K-profile run in 67 s** single-threaded (~1490 profiles/s)
 * **KS gaps 0.03–0.10** vs reference distributions on US/UK/IN/CA/AU
 * **100% consistency rate** in household-mode
@@ -157,7 +158,7 @@ your editor and walk through:
 | `given_name` | Locale-appropriate. For IN, varies by decade of birth (pre-1960 → Lakshmi, 2010s → Aaradhya). |
 | `family_name` | Surname consistent across household members in `couple_with_children`. |
 | `middle_names` | ~65–80% have at least one. For IN children in a household, middle name = father's given name. |
-| `dob` | Year ≤ today's year; age ≤ 80 (MAX_AGE cap). |
+| `dob` | Age is always **between 18 and 80** (MIN_AGE/MAX_AGE — adults only, F9). |
 | `gender` | 4 values: Male, Female, Non-Binary, Other. For Non-Binary, given name should be unisex (Hayden, Logan, Charlie, …). |
 | `race_ethnicity` | US: ACS 6-band; UK: ONS 5-band; null elsewhere by design. |
 | `marital_status` | Locale-aware minimum-marriage-age enforced (IN: 18F/21M). Cohabiting only for 18+. |
@@ -168,12 +169,12 @@ your editor and walk through:
 ### 4.4 `contact`
 | Field | Check |
 |---|---|
-| `personal_email` | Lowercase, locale-appropriate domain (yahoo.co.uk for UK, rediffmail.com for IN, etc.). Absent for under-12s. |
+| `personal_email` | Lowercase, locale-appropriate domain (yahoo.co.uk for UK, rediffmail.com for IN, etc.). |
 | `work_email` | Domain matches `employment[0].employer_name` (e.g., employer "Ortiz-Green" → "ortiz-green.ca"). Locale TLD ~80% (.co.uk, .com.au, .co.in, .ca, .com.ph), .com otherwise. |
-| `phone_mobile` | Starts with `+<CC>` followed by digits. No extensions. Absent for under-10s. |
+| `phone_mobile` | Starts with `+<CC>` followed by digits. No extensions. PH always `+639XX`; IE always `+3538X`. |
 | `phone_home` | Same +CC format. Optional. |
 | `phone_work` | Same +CC format. May include `xNNN` extension. Only when employed. |
-| `social_handles` | Object keyed by platform. **No TikTok for IN profiles.** LinkedIn only for 16+. |
+| `social_handles` | Object keyed by platform. **No TikTok for IN profiles.** |
 
 ### 4.5 `addresses` — list (currently always length 1)
 | Field | Check |
@@ -203,10 +204,10 @@ your editor and walk through:
 ### 4.8 `finance`
 | Field | Check |
 |---|---|
-| `finance_status` | `None` for minors and zero-income adults; one of 5 tiers otherwise. |
+| `finance_status` | `None` for zero-income adults; one of 5 tiers otherwise. |
 | `annual_income.amount` | In local currency; matches `employment[0].salary.amount` for employed adults. **Non-zero for retirees** (pension based on education-tier final-career salary). |
 | `net_worth.amount` | Scales with `age × tier × savings_rate`. Can be slightly negative for young adults (debt). |
-| `credit_score` | `None` for under-22 (under-21 US/UK/CA/AU/NZ/IE) and zero-income adults without prior career. Otherwise: |
+| `credit_score` | `None` for under-22 IN, under-21 US/UK/CA/AU/NZ/IE, and zero-income adults without prior career. Otherwise: |
 | `credit_score_scale` | US/CA/AU/PH: `FICO-300-850`; UK: `UK-Experian-0-999`; IE: `IE-Experian-0-999`; IN: `CIBIL-300-900`; NZ: `Centrix-0-1000`. |
 
 ### 4.9 `health`
@@ -599,13 +600,14 @@ profilefoundry person --locale US --seed 1234 --profile-seq 42 | jq '{global_see
 
 | Edge case | Command |
 |---|---|
-| 1-year-old baby | `profilefoundry scale --n 200 --locale US --seed 1 \| jq -c 'select((.identity.dob \| .[:4] \| tonumber) > 2024)'` |
-| 80-year-old (cap) | `profilefoundry scale --n 1000 \| jq 'select((.identity.dob \| .[:4] \| tonumber) < 1947)'` should be empty |
+| **No children produced** | `profilefoundry scale --n 1000 \| jq 'select((2026 - (.identity.dob \| .[:4] \| tonumber)) < 18)'` should be empty (F9: adults only) |
+| 80-year-old (cap) | `profilefoundry scale --n 1000 \| jq 'select((.identity.dob \| .[:4] \| tonumber) < 1946)'` should be empty |
 | Non-binary person | `profilefoundry scale --n 500 \| jq 'select(.identity.gender == "Non-Binary") \| .identity.given_name'` |
 | Married female | check `family_name` changed (~80%) from spouse's |
 | Indian male under 21 | should always be Single (PF-015) |
 | Retiree with Doctorate | pension should be ~$80K+ USD |
-| Single-parent household | child should be ≥ parent_age − 15 |
+| Adult child in household | child is 18-28, parent is ≥17 older |
+| Marriage symmetry | spouse pair has identical marriage event date |
 
 ---
 

@@ -236,10 +236,13 @@ def sample_finance(
             tier = weighted_choice(rng, ("High", "Very High"), (0.65, 0.35))  # type: ignore[assignment]
 
     # --- Net worth ---
-    years_working = max(0, age - 18)  # F1: start from 18 not 22
-    savings_rate = rng.uniform(0.03, 0.15)
-    tier_mult_map = {"Very Low": 0.2, "Low": 0.6, "Medium": 1.0, "High": 2.0, "Very High": 4.0}
-    tm = tier_mult_map[tier] if tier else 0.4
+    # PF-067: targets nw/income ratios from Fed SCF: 30s ~0.5x, 40s ~1.5x,
+    # 50s ~2.5x, 60s ~3.5x. After two iterations of tuning, settled on
+    # moderate savings_rate × tier_mult that lands roughly in-range.
+    years_working = max(0, age - 22)
+    savings_rate = rng.uniform(0.025, 0.09)
+    tier_mult_map = {"Very Low": 0.15, "Low": 0.50, "Medium": 1.00, "High": 1.80, "Very High": 3.20}
+    tm = tier_mult_map[tier] if tier else 0.30
     nw_base = local_amount * savings_rate * years_working * tm
     # Legacy L2: add ±noise so under-22s aren't all 0. Resolves PF-007.
     nw_noise = rng.uniform(-2_000, 8_000) * to_local_currency(1.0, locale) / to_local_currency(1.0, "US")

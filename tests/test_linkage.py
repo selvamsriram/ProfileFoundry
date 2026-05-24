@@ -74,6 +74,8 @@ def test_couple_age_gap_reasonable():
 
 
 def test_children_younger_than_parents():
+    """F9: 'child' slots now represent adult children. Parent must still be
+    ≥ 17 years older than the (adult) child (biological floor)."""
     for seq in range(1, 200):
         b = build_household("US", seq, global_seed=4321, today=TODAY)
         if b.spec.composition_type not in {"couple_with_children", "single_parent_with_children", "cohabiting_with_children"}:
@@ -82,10 +84,11 @@ def test_children_younger_than_parents():
         for p, slot in zip(b.persons, b.spec.members):
             if slot.role == "child":
                 child_age = _age_on(p.identity.dob, TODAY)
-                # 14-year gap is the realistic floor (accommodating step-children
-                # in blended cohabiting/divorced families).
-                assert child_age <= head_age - 14, (
-                    f"{b.spec.household_id}: child {child_age} not 14+ younger than head {head_age}"
+                assert child_age >= 18, (
+                    f"{b.spec.household_id}: child {child_age} below MIN_AGE — F9 forbids minors"
+                )
+                assert child_age <= head_age - 17, (
+                    f"{b.spec.household_id}: adult-child {child_age} not 17+ younger than head {head_age}"
                 )
 
 

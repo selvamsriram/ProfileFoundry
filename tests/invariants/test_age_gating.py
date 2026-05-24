@@ -1,4 +1,8 @@
-"""Realism invariants: minors should not hold adult-only artifacts."""
+"""Realism invariants: every generated profile is an adult.
+
+F9: ProfileFoundry v1.0 generates ONLY adults (age >= 18). The historical
+under-18 tests have been replaced with an adults-only enforcement test.
+"""
 
 from __future__ import annotations
 
@@ -7,36 +11,22 @@ from datetime import date
 import pytest
 
 from profilefoundry.generate.factory import make_person
+from profilefoundry.generate.identity import MIN_AGE
 
-TODAY = date(2026, 5, 20)
+TODAY = date(2026, 5, 23)
 
 
-@pytest.mark.parametrize("locale", ["US", "UK", "IN"])
-def test_minors_have_no_employment_no_credit_no_email(locale):
-    """At a population level, profiles under 18 must never hold:
-    - employment records
-    - credit score
-    - work email
-    - social handles (under 13)
-    """
-    seen_minor = False
+@pytest.mark.parametrize("locale", ["US", "UK", "IN", "CA", "AU", "IE", "NZ", "PH"])
+def test_all_profiles_are_adults(locale):
+    """Generator must never produce a profile under MIN_AGE (18)."""
     for i in range(500):
-        p = make_person(locale=locale, profile_seq=i, global_seed=4321, today=TODAY)
+        p = make_person(locale=locale, profile_seq=i + 1, global_seed=4321, today=TODAY)
         age = TODAY.year - p.identity.dob.year
-        if age >= 18:
-            continue
-        seen_minor = True
-        assert p.employment == [], f"minor age={age} has employment"
-        assert p.finance.credit_score is None, f"minor age={age} has credit_score"
-        assert p.finance.credit_score_scale is None
-        assert p.contact.work_email is None, f"minor age={age} has work_email"
-        if age < 13:
-            assert p.contact.social_handles == {}, f"under-13 age={age} has social"
-        if age < 10:
-            assert p.contact.phone_mobile is None, f"under-10 age={age} has mobile"
-        if age < 12:
-            assert p.contact.personal_email is None, f"under-12 age={age} has email"
-    assert seen_minor, "test ineffective: no minors sampled in 500 draws"
+        # Tolerate a 1-year off-by-one between calendar-year diff and
+        # actual age (birthday-not-yet-this-year).
+        assert age >= MIN_AGE - 1, (
+            f"{p.profile_id} age={age} below MIN_AGE={MIN_AGE}"
+        )
 
 
 @pytest.mark.parametrize("locale", ["US", "UK", "IN"])
@@ -50,6 +40,7 @@ def test_addresses_valid_from_never_precedes_dob(locale):
 
 
 def test_employment_valid_from_after_age_16():
+    """Employment may have started at age 16+ (pre-college job)."""
     for i in range(500):
         p = make_person(locale="US", profile_seq=i, global_seed=4321, today=TODAY)
         for emp in p.employment:

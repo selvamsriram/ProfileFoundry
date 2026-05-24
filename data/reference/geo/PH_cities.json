@@ -6,9 +6,9 @@
     "notes": "PH ZIP codes are 4 digits. NCR (Metro Manila): 1000-1799. Region IV-A (Calabarzon): 4000-4399. Cebu: 6000-6047. Davao: 8000-8099."
   },
   "cities": [
-    {"city": "Quezon City", "region": "Metro Manila", "postcode_prefix": "1100", "weight": 30},
-    {"city": "Manila", "region": "Metro Manila", "postcode_prefix": "1000", "weight": 19},
-    {"city": "Davao City", "region": "Davao del Sur", "postcode_prefix": "8000", "weight": 18},
+    {"city": "Quezon City", "region": "Metro Manila", "postcode_prefix": "1100", "weight": 28},
+    {"city": "Manila", "region": "Metro Manila", "postcode_prefix": "1000", "weight": 18},
+    {"city": "Davao City", "region": "Davao del Sur", "postcode_prefix": "8000", "weight": 10},
     {"city": "Caloocan", "region": "Metro Manila", "postcode_prefix": "1400", "weight": 16},
     {"city": "Zamboanga City", "region": "Zamboanga del Sur", "postcode_prefix": "7000", "weight": 9},
     {"city": "Cebu City", "region": "Cebu", "postcode_prefix": "6000", "weight": 10},

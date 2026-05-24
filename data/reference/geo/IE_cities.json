@@ -6,7 +6,7 @@
     "notes": "Irish Eircodes are 7 characters: 3-character routing key + 4-character unique identifier (e.g., 'D02 X285')."
   },
   "cities": [
-    {"city": "Dublin", "region": "Dublin", "postcode_prefix": "D02", "weight": 55},
+    {"city": "Dublin", "region": "Dublin", "postcode_prefix": "D02", "weight": 36},
     {"city": "Cork", "region": "Cork", "postcode_prefix": "T12", "weight": 22},
     {"city": "Limerick", "region": "Limerick", "postcode_prefix": "V94", "weight": 9},
     {"city": "Galway", "region": "Galway", "postcode_prefix": "H91", "weight": 8},

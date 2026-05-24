@@ -1,0 +1,15 @@
+{
+  "source": {
+    "title": "CSO Ireland Census 2022 — population by age group and sex (Table F1003) — bootstrap approximation",
+    "url": "https://www.cso.ie/en/releasesandpublications/ep/p-cpsr/censusofpopulation2022-summaryresults/",
+    "retrieved": "2026-05-23",
+    "license": "Open data licence (CSO)",
+    "tier": "bootstrap_approximation"
+  },
+  "notes": "Adult population (18+) shares. F9: ProfileFoundry v1.0 generates only adults; 0-17 bands omitted.",
+  "data": {
+    "age_buckets": ["15-19","20-24","25-29","30-34","35-39","40-44","45-49","50-54","55-59","60-64","65-69","70-74","75-79","80-84","85+"],
+    "male":   [0.0349, 0.0341, 0.0335, 0.0354, 0.0376, 0.0391, 0.0367, 0.0335, 0.0294, 0.0259, 0.0230, 0.0188, 0.0140, 0.0098, 0.0083],
+    "female": [0.0334, 0.0331, 0.0335, 0.0359, 0.0381, 0.0392, 0.0367, 0.0335, 0.0297, 0.0265, 0.0234, 0.0192, 0.0147, 0.0107, 0.0114]
+  }
+}

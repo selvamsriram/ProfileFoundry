@@ -133,6 +133,14 @@ def sample_marital_status(
         # Widowhood under 40 is extremely rare across all locales
         row[statuses.index("Widowed")] *= 0.05
 
+    # PF-071: Cohabiting heavily concentrates 22-35 in real data (Pew 2019:
+    # median age ~30). Force cohabiting weight to ~0 for 55+ regardless of
+    # the input table; sharply discount 40-54.
+    if "Cohabiting" in statuses:
+        if age >= 55: row[statuses.index("Cohabiting")] = 0.0
+        elif age >= 45: row[statuses.index("Cohabiting")] *= 0.10
+        elif age >= 35: row[statuses.index("Cohabiting")] *= 0.40
+
     return weighted_choice(rng, statuses, row)
 
 

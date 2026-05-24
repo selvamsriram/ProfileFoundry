@@ -6,7 +6,7 @@
     "notes": "NZ postcodes are 4 digits; ranges roughly: Northland 0100-0999, Auckland 1010-2999, Waikato/BoP 3xxx, Wellington 4xxx-6xxx, Christchurch/Canterbury 7xxx-8xxx, Otago/Southland 9xxx. Resolves PF-039."
   },
   "cities": [
-    {"city": "Auckland", "region": "Auckland", "postcode_prefix": "1010", "weight": 52},
+    {"city": "Auckland", "region": "Auckland", "postcode_prefix": "1010", "weight": 30},
     {"city": "Wellington", "region": "Wellington", "postcode_prefix": "6011", "weight": 22},
     {"city": "Christchurch", "region": "Canterbury", "postcode_prefix": "8011", "weight": 22},
     {"city": "Hamilton", "region": "Waikato", "postcode_prefix": "3204", "weight": 8},

@@ -83,18 +83,30 @@ LOCAL_SALARY_MULTIPLIER: dict[Locale, float] = {
 # Format: dict[locale, dict[tier_name, factor]]. Tiers without an entry use 1.0.
 TIER_SALARY_DAMPING: dict[Locale, dict[str, float]] = {
     "IN": {
-        "Entry/Service": 1.00,
-        "Skilled Trades/Technical": 0.55,   # Indian Bus Driver / Welder cluster lower
-        "Professional/Analyst": 0.55,
-        "High Professional/Specialized": 0.30,  # Indian doctors/lawyers ~₹15-30L not ₹90L+
-        "Management/Executive": 0.32,
-    },
-    "PH": {
-        "Entry/Service": 1.00,
-        "Skilled Trades/Technical": 0.55,
+        # PF-061 v2: dial entry/skilled down further; IN entry ₹3-4L median real
+        "Entry/Service": 0.40,
+        "Skilled Trades/Technical": 0.45,
         "Professional/Analyst": 0.50,
         "High Professional/Specialized": 0.30,
-        "Management/Executive": 0.32,
+        "Management/Executive": 0.30,
+    },
+    "PH": {
+        # PF-061 v2: PH entry ~₱200-250K real; was ₱335K p50
+        "Entry/Service": 0.60,
+        "Skilled Trades/Technical": 0.50,
+        "Professional/Analyst": 0.45,
+        "High Professional/Specialized": 0.30,
+        "Management/Executive": 0.30,
+    },
+    "AU": {
+        # PF-061 v2: AU management was AUD 285K p50 (real ~130-180K)
+        "High Professional/Specialized": 0.75,
+        "Management/Executive": 0.60,
+    },
+    "NZ": {
+        # PF-061 v2: NZ management was NZD 239K p50 (real ~120-180K)
+        "High Professional/Specialized": 0.75,
+        "Management/Executive": 0.55,
     },
 }
 

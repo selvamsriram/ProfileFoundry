@@ -81,9 +81,11 @@ PYTHONPATH=src python3 -m profilefoundry.cli scale --n 1000 --locale US --out /t
 PYTHONPATH=src python3 -m pytest tests/
 ```
 
-37 tests covering: schema invariants (Pydantic model), reference-data loader,
+70 tests covering: schema invariants (Pydantic model), reference-data loader,
 factory smoke (1 profile per locale × 8), determinism, plausibility (age,
-employment, addresses), and age-gating (minors must not hold adult artifacts).
+employment, addresses), **adults-only enforcement** (no profiles under 18),
+linkage (households, employers, family graph), validation (KS gaps, replay,
+consistency, leakage).
 
 ## License
 

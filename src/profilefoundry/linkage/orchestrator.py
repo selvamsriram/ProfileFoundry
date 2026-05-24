@@ -82,7 +82,7 @@ def build_household(
     )
 
     # Pre-sample shared surname (head's surname) for take_head_surname members
-    head_surname = identity_mod.sample_family_name(hh_fake)
+    head_surname = identity_mod.sample_family_name(hh_fake, locale=locale, rng=hh_rng)
 
     persons: list[Person] = []
     head_profile_id: Optional[str] = None
@@ -91,6 +91,9 @@ def build_household(
     spouse_profile_id: Optional[str] = None
     spouse_surname_seed: Optional[str] = None
     spouse_birth_surname_seed: Optional[str] = None
+    # PF-065: track each child's actual age so successive children get a
+    # realistic 1.5-4 year spacing (real twin rate ~3%, not 37%).
+    prior_child_ages: list[int] = []
 
     for member_idx, slot in enumerate(spec.members):
         # Bound child ages by what we know of the head (no child older than head_indicative_year + 17)
@@ -98,12 +101,25 @@ def build_household(
         eff_max = slot.max_age
         head_age_now = head_actual_age if head_actual_age is not None else (today.year - head_indicative_year)
         if slot.role == "child":
-            # child age ≤ head_age - 15 (parental biology constraint)
-            child_max = max(0, head_age_now - 15)
+            # Adult child (18+) living with parents. Cap age at head_age - 18
+            # (parental biology constraint: parent must be ≥ 18 older).
+            child_max = max(18, head_age_now - 18)
             eff_max = min(eff_max, child_max)
             if eff_max < eff_min:
-                eff_min = 0
-                eff_max = max(0, child_max)
+                eff_min = 18
+                eff_max = max(18, child_max)
+            # PF-065: enforce sibling spacing — each successive child must be
+            # at least 2 years younger or older than every prior child (real
+            # twin rate ~3%; allow 3% chance of close-spacing).
+            if prior_child_ages and hh_rng.random() > 0.03:
+                # Find an age in [eff_min, eff_max] that's >=2y from all priors
+                tries = 0
+                candidate = hh_rng.randint(eff_min, eff_max)
+                while tries < 12 and any(abs(candidate - pa) < 2 for pa in prior_child_ages):
+                    candidate = hh_rng.randint(eff_min, eff_max)
+                    tries += 1
+                eff_min = candidate
+                eff_max = candidate
         elif slot.role == "grandparent":
             # grandparents must be at least 18 years older than head
             eff_min = max(eff_min, head_age_now + 18)
@@ -202,6 +218,8 @@ def build_household(
             head_profile_id = person.profile_id
             head_actual_age = today.year - person.identity.dob.year
             head_given_name = person.identity.given_name
+        elif slot.role == "child":
+            prior_child_ages.append(today.year - person.identity.dob.year)
         elif slot.role == "spouse":
             spouse_profile_id = person.profile_id
             spouse_surname_seed = person.identity.family_name
@@ -232,9 +250,46 @@ def build_household(
         p.profile_id: f"{p.identity.given_name} {p.identity.family_name}"
         for p in persons
     }
+
+    # PF-064: compute ONE marriage date per couple so both spouses' events
+    # carry the same date. Use the household RNG so the date is
+    # deterministic from the household_id+global_seed.
+    marriage_date_lookup: dict = {}
+    seen_pairs: set = set()
+    for p in persons:
+        if p.family.spouse and p.identity.marital_status == "Married":
+            key = frozenset({p.profile_id, p.family.spouse})
+            if key in seen_pairs:
+                continue
+            seen_pairs.add(key)
+            # Each spouse's earliest-marriageable-year (dob + 18). Marriage
+            # must be on or after the LATER of the two floors.
+            spouse = next((s for s in persons if s.profile_id == p.family.spouse), None)
+            if spouse is None:
+                continue
+            floor_year = max(p.identity.dob.year + 18, spouse.identity.dob.year + 18)
+            ceil_year = today.year
+            # Marriage 1-25 years ago, clamped to >= floor_year
+            years_back = hh_rng.randint(1, 25)
+            m_year = max(floor_year, today.year - years_back)
+            m_year = min(m_year, ceil_year)
+            m_month = hh_rng.randint(1, 12)
+            m_day = hh_rng.randint(1, 28)
+            try:
+                m_date = date(m_year, m_month, m_day)
+            except ValueError:
+                m_date = date(m_year, m_month, 28)
+            if m_date > today:
+                m_date = today.replace(day=min(28, today.day))
+            marriage_date_lookup[key] = m_date
+
     refreshed: list[Person] = []
     for p in persons:
-        evts = backfill_events(p, today=today, rng=hh_rng, spouse_lookup=spouse_lookup)
+        evts = backfill_events(
+            p, today=today, rng=hh_rng,
+            spouse_lookup=spouse_lookup,
+            marriage_date_lookup=marriage_date_lookup,
+        )
         refreshed.append(p.model_copy(update={"events": evts}))
     persons = refreshed
 

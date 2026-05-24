@@ -161,19 +161,31 @@ def make_work_email(rng: random.Random, given: str, family: str, employer_name: 
 
 
 # Expected length (digits, excluding country code) for each locale's numbers.
+# PF-069: IE was producing 11-digit NSNs; correct range is 8-9 (mobile 9, landline 7-8).
 _PHONE_NSN_LENGTH: dict[Locale, tuple[int, int]] = {
     "US": (10, 10),
     "CA": (10, 10),
     "UK": (10, 11),
     "AU": (9, 9),
     "NZ": (8, 10),
-    "IE": (9, 10),
+    "IE": (8, 9),
     "IN": (10, 10),
     "PH": (10, 10),
 }
 
+# PF-070: PH mobile numbers always start with "9" after +63. Real Philippine
+# mobile prefixes: 905, 906, 915, 916, 917, 918, 919, 920, 921, 922, 923, 925,
+# 926, 927, 928, 929, 930, 935, 936, 937, 938, 939, 949, 956, 960, 961, 963,
+# 965, 966, 967, 968, 970, 971, 973, 974, 975, 976, 977, 978, 979, 989, 991,
+# 992, 993, 994, 995, 996, 997, 998.
+# IE mobile: starts with 8 (083, 085, 086, 087, 089).
+_LOCALE_MOBILE_PREFIX: dict[Locale, str] = {
+    "PH": "9",
+    "IE": "8",
+}
 
-def normalize_phone(raw: str, locale: Locale, rng: random.Random, *, keep_extension: bool = False) -> str:
+
+def normalize_phone(raw: str, locale: Locale, rng: random.Random, *, keep_extension: bool = False, is_mobile: bool = False) -> str:
     """Normalize a Faker-generated phone number to ``+CC <digits>`` form.
 
     Behavior (resolves PF-004, PF-017, PF-035):
@@ -228,10 +240,25 @@ def normalize_phone(raw: str, locale: Locale, rng: random.Random, *, keep_extens
             _, max_len = _PHONE_NSN_LENGTH.get(locale, (9, 11))
             nsn = s[-max_len:]
 
-    # Validate length; regenerate if implausible
+    # Validate length; regenerate if implausible (PF-069: IE was too long).
     min_len, max_len = _PHONE_NSN_LENGTH.get(locale, (8, 11))
     if not (min_len <= len(nsn) <= max_len):
         nsn = str(rng.randint(10 ** (min_len - 1), 10 ** min_len - 1))
+    # Trim if Faker produced a too-long NSN (e.g. en_IE returning 11 digits)
+    if len(nsn) > max_len:
+        nsn = nsn[:max_len]
+
+    # PF-070: force the locale-appropriate mobile prefix on mobiles.
+    if is_mobile:
+        mobile_prefix = _LOCALE_MOBILE_PREFIX.get(locale)
+        if mobile_prefix and not nsn.startswith(mobile_prefix):
+            # Replace the leading digit(s) with the canonical mobile prefix,
+            # preserving the rest of the digits.
+            keep = nsn[len(mobile_prefix):] if len(nsn) > len(mobile_prefix) else nsn
+            nsn = mobile_prefix + keep
+            # Re-trim to max length
+            if len(nsn) > max_len:
+                nsn = nsn[:max_len]
 
     return f"+{cc}{nsn}{ext}"
 
@@ -245,7 +272,7 @@ def make_phones(
         mobile_raw = fake.phone_number()
     except AttributeError:
         mobile_raw = f"{cc} {rng.randint(100_000_000, 999_999_999)}"
-    mobile = normalize_phone(mobile_raw, locale, rng, keep_extension=False)
+    mobile = normalize_phone(mobile_raw, locale, rng, keep_extension=False, is_mobile=True)
 
     home: str | None = None
     work: str | None = None

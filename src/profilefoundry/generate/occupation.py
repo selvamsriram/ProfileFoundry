@@ -51,7 +51,10 @@ JobTier = str
 
 JOB_TIERS: dict[JobTier, dict] = {
     "Entry/Service": {
-        "min_usd": 18000, "max_usd": 42000, "min_age": 16, "min_edu_index": 0,
+        # PF-061: bands shifted down to better match BLS OEWS medians.
+        # Entry-tier US median is ~$28-32K, not the midpoint of $18-42K = $30K
+        # (which was OK at midpoint but our sampler skewed to the upper half).
+        "min_usd": 16000, "max_usd": 36000, "min_age": 16, "min_edu_index": 0,
         "titles": {
             "Retail Sales Associate","Cashier","Waiter/Waitress","Cook",
             "Administrative Assistant","Customer Service Representative","Nursing Assistant",
@@ -61,7 +64,7 @@ JOB_TIERS: dict[JobTier, dict] = {
         },
     },
     "Skilled Trades/Technical": {
-        "min_usd": 38000, "max_usd": 78000, "min_age": 18, "min_edu_index": 1,
+        "min_usd": 32000, "max_usd": 65000, "min_age": 18, "min_edu_index": 1,
         "titles": {
             "Mechanic","Electrician","Plumber","Carpenter","Construction Worker",
             "General Laborer","IT Support Specialist","Machinist","Welder","HVAC Technician",
@@ -69,7 +72,7 @@ JOB_TIERS: dict[JobTier, dict] = {
         },
     },
     "Professional/Analyst": {
-        "min_usd": 50000, "max_usd": 115000, "min_age": 21, "min_edu_index": 4,
+        "min_usd": 45000, "max_usd": 90000, "min_age": 21, "min_edu_index": 4,
         "titles": {
             "Software Engineer","Teacher","Financial Analyst","Nurse","Registered Nurse",
             "Accountant","Marketing Specialist","HR Specialist","Graphic Designer",
@@ -81,7 +84,7 @@ JOB_TIERS: dict[JobTier, dict] = {
         },
     },
     "High Professional/Specialized": {
-        "min_usd": 75000, "max_usd": 240000, "min_age": 25, "min_edu_index": 6,
+        "min_usd": 70000, "max_usd": 180000, "min_age": 25, "min_edu_index": 6,
         "titles": {
             "Doctor","Lawyer","Scientist","Researcher","Architect","Data Scientist",
             "Pharmacist","Professor","Chef","Pilot","Air Traffic Controller","Psychologist",
@@ -91,7 +94,7 @@ JOB_TIERS: dict[JobTier, dict] = {
         },
     },
     "Management/Executive": {
-        "min_usd": 65000, "max_usd": 290000, "min_age": 25, "min_edu_index": 4,
+        "min_usd": 60000, "max_usd": 200000, "min_age": 25, "min_edu_index": 4,
         "titles": {
             "Sales Manager","Project Manager","Marketing Manager","Office Manager",
             "Human Resources Manager","School Principal","Executive Assistant",
@@ -173,10 +176,13 @@ def sample_annual_income_usd(
     tier = TITLE_TO_TIER.get(job_title, "Entry/Service")
     meta = JOB_TIERS[tier]
     base_min, base_max = meta["min_usd"], meta["max_usd"]
-    # experience adjustment — older workers earn more on average
+    # PF-061: experience-adjusted sampling, skewed toward the low end of the
+    # band (real salary distributions are right-skewed lognormal — the
+    # MEDIAN sits well below the band midpoint). We use a triangular
+    # distribution with the mode at the lower third of the band.
     exp_factor = 1.0 + min(0.5, max(0.0, (age - 22)) / 40.0)
-    # sample within band
-    base = rng.uniform(base_min, base_max) * exp_factor
+    mode = base_min + (base_max - base_min) * 0.30
+    base = rng.triangular(base_min, base_max, mode) * exp_factor
     return base
 
 

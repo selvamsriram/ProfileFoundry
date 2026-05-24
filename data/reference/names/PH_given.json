@@ -1,0 +1,29 @@
+{
+  "_meta": {
+    "locale": "PH",
+    "description": "Curated Philippine given-name pools by gender and decade bucket. Resolves PF-068: Faker en_PH defaults to Anglo names (Livingston, Saunders, Young) which are unrealistic for Filipino profiles.",
+    "source": "Hand-curated from PSA (Philippine Statistics Authority) common-name lists 1960-2020; Manila Bulletin baby-name retrospectives.",
+    "notes": "Filipino given names are heavily Spanish-influenced (Maria, Jose, Antonio) with significant English borrowings (post-1900). Decade pools reflect popularity shifts: Spanish dominant pre-1970, English/American influences peaking 1970s-1990s, modern Filipino diaspora variety 2000s+."
+  },
+  "decade_buckets": ["pre-1960", "1960s", "1970s", "1980s", "1990s", "2000s", "2010s", "2020s"],
+  "male": {
+    "pre-1960": ["Jose", "Antonio", "Pedro", "Juan", "Manuel", "Eduardo", "Carlos", "Rafael", "Ramon", "Felipe", "Roberto", "Ricardo"],
+    "1960s":   ["Roberto", "Ricardo", "Eduardo", "Ramon", "Mario", "Fernando", "Alfredo", "Romeo", "Reynaldo", "Danilo", "Jose", "Antonio"],
+    "1970s":   ["Ronald", "Romeo", "Jerry", "Jaime", "Roland", "Roel", "Allan", "Edgardo", "Bonifacio", "Crisanto", "Joel", "Renato"],
+    "1980s":   ["Mark", "Michael", "Jay", "John", "Ryan", "Jerome", "Allan", "Joel", "Christopher", "Joseph", "Reynaldo", "Ronaldo"],
+    "1990s":   ["John", "Mark", "Jay", "Ralph", "Jefferson", "Jeffrey", "Carl", "Justin", "Jericho", "Joshua", "Kim", "James"],
+    "2000s":   ["Justin", "John Mark", "John Paul", "Kyle", "Aaron", "Carl", "Daniel", "Andrew", "Joshua", "Joseph", "Christian", "Nathaniel"],
+    "2010s":   ["Mateo", "Yuan", "Sebastian", "James", "Liam", "Lucas", "Gabriel", "Adrian", "Nathaniel", "Aaron", "Aidan", "Joaquin"],
+    "2020s":   ["Mateo", "Sebastian", "Liam", "Lucas", "Gabriel", "Aidan", "Joaquin", "Mathias", "Eliam", "Zeus", "Yuan", "Rafael"]
+  },
+  "female": {
+    "pre-1960": ["Maria", "Rosa", "Carmen", "Lourdes", "Teresita", "Conchita", "Estrella", "Pacita", "Lilia", "Aurora", "Cresencia", "Esperanza"],
+    "1960s":   ["Maria", "Rosario", "Teresita", "Editha", "Cecilia", "Eleanor", "Imelda", "Lilia", "Lorna", "Marilyn", "Evangeline", "Cynthia"],
+    "1970s":   ["Maria", "Marilou", "Marites", "Liza", "Cherry", "Sharon", "Jocelyn", "Lorena", "Lourdes", "Aileen", "Charito", "Ruby"],
+    "1980s":   ["Mary Ann", "Mary Grace", "Maria", "Aileen", "Cherry", "Jenny", "Joy", "Maricel", "Anne", "Rose", "Rachel", "Maricar"],
+    "1990s":   ["Angel", "Angelica", "Princess", "Kim", "Joyce", "Jenny", "Carla", "Cristine", "Camille", "Hannah", "Erica", "Andrea"],
+    "2000s":   ["Angel", "Angelica", "Princess", "Sofia", "Bianca", "Ella", "Trisha", "Andrea", "Erika", "Nicole", "Hannah", "Jasmine"],
+    "2010s":   ["Sofia", "Maria", "Mia", "Zoe", "Ella", "Andrea", "Isabella", "Yzabella", "Althea", "Cassandra", "Bea", "Heart"],
+    "2020s":   ["Sofia", "Mia", "Maria", "Andrea", "Zoe", "Ella", "Isabella", "Heart", "Therese", "Alessandra", "Crystal", "Bianca"]
+  }
+}

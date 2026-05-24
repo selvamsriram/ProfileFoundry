@@ -95,9 +95,14 @@ def _pick_count(rng: random.Random, dist_or_fixed) -> int:
 
 
 def _child_age_band(rng: random.Random, parent_min_age: int) -> tuple[int, int]:
-    """Pick a plausible child age range given parent age constraint."""
-    # children are 0–17; younger parents → younger kids cluster
-    return (0, 17)
+    """Pick a plausible adult-child age range.
+
+    F9: ProfileFoundry v1.0 generates ONLY adults (18+). The historical
+    "child" slot now represents an adult child living with their parents
+    (common cross-culturally; especially common in IN, IT, PH households).
+    Range: 18-28.
+    """
+    return (18, 28)
 
 
 def sample_household(
@@ -130,26 +135,30 @@ def sample_household(
         members.append(MemberSlot(role="head", sex_hint=head_sex, min_age=22, max_age=75))
         members.append(MemberSlot(role="spouse", sex_hint=spouse_sex, min_age=20, max_age=75, take_head_surname=True))
     elif chosen_type == "couple_with_children":
+        # F9: "children" are now adult-children (18+) living with parents.
+        # PF-065: widen head min-age to 42 so multi-child households have
+        # room for 2-year sibling spacing within the (head-18) age cap.
         head_sex = "Male" if rng.random() < 0.50 else "Female"
         spouse_sex = "Female" if head_sex == "Male" else "Male"
-        members.append(MemberSlot(role="head", sex_hint=head_sex, min_age=25, max_age=55))
-        members.append(MemberSlot(role="spouse", sex_hint=spouse_sex, min_age=22, max_age=55, take_head_surname=True))
+        members.append(MemberSlot(role="head", sex_hint=head_sex, min_age=42, max_age=72))
+        members.append(MemberSlot(role="spouse", sex_hint=spouse_sex, min_age=40, max_age=72, take_head_surname=True))
     elif chosen_type == "cohabiting_no_children":
+        # PF-071: Cohabiting concentrates in 22-35 (Pew 2019); narrow band.
         head_sex = "Male" if rng.random() < 0.50 else "Female"
         partner_sex = "Female" if head_sex == "Male" else "Male"
-        members.append(MemberSlot(role="head", sex_hint=head_sex, min_age=22, max_age=65))
-        # cohabiting partner keeps own surname
-        members.append(MemberSlot(role="spouse", sex_hint=partner_sex, min_age=22, max_age=65, take_head_surname=False))
+        members.append(MemberSlot(role="head", sex_hint=head_sex, min_age=22, max_age=40))
+        members.append(MemberSlot(role="spouse", sex_hint=partner_sex, min_age=22, max_age=40, take_head_surname=False))
     elif chosen_type == "cohabiting_with_children":
-        # Cohabiting with children → head must be old enough to have a child
+        # F9: adult-children require head ≥ 36. Cap head at 52 to stay near
+        # cohabiting age band (PF-071).
         head_sex = "Male" if rng.random() < 0.50 else "Female"
         partner_sex = "Female" if head_sex == "Male" else "Male"
-        members.append(MemberSlot(role="head", sex_hint=head_sex, min_age=25, max_age=55))
-        members.append(MemberSlot(role="spouse", sex_hint=partner_sex, min_age=22, max_age=55, take_head_surname=False))
+        members.append(MemberSlot(role="head", sex_hint=head_sex, min_age=38, max_age=52))
+        members.append(MemberSlot(role="spouse", sex_hint=partner_sex, min_age=36, max_age=52, take_head_surname=False))
     elif chosen_type == "single_parent_with_children":
-        # Single parent — often female-headed (Census ~80% female)
+        # Single parent with adult children (18+). Often female-headed (~80%).
         head_sex = "Female" if rng.random() < 0.80 else "Male"
-        members.append(MemberSlot(role="head", sex_hint=head_sex, min_age=24, max_age=60))
+        members.append(MemberSlot(role="head", sex_hint=head_sex, min_age=38, max_age=65))
     elif chosen_type == "multigenerational":
         # Heads + (optional spouse) + grandparents
         head_sex = "Male" if rng.random() < 0.50 else "Female"

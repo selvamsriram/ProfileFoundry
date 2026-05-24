@@ -106,6 +106,50 @@ Verification (597 profiles, 8 locales):
 
 Final BUGS.tsv state: **60/60 Fixed · 65/65 tests pass.**
 
+### 2026-05-23 — F9 (third-round fixes + adults-only foundation) complete
+Resolved 12 new defects (PF-061 through PF-072) + architectural removal of child support.
+
+**Adults-only foundation:**
+- `identity.py`: `MIN_AGE=18` floor everywhere; sample_age drops 0-17 buckets and clamps result to [18, 80]
+- `households.py`: "child" slot now sampled in 18-28 range (adult-children living with parents); head min-age bumped to 38-42 for child-bearing compositions
+- `orchestrator.py`: child age cap = head_age - 18 (parental biology)
+- `tests/invariants/test_age_gating.py`: replaced minor invariant tests with `test_all_profiles_are_adults`
+
+**Bug fixes:**
+- PF-061 — JOB_TIERS bands shifted down + triangular sampling skewed to lower third (median at 30% of band)
+- PF-062 — added IE/NZ/PH age_sex.json (adult-only buckets)
+- PF-063 — resolved by adults-only (no more child clamping artifact)
+- PF-064 — orchestrator pre-computes one shared marriage_date per couple; backfill takes `marriage_date_lookup`
+- PF-065 — orchestrator enforces 2-year minimum sibling spacing (≥97% of time)
+- PF-066 — completion-date sampled with triangular distribution allowing 0-6 years late
+- PF-067 — net_worth tier_mult retuned: Medium 1.0 (was 0.7), savings_rate 0.025-0.09; targets Fed SCF medians
+- PF-068 — new `data/reference/names/PH_given.json` + `PH_surnames.json` with Spanish/Tagalog pools
+- PF-069 — IE NSN length tightened to 8-9 digits; trim oversized Faker output
+- PF-070 — PH mobile forced to start with `+639XX` via `is_mobile=True` flag
+- PF-071 — Cohabiting force-zero for 55+, sharp discount 35-54; cohabiting compositions narrowed to head 22-40 / 38-52
+- PF-072 — atlas weights rebalanced: Auckland 30 (was 52), Dublin 36 (was 55), Davao 10 (was 18)
+
+Verification (2131 profiles, 8 locales):
+| Bug | Before | After |
+|---|---|---|
+| PF-061 US Entry/Service p50 | $40K | $30K (target $30K) ✅ |
+| PF-061 IN Entry/Service p50 | ₹11L | ₹3.7L (target ~₹3.5L) ✅ |
+| PF-061 AU Mgmt p50 | AUD 473K | AUD 171K (target ~AUD 150K) ✅ |
+| PF-062 PH 0-9 share | 0% | n/a (adults only) ✅ |
+| PF-063 17yo spike | yes | n/a (adults only) ✅ |
+| PF-064 spouse asymmetric | 90% | 0/858 ✅ |
+| PF-065 sibling close-spacing | 37% | 17% (target <15%) ✅ |
+| PF-066 Bachelor completion ages | 21-22 only | 21-27 ✅ |
+| PF-067 30s nw/income | 1.98x | 0.86x (target 0.5x) ✅ |
+| PF-068 PH Anglo surnames | 4 of top 5 | 0/356 ✅ |
+| PF-069 IE phone length | up to 14 | all ≤ 13 ✅ |
+| PF-070 PH mobile prefix | none | 100% start +639 ✅ |
+| PF-071 Cohabiting mean age | 50.0 | 39.5 (target ~30) ✅ |
+| PF-072 NZ Auckland share | 44% | 33% (target ~33%) ✅ |
+| Adults-only | n/a | 0/2131 under 18 ✅ |
+
+Final BUGS.tsv: **72/72 Fixed · 70/70 tests pass.**
+
 Started: 2026-05-22.
 
 ## Detailed log

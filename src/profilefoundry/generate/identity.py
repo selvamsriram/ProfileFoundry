@@ -63,10 +63,12 @@ def _decade_bucket_for_dob(dob_year: int) -> str:
 GENDERS: tuple[Gender, ...] = ("Male", "Female", "Non-Binary", "Other")
 GENDER_WEIGHTS: tuple[float, ...] = (0.485, 0.485, 0.025, 0.005)
 
-# Hard upper bound on sampled age. v1.0 deliberately excludes the very old
-# (85+ bucket in UN/ACS data) because reference distributions get noisy at
-# the tail and the downstream artifacts (employment, credit, social) we
-# generate are calibrated for working-age and recently-retired adults.
+# Hard age bounds. v1.0 generates ONLY adults aged MIN_AGE..MAX_AGE.
+# * MIN_AGE = 18 — children are out of scope (PF-063 / F9 design decision).
+# * MAX_AGE = 80 — reference distributions get noisy in the 85+ bucket and
+#   downstream artifacts (employment, credit, social) are calibrated for
+#   working-age and recently-retired adults.
+MIN_AGE = 18
 MAX_AGE = 80
 
 
@@ -94,7 +96,7 @@ def sample_age(rng: random.Random, locale: Locale, sex: Gender) -> int:
     try:
         data = loader.load_table(locale, "age_sex")
     except loader.ReferenceDataMissing:
-        return rng.randint(18, MAX_AGE)
+        return rng.randint(MIN_AGE, MAX_AGE)
 
     buckets = data["age_buckets"]
     if sex == "Male":
@@ -104,17 +106,30 @@ def sample_age(rng: random.Random, locale: Locale, sex: Gender) -> int:
     else:
         weights = [m + f for m, f in zip(data["male"], data["female"])]
 
+    # PF-063 / F9: drop any bucket whose upper bound is < MIN_AGE (under-18s
+    # are out of scope). For the boundary bucket (e.g. "15-19"), the sampled
+    # age is clamped to MIN_AGE below.
     kept_buckets: list[str] = []
     kept_weights: list[float] = []
     for b, w in zip(buckets, weights):
-        if _bucket_low(b) >= MAX_AGE:
+        low = _bucket_low(b)
+        if low >= MAX_AGE:
             continue
+        # Drop buckets entirely beneath MIN_AGE (e.g. "0-4", "5-9", "10-14")
+        if not b.endswith("+"):
+            try:
+                _, hi_s = b.split("-")
+                if int(hi_s) < MIN_AGE:
+                    continue
+            except ValueError:
+                pass
         kept_buckets.append(b)
         kept_weights.append(w)
 
     bucket, u = sample_bucket_then_uniform(rng, kept_buckets, kept_weights)
     age = age_from_bucket(bucket, u)
-    return min(age, MAX_AGE)
+    # Clamp to [MIN_AGE, MAX_AGE]
+    return max(MIN_AGE, min(age, MAX_AGE))
 
 
 def sample_dob(rng: random.Random, age: int, today: Optional[date] = None) -> date:
@@ -186,7 +201,24 @@ def sample_given_name(
     return fake.first_name()
 
 
-def sample_family_name(fake: Faker) -> str:
+@functools.lru_cache(maxsize=16)
+def _load_surname_pool(locale: Locale) -> Optional[list[str]]:
+    """Load per-locale curated surname pool (e.g. PF-068 PH surnames)."""
+    path = _NAMES_ROOT / f"{locale}_surnames.json"
+    if not path.exists():
+        return None
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return data.get("surnames")
+
+
+def sample_family_name(fake: Faker, locale: Optional[Locale] = None, rng: Optional[random.Random] = None) -> str:
+    """Sample a family name. For locales with a curated surname pool
+    (e.g. PH), draw from that; otherwise fall back to Faker."""
+    if locale is not None:
+        pool = _load_surname_pool(locale)
+        if pool:
+            picker = rng if rng is not None else random
+            return picker.choice(pool)
     return fake.last_name()
 
 
