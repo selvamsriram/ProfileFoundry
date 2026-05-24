@@ -1,0 +1,93 @@
+# ProfileFoundry
+
+> A structured, internally-consistent, linked, document-bearing synthetic
+> Person Object — and an open-source generator that produces them at scale.
+
+This repository is the implementation home for ProfileFoundry, a spin-out
+from the [PANORAMA](https://arxiv.org/abs/2505.12238) project (Selvam &
+Ghosh, 2025). The full design rationale is in [`PROPOSAL.md`](PROPOSAL.md);
+locked decisions live in [`DECISIONS.md`](DECISIONS.md); meta-rules for
+collaborators (humans and agents) are in [`AGENTS.md`](AGENTS.md).
+
+The ACL/NeurIPS-style paper draft lives in [`Paper/`](Paper/).
+
+## Status (2026-05-23)
+
+| Phase | Status |
+|---|---|
+| **0 — Foundation** (schema, scaffolding, decisions) | ✅ complete |
+| **1 — Reference data** (manifest + bootstrap + loader) | ✅ ref data shipped for 5 validation locales |
+| **2 — Generator factory** (port + joint constraints + age-gating) | ✅ end-to-end with all 45 realism bugs fixed |
+| **3 — Linkage** (households, employers, family graph) | ✅ household orchestrator + family edges + employer pool |
+| **4 — Temporal** (event taxonomy, backfill, replay) | ✅ 200/200 replay-valid |
+| **5 — Validation** (KS gaps, leakage audit) | ✅ KS 0.03–0.10 · 100% consistency |
+| **6 — Scale + publish** (100K + HF export) | ✅ 100K in 67s · CLI export + dataset card |
+
+## Quick start
+
+```bash
+pip install -e ".[dev]"
+profilefoundry verify                # smoke-test all 8 locales
+profilefoundry person --locale US    # one US Person as JSON
+profilefoundry household --locale US # one linked household (multiple Persons)
+profilefoundry scale --n 1000 --locale UK --out /tmp/uk.jsonl
+profilefoundry scale-households --n 500 --locale CA --out /tmp/ca_households.jsonl
+profilefoundry validate --n 300                     # Phase 5 KS gaps + consistency
+profilefoundry export --out /tmp/pf_core --n-per-locale 1000  # Phase 6 multi-format dump
+profilefoundry scale-smoke --sizes 1000,10000,100000           # timings
+```
+
+Or without installing:
+
+```bash
+PYTHONPATH=src python3 -m profilefoundry.cli scale --n 1000 --locale US --out /tmp/us.jsonl
+```
+
+## Project layout
+
+```
+.
+├── PROPOSAL.md                # full design narrative (§§1–16)
+├── DECISIONS.md               # locked answers to PROPOSAL §15 open questions
+├── AGENTS.md                  # meta-rules for collaborators
+├── README.md                  # this file
+├── pyproject.toml             # package metadata, deps, ruff/pytest config
+├── notes/
+│   └── EXECUTION.md           # single-session execution log
+├── schemas/
+│   ├── README.md
+│   └── person_v0_1.schema.json  # auto-exported JSON Schema
+├── src/profilefoundry/
+│   ├── schema/                # Pydantic Person Object v0.1 (source of truth)
+│   ├── data/                  # reference-data loader (bootstrap ↔ derived)
+│   ├── generate/              # factory + sampling + locale providers
+│   ├── linkage/               # (phase 3) households, employers, families
+│   ├── validate/              # (phase 5) invariants, distributions, leakage
+│   ├── io/                    # (phase 6) Hugging Face export
+│   └── cli.py                 # `profilefoundry` entry point
+├── data/reference/
+│   ├── MANIFEST.md            # every external source enumerated
+│   └── bootstrap/             # committed minimum reference marginals
+├── scripts/
+│   ├── export_schema.py       # regenerate JSON Schema
+│   └── ingest_us_acs.py       # pull richer ACS tables live (needs API key)
+├── tests/                     # pytest invariants & unit tests
+└── Paper/                     # ACL-style paper draft + figures
+```
+
+## Testing
+
+```bash
+PYTHONPATH=src python3 -m pytest tests/
+```
+
+37 tests covering: schema invariants (Pydantic model), reference-data loader,
+factory smoke (1 profile per locale × 8), determinism, plausibility (age,
+employment, addresses), and age-gating (minors must not hold adult artifacts).
+
+## License
+
+- Code: **MIT** (see `pyproject.toml`).
+- Generated dataset: **CC-BY-4.0** (see `DECISIONS.md` §Q1).
+- Embedded reference data retains its upstream license; see
+  `data/reference/MANIFEST.md`.

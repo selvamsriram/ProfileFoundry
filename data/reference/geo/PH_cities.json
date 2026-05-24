@@ -1,0 +1,43 @@
+{
+  "_meta": {
+    "locale": "PH",
+    "description": "Philippines city atlas with province and 4-digit ZIP code prefix.",
+    "source": "PSA 2020 Census + PhilPost ZIP directory",
+    "notes": "PH ZIP codes are 4 digits. NCR (Metro Manila): 1000-1799. Region IV-A (Calabarzon): 4000-4399. Cebu: 6000-6047. Davao: 8000-8099."
+  },
+  "cities": [
+    {"city": "Quezon City", "region": "Metro Manila", "postcode_prefix": "1100", "weight": 30},
+    {"city": "Manila", "region": "Metro Manila", "postcode_prefix": "1000", "weight": 19},
+    {"city": "Davao City", "region": "Davao del Sur", "postcode_prefix": "8000", "weight": 18},
+    {"city": "Caloocan", "region": "Metro Manila", "postcode_prefix": "1400", "weight": 16},
+    {"city": "Zamboanga City", "region": "Zamboanga del Sur", "postcode_prefix": "7000", "weight": 9},
+    {"city": "Cebu City", "region": "Cebu", "postcode_prefix": "6000", "weight": 10},
+    {"city": "Taguig", "region": "Metro Manila", "postcode_prefix": "1630", "weight": 9},
+    {"city": "Pasig", "region": "Metro Manila", "postcode_prefix": "1600", "weight": 8},
+    {"city": "Cagayan de Oro", "region": "Misamis Oriental", "postcode_prefix": "9000", "weight": 7},
+    {"city": "Bacolod", "region": "Negros Occidental", "postcode_prefix": "6100", "weight": 6},
+    {"city": "General Santos", "region": "South Cotabato", "postcode_prefix": "9500", "weight": 6},
+    {"city": "Antipolo", "region": "Rizal", "postcode_prefix": "1870", "weight": 8},
+    {"city": "Iloilo City", "region": "Iloilo", "postcode_prefix": "5000", "weight": 5},
+    {"city": "Parañaque", "region": "Metro Manila", "postcode_prefix": "1700", "weight": 7},
+    {"city": "Valenzuela", "region": "Metro Manila", "postcode_prefix": "1440", "weight": 6},
+    {"city": "Dasmariñas", "region": "Cavite", "postcode_prefix": "4114", "weight": 7},
+    {"city": "Las Piñas", "region": "Metro Manila", "postcode_prefix": "1740", "weight": 6},
+    {"city": "Makati", "region": "Metro Manila", "postcode_prefix": "1200", "weight": 6},
+    {"city": "Mandaluyong", "region": "Metro Manila", "postcode_prefix": "1550", "weight": 4},
+    {"city": "Marikina", "region": "Metro Manila", "postcode_prefix": "1800", "weight": 5},
+    {"city": "Bacoor", "region": "Cavite", "postcode_prefix": "4102", "weight": 6},
+    {"city": "Muntinlupa", "region": "Metro Manila", "postcode_prefix": "1770", "weight": 5},
+    {"city": "San Jose del Monte", "region": "Bulacan", "postcode_prefix": "3023", "weight": 6},
+    {"city": "Calamba", "region": "Laguna", "postcode_prefix": "4027", "weight": 5},
+    {"city": "Baguio", "region": "Benguet", "postcode_prefix": "2600", "weight": 4},
+    {"city": "Angeles City", "region": "Pampanga", "postcode_prefix": "2009", "weight": 5},
+    {"city": "Tagum", "region": "Davao del Norte", "postcode_prefix": "8100", "weight": 3},
+    {"city": "Lipa", "region": "Batangas", "postcode_prefix": "4217", "weight": 4},
+    {"city": "Naga", "region": "Camarines Sur", "postcode_prefix": "4400", "weight": 2},
+    {"city": "Olongapo", "region": "Zambales", "postcode_prefix": "2200", "weight": 3},
+    {"city": "Butuan", "region": "Agusan del Norte", "postcode_prefix": "8600", "weight": 3},
+    {"city": "Iligan", "region": "Lanao del Norte", "postcode_prefix": "9200", "weight": 3},
+    {"city": "Puerto Princesa", "region": "Palawan", "postcode_prefix": "5300", "weight": 3}
+  ]
+}

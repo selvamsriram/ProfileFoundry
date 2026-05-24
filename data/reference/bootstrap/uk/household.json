@@ -1,0 +1,22 @@
+{
+  "source": {
+    "title": "ONS 2021 Census, Table TS003 (Household composition) — bootstrap approximation",
+    "url": "https://www.ons.gov.uk/datasets/TS003/editions/2021/versions/3",
+    "retrieved": "2026-05-20",
+    "license": "Open Government Licence v3.0",
+    "tier": "bootstrap_approximation"
+  },
+  "notes": "UK households are slightly smaller than US on average. Single-person share is high; multigenerational share is low.",
+  "data": {
+    "compositions": [
+      {"type": "single",                       "size": 1, "share": 0.302, "adult_count": 1, "child_count": 0},
+      {"type": "couple_no_children",           "size": 2, "share": 0.250, "adult_count": 2, "child_count": 0},
+      {"type": "couple_with_children",         "size": 4, "share": 0.180, "adult_count": 2, "child_count_dist": {"1": 0.45, "2": 0.40, "3": 0.12, "4": 0.03}},
+      {"type": "cohabiting_no_children",       "size": 2, "share": 0.060, "adult_count": 2, "child_count": 0},
+      {"type": "cohabiting_with_children",     "size": 3, "share": 0.030, "adult_count": 2, "child_count_dist": {"1": 0.55, "2": 0.30, "3": 0.15}},
+      {"type": "single_parent_with_children",  "size": 3, "share": 0.100, "adult_count": 1, "child_count_dist": {"1": 0.55, "2": 0.30, "3": 0.15}},
+      {"type": "multigenerational",            "size": 4, "share": 0.030, "adult_count_dist": {"2": 0.50, "3": 0.35, "4": 0.15}, "child_count_dist": {"0": 0.30, "1": 0.40, "2": 0.25, "3": 0.05}},
+      {"type": "unrelated_adults",             "size": 2, "share": 0.048, "adult_count_dist": {"2": 0.70, "3": 0.20, "4": 0.10}, "child_count": 0}
+    ]
+  }
+}

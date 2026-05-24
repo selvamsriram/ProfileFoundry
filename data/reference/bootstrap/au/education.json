@@ -1,0 +1,14 @@
+{
+  "source": {
+    "title": "ABS Census 2021, table G46 — Non-school qualifications (highest level) — bootstrap approximation",
+    "url": "https://www.abs.gov.au/census/find-census-data/quickstats/2021/AUS",
+    "retrieved": "2026-05-22",
+    "license": "Creative Commons Attribution 4.0 (Australia)",
+    "tier": "bootstrap_approximation"
+  },
+  "notes": "AU has strong VET (Vocational Education and Training) attainment. Certificate III/IV → 'Vocational'; Diploma/Advanced Diploma → 'Associate'; Bachelor's → 'Bachelor'; Graduate Diploma/Master's → 'Master'; Doctorate.",
+  "data": {
+    "levels": ["Less than High School","High School","Some College","Vocational","Associate","Bachelor","Master","Doctorate"],
+    "shares": [0.13, 0.21, 0.06, 0.18, 0.08, 0.22, 0.10, 0.02]
+  }
+}

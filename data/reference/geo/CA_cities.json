@@ -1,0 +1,43 @@
+{
+  "_meta": {
+    "locale": "CA",
+    "description": "Canada city atlas with province and postal-code FSA prefix.",
+    "source": "StatCan 2021 Census + Canada Post FSA directory",
+    "notes": "Canadian postal codes start with a province-encoded letter: A=NL, B=NS, C=PE, E=NB, G/H/J=QC, K/L/M/N/P=ON, R=MB, S=SK, T=AB, V=BC, X=NT/NU, Y=YT."
+  },
+  "cities": [
+    {"city": "Toronto", "region": "Ontario", "postcode_prefix": "M5V", "weight": 64},
+    {"city": "Montreal", "region": "Quebec", "postcode_prefix": "H2X", "weight": 43},
+    {"city": "Vancouver", "region": "British Columbia", "postcode_prefix": "V6B", "weight": 27},
+    {"city": "Calgary", "region": "Alberta", "postcode_prefix": "T2P", "weight": 16},
+    {"city": "Edmonton", "region": "Alberta", "postcode_prefix": "T5J", "weight": 15},
+    {"city": "Ottawa", "region": "Ontario", "postcode_prefix": "K1A", "weight": 14},
+    {"city": "Winnipeg", "region": "Manitoba", "postcode_prefix": "R3C", "weight": 8},
+    {"city": "Quebec City", "region": "Quebec", "postcode_prefix": "G1R", "weight": 8},
+    {"city": "Hamilton", "region": "Ontario", "postcode_prefix": "L8P", "weight": 7},
+    {"city": "Kitchener", "region": "Ontario", "postcode_prefix": "N2H", "weight": 6},
+    {"city": "London", "region": "Ontario", "postcode_prefix": "N6A", "weight": 5},
+    {"city": "Halifax", "region": "Nova Scotia", "postcode_prefix": "B3J", "weight": 4},
+    {"city": "Victoria", "region": "British Columbia", "postcode_prefix": "V8W", "weight": 4},
+    {"city": "Windsor", "region": "Ontario", "postcode_prefix": "N9A", "weight": 4},
+    {"city": "Oshawa", "region": "Ontario", "postcode_prefix": "L1H", "weight": 4},
+    {"city": "Saskatoon", "region": "Saskatchewan", "postcode_prefix": "S7K", "weight": 3},
+    {"city": "Regina", "region": "Saskatchewan", "postcode_prefix": "S4P", "weight": 2},
+    {"city": "St. John's", "region": "Newfoundland and Labrador", "postcode_prefix": "A1C", "weight": 2},
+    {"city": "Moncton", "region": "New Brunswick", "postcode_prefix": "E1C", "weight": 2},
+    {"city": "Sherbrooke", "region": "Quebec", "postcode_prefix": "J1H", "weight": 2},
+    {"city": "Saint John", "region": "New Brunswick", "postcode_prefix": "E2L", "weight": 1},
+    {"city": "Charlottetown", "region": "Prince Edward Island", "postcode_prefix": "C1A", "weight": 1},
+    {"city": "Whitehorse", "region": "Yukon", "postcode_prefix": "Y1A", "weight": 1},
+    {"city": "Yellowknife", "region": "Northwest Territories", "postcode_prefix": "X1A", "weight": 1},
+    {"city": "Iqaluit", "region": "Nunavut", "postcode_prefix": "X0A", "weight": 1},
+    {"city": "Burnaby", "region": "British Columbia", "postcode_prefix": "V5C", "weight": 3},
+    {"city": "Surrey", "region": "British Columbia", "postcode_prefix": "V3T", "weight": 4},
+    {"city": "Mississauga", "region": "Ontario", "postcode_prefix": "L5B", "weight": 7},
+    {"city": "Brampton", "region": "Ontario", "postcode_prefix": "L6V", "weight": 5},
+    {"city": "Markham", "region": "Ontario", "postcode_prefix": "L3R", "weight": 3},
+    {"city": "Laval", "region": "Quebec", "postcode_prefix": "H7V", "weight": 4},
+    {"city": "Longueuil", "region": "Quebec", "postcode_prefix": "J4K", "weight": 2},
+    {"city": "Gatineau", "region": "Quebec", "postcode_prefix": "J8X", "weight": 3}
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "source": {
+    "title": "Census of India 2011 + NFHS-5 2019–21 (household composition) — bootstrap approximation",
+    "url": "https://censusindia.gov.in/census.website/data/census-tables",
+    "retrieved": "2026-05-20",
+    "license": "Open Government Data (India) NDSAP",
+    "tier": "bootstrap_approximation"
+  },
+  "notes": "Indian households are substantially larger than Western averages (mean ~4.6 in 2011). Multi-generational households are common; single-person households are rare except in urban migrant labour. Cohabitation without marriage is rare and is folded into 'couple_no_children' or 'couple_with_children'.",
+  "data": {
+    "compositions": [
+      {"type": "single",                       "size": 1, "share": 0.050, "adult_count": 1, "child_count": 0},
+      {"type": "couple_no_children",           "size": 2, "share": 0.140, "adult_count": 2, "child_count": 0},
+      {"type": "couple_with_children",         "size": 4, "share": 0.330, "adult_count": 2, "child_count_dist": {"1": 0.30, "2": 0.40, "3": 0.20, "4": 0.10}},
+      {"type": "cohabiting_no_children",       "size": 2, "share": 0.005, "adult_count": 2, "child_count": 0},
+      {"type": "cohabiting_with_children",     "size": 3, "share": 0.005, "adult_count": 2, "child_count_dist": {"1": 0.6, "2": 0.3, "3": 0.1}},
+      {"type": "single_parent_with_children",  "size": 3, "share": 0.060, "adult_count": 1, "child_count_dist": {"1": 0.5, "2": 0.3, "3": 0.2}},
+      {"type": "multigenerational",            "size": 6, "share": 0.260, "adult_count_dist": {"2": 0.20, "3": 0.35, "4": 0.30, "5": 0.10, "6": 0.05}, "child_count_dist": {"0": 0.15, "1": 0.30, "2": 0.30, "3": 0.15, "4": 0.10}},
+      {"type": "unrelated_adults",             "size": 3, "share": 0.150, "adult_count_dist": {"2": 0.40, "3": 0.30, "4": 0.20, "5": 0.10}, "child_count": 0}
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "source": {
+    "title": "StatCan 2021 Census, Table 98-10-0124 (Household Type) — bootstrap approximation",
+    "url": "https://www12.statcan.gc.ca/census-recensement/2021/dp-pd/dt-td/Index-eng.cfm",
+    "retrieved": "2026-05-20",
+    "license": "Statistics Canada Open Licence",
+    "tier": "bootstrap_approximation"
+  },
+  "notes": "Canadian households resemble UK in size (mean ~2.4); multi-generational household share is higher than UK due to immigration patterns.",
+  "data": {
+    "compositions": [
+      {"type": "single",                       "size": 1, "share": 0.290, "adult_count": 1, "child_count": 0},
+      {"type": "couple_no_children",           "size": 2, "share": 0.260, "adult_count": 2, "child_count": 0},
+      {"type": "couple_with_children",         "size": 4, "share": 0.185, "adult_count": 2, "child_count_dist": {"1": 0.42, "2": 0.42, "3": 0.13, "4": 0.03}},
+      {"type": "cohabiting_no_children",       "size": 2, "share": 0.075, "adult_count": 2, "child_count": 0},
+      {"type": "cohabiting_with_children",     "size": 3, "share": 0.045, "adult_count": 2, "child_count_dist": {"1": 0.55, "2": 0.30, "3": 0.15}},
+      {"type": "single_parent_with_children",  "size": 3, "share": 0.080, "adult_count": 1, "child_count_dist": {"1": 0.55, "2": 0.30, "3": 0.15}},
+      {"type": "multigenerational",            "size": 5, "share": 0.025, "adult_count_dist": {"2": 0.50, "3": 0.35, "4": 0.15}, "child_count_dist": {"0": 0.25, "1": 0.40, "2": 0.25, "3": 0.10}},
+      {"type": "unrelated_adults",             "size": 2, "share": 0.040, "adult_count_dist": {"2": 0.70, "3": 0.20, "4": 0.10}, "child_count": 0}
+    ]
+  }
+}

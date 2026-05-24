@@ -1,0 +1,256 @@
+"""Tiny CLI for hand-driving the generator.
+
+Examples::
+
+    profilefoundry person --locale US --seed 4321
+    profilefoundry scale --n 100 --locale US --seed 4321 --out /tmp/sample.jsonl
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+from typing import Optional
+
+import click
+
+from profilefoundry import __version__
+from profilefoundry.generate.factory import make_person
+from profilefoundry.schema import Locale
+
+VALID_LOCALES = ("US", "UK", "CA", "AU", "NZ", "IE", "IN", "PH")
+
+
+@click.group()
+@click.version_option(__version__)
+def main() -> None:
+    """ProfileFoundry — synthetic Person Object generator."""
+
+
+@main.command("person")
+@click.option("--locale", type=click.Choice(VALID_LOCALES), default="US", show_default=True)
+@click.option("--seed", "global_seed", type=int, default=4321, show_default=True)
+@click.option("--profile-seq", type=int, default=1, show_default=True)
+def person_cmd(locale: Locale, global_seed: int, profile_seq: int) -> None:
+    """Generate one Person and print it as JSON to stdout."""
+    p = make_person(locale=locale, profile_seq=profile_seq, global_seed=global_seed)
+    click.echo(p.model_dump_json(indent=2))
+
+
+@main.command("scale")
+@click.option("--n", "count", type=int, required=True, help="Number of profiles to generate.")
+@click.option("--locale", type=click.Choice(VALID_LOCALES), default="US", show_default=True)
+@click.option("--seed", "global_seed", type=int, default=4321, show_default=True)
+@click.option(
+    "--out",
+    type=click.Path(dir_okay=False, writable=True, path_type=Path),
+    default=None,
+    help="Write JSONL output to this file (one Person per line). Default: stdout.",
+)
+def scale_cmd(count: int, locale: Locale, global_seed: int, out: Optional[Path]) -> None:
+    """Generate ``--n`` profiles into a JSONL file or stdout."""
+    sink = out.open("w", encoding="utf-8") if out else sys.stdout
+    try:
+        for seq in range(1, count + 1):
+            p = make_person(locale=locale, profile_seq=seq, global_seed=global_seed)
+            sink.write(p.model_dump_json() + "\n")
+    finally:
+        if out:
+            sink.close()
+    if out:
+        click.echo(f"wrote {count} profiles to {out}", err=True)
+
+
+@main.command("household")
+@click.option("--locale", type=click.Choice(VALID_LOCALES), default="US", show_default=True)
+@click.option("--seed", "global_seed", type=int, default=4321, show_default=True)
+@click.option("--seq", type=int, default=1, show_default=True, help="Household sequence number.")
+def household_cmd(locale: Locale, global_seed: int, seq: int) -> None:
+    """Generate one household (multiple linked Persons) and print as JSON."""
+    from profilefoundry.linkage.orchestrator import build_household
+
+    bundle = build_household(locale=locale, household_seq=seq, global_seed=global_seed)
+    payload = {
+        "household_id": bundle.spec.household_id,
+        "composition_type": bundle.spec.composition_type,
+        "members": [json.loads(p.model_dump_json()) for p in bundle.persons],
+    }
+    click.echo(json.dumps(payload, indent=2))
+
+
+@main.command("scale-households")
+@click.option("--n", "count", type=int, required=True, help="Number of households to generate.")
+@click.option("--locale", type=click.Choice(VALID_LOCALES), default="US", show_default=True)
+@click.option("--seed", "global_seed", type=int, default=4321, show_default=True)
+@click.option("--out", type=click.Path(dir_okay=False, writable=True, path_type=Path), default=None,
+              help="Write JSONL output (one Person per line). Default: stdout.")
+def scale_households_cmd(count: int, locale: Locale, global_seed: int, out: Optional[Path]) -> None:
+    """Generate ``--n`` households (linked profiles) as JSONL."""
+    from profilefoundry.linkage.orchestrator import iter_households
+
+    sink = out.open("w", encoding="utf-8") if out else sys.stdout
+    total_persons = 0
+    try:
+        for bundle in iter_households(locale, count, global_seed):
+            for p in bundle.persons:
+                sink.write(p.model_dump_json() + "\n")
+                total_persons += 1
+    finally:
+        if out:
+            sink.close()
+    if out:
+        click.echo(f"wrote {total_persons} persons in {count} households to {out}", err=True)
+
+
+@main.command("validate")
+@click.option("--n", "count", type=int, default=500, show_default=True)
+@click.option("--seed", "global_seed", type=int, default=4321, show_default=True)
+@click.option("--locales", default="US,UK,IN,CA,AU", show_default=True,
+              help="Comma-separated locales to validate.")
+def validate_cmd(count: int, global_seed: int, locales: str) -> None:
+    """Run Phase 5 validation suite (KS gaps, leakage, consistency)."""
+    from profilefoundry.validate.consistency import aggregate_consistency
+    from profilefoundry.validate.distributional import validate_locale
+    from profilefoundry.validate.leakage import (
+        email_kanonymity_check,
+        self_collision_audit,
+        wikidata_leakage_scan,
+    )
+
+    today_year = 2026
+    locale_list = [s.strip() for s in locales.split(",") if s.strip()]
+
+    click.echo(f"Validating n={count}/locale across {locale_list}\n")
+    for loc in locale_list:
+        click.echo(f"--- {loc} ---")
+        persons = [make_person(locale=loc, profile_seq=i, global_seed=global_seed) for i in range(1, count + 1)]
+        ks = validate_locale(persons, loc, today_year)  # type: ignore[arg-type]
+        click.echo(f"  age_ks    male={ks.age_ks_male:.3f}  female={ks.age_ks_female:.3f}"
+                   if ks.age_ks_male is not None else "  age_ks    n/a")
+        click.echo(f"  edu_ks    {ks.education_ks:.3f}" if ks.education_ks is not None else "  edu_ks    n/a")
+        click.echo(f"  marital_ks {ks.marital_ks:.3f}" if ks.marital_ks is not None else "  marital_ks n/a")
+
+        cr = aggregate_consistency(persons)
+        click.echo(f"  consistency  {cr.n_pass}/{cr.n_total} ({100*cr.rate:.2f}%)")
+        if cr.failures:
+            top = sorted(cr.failures.items(), key=lambda kv: -kv[1])[:3]
+            click.echo(f"    top failures: {top}")
+
+        scol = self_collision_audit(persons)
+        click.echo(f"  self-collisions  {scol.n_collisions}")
+        wd = wikidata_leakage_scan(persons)
+        click.echo(f"  wikidata leaks   {wd.n_leaks}")
+        em = email_kanonymity_check(persons)
+        click.echo(f"  email-syntax bad {em.n_leaks}")
+        click.echo("")
+
+
+@main.command("export")
+@click.option("--out", type=click.Path(file_okay=False, writable=True, path_type=Path), required=True,
+              help="Output directory.")
+@click.option("--n-per-locale", "n_per_locale", type=int, default=1000, show_default=True)
+@click.option("--seed", "global_seed", type=int, default=4321, show_default=True)
+@click.option("--locales", default="US,UK,IN,CA,AU", show_default=True)
+@click.option("--household-mode/--profile-mode", default=True, show_default=True,
+              help="--household-mode generates linked households (Phase 3+).")
+def export_cmd(out: Path, n_per_locale: int, global_seed: int, locales: str, household_mode: bool) -> None:
+    """Export a multi-locale dataset (JSONL + Parquet + dataset card)."""
+    import time
+
+    from profilefoundry.io.hf_export import (
+        ExportStats,
+        write_dataset_card,
+        write_events_parquet,
+        write_flat_parquet,
+        write_jsonl,
+    )
+    from profilefoundry.linkage.orchestrator import iter_households
+    from profilefoundry.validate.consistency import aggregate_consistency
+    from profilefoundry.validate.distributional import validate_locale
+
+    out.mkdir(parents=True, exist_ok=True)
+    loc_list = [s.strip() for s in locales.split(",") if s.strip()]
+    stats = ExportStats(locales={})
+    t0 = time.time()
+
+    all_persons = []
+    for loc in loc_list:
+        click.echo(f"Generating {loc} (~{n_per_locale} profiles)...", err=True)
+        loc_persons = []
+        if household_mode:
+            # Households yield variable member counts; over-budget by sampling
+            # more and trimming.
+            n_households = max(1, n_per_locale // 2)
+            for b in iter_households(loc, n_households, global_seed):  # type: ignore[arg-type]
+                loc_persons.extend(b.persons)
+                if len(loc_persons) >= n_per_locale:
+                    break
+        else:
+            for seq in range(1, n_per_locale + 1):
+                loc_persons.append(make_person(locale=loc, profile_seq=seq, global_seed=global_seed))  # type: ignore[arg-type]
+        all_persons.extend(loc_persons)
+        stats.locales[loc] = len(loc_persons)
+
+    stats.n_profiles = len(all_persons)
+    stats.n_events = sum(len(p.events) for p in all_persons)
+    stats.duration_seconds = time.time() - t0
+
+    click.echo(f"Writing {stats.n_profiles} profiles → {out}", err=True)
+    write_jsonl(all_persons, out / "profiles.jsonl")
+    write_flat_parquet(all_persons, out / "profiles.parquet")
+    write_events_parquet(all_persons, out / "events.parquet")
+
+    # Compute per-locale validation snapshot for the dataset card.
+    today_year = 2026
+    validation: dict = {}
+    for loc in loc_list:
+        loc_ps = [p for p in all_persons if p.locale == loc]
+        if not loc_ps:
+            continue
+        ks = validate_locale(loc_ps, loc, today_year)  # type: ignore[arg-type]
+        cr = aggregate_consistency(loc_ps)
+        validation[loc] = {
+            "age_ks_male": ks.age_ks_male,
+            "age_ks_female": ks.age_ks_female,
+            "education_ks": ks.education_ks,
+            "marital_ks": ks.marital_ks,
+            "consistency_rate": cr.rate,
+        }
+
+    write_dataset_card(out / "dataset_card.md", stats, validation)
+    click.echo(f"Done ({stats.duration_seconds:.1f}s). Files written to {out}/", err=True)
+
+
+@main.command("scale-smoke")
+@click.option("--locale", type=click.Choice(VALID_LOCALES), default="US", show_default=True)
+@click.option("--sizes", default="1000,10000", show_default=True,
+              help="Comma-separated profile counts to time.")
+@click.option("--seed", "global_seed", type=int, default=4321, show_default=True)
+def scale_smoke_cmd(locale: Locale, sizes: str, global_seed: int) -> None:
+    """Time the generator at several scale points."""
+    import time
+    size_list = [int(s.strip()) for s in sizes.split(",")]
+    for n in size_list:
+        t0 = time.time()
+        for seq in range(1, n + 1):
+            make_person(locale=locale, profile_seq=seq, global_seed=global_seed)
+        dt = time.time() - t0
+        rate = n / dt if dt > 0 else 0
+        click.echo(f"  n={n:>8d}  {dt:6.2f}s  ({rate:.0f} profiles/s)")
+
+
+@main.command("verify")
+def verify_cmd() -> None:
+    """Run a quick self-check: generate one profile per locale."""
+    for loc in VALID_LOCALES:
+        try:
+            p = make_person(locale=loc, profile_seq=1, global_seed=4321)
+            click.echo(f"OK  {loc:>3}  {p.profile_id}  {p.identity.given_name} {p.identity.family_name}")
+        except Exception as exc:  # noqa: BLE001
+            click.echo(f"FAIL {loc:>3}  {exc}", err=True)
+            sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

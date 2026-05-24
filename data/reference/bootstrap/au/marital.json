@@ -1,0 +1,32 @@
+{
+  "source": {
+    "title": "ABS Census 2021, table G05 — Registered marital status and social marital status — bootstrap approximation",
+    "url": "https://www.abs.gov.au/census",
+    "retrieved": "2026-05-22",
+    "license": "Creative Commons Attribution 4.0 (Australia)",
+    "tier": "bootstrap_approximation"
+  },
+  "notes": "AU has notably high de facto / cohabiting rates compared to North America. 'Married' includes both registered and de facto with the latter mostly captured under 'Cohabiting' in our schema.",
+  "data": {
+    "age_bands": ["18-24","25-34","35-44","45-54","55-64","65-74","75+"],
+    "statuses": ["Single","Married","Cohabiting","Divorced","Widowed","Separated"],
+    "male": [
+      [0.890, 0.020, 0.085, 0.004, 0.000, 0.001],
+      [0.510, 0.260, 0.190, 0.030, 0.001, 0.009],
+      [0.240, 0.550, 0.105, 0.090, 0.005, 0.010],
+      [0.160, 0.625, 0.060, 0.140, 0.010, 0.005],
+      [0.115, 0.655, 0.045, 0.155, 0.025, 0.005],
+      [0.075, 0.695, 0.025, 0.135, 0.065, 0.005],
+      [0.050, 0.630, 0.015, 0.080, 0.220, 0.005]
+    ],
+    "female": [
+      [0.830, 0.055, 0.105, 0.008, 0.001, 0.001],
+      [0.430, 0.330, 0.190, 0.040, 0.002, 0.008],
+      [0.195, 0.585, 0.080, 0.120, 0.005, 0.015],
+      [0.150, 0.570, 0.050, 0.195, 0.025, 0.010],
+      [0.115, 0.570, 0.030, 0.215, 0.060, 0.010],
+      [0.075, 0.555, 0.015, 0.170, 0.180, 0.005],
+      [0.050, 0.320, 0.005, 0.080, 0.540, 0.005]
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "source": {
+    "title": "ABS 2021 Census + 2024 National Population Estimates — bootstrap approximation",
+    "url": "https://www.abs.gov.au/statistics/people/population/national-state-and-territory-population/latest-release",
+    "retrieved": "2026-05-20",
+    "license": "Creative Commons CC-BY 4.0",
+    "tier": "bootstrap_approximation"
+  },
+  "notes": "Australia's age structure is similar to Canada and UK; relatively high young-adult share due to immigration.",
+  "data": {
+    "age_buckets": ["0-4","5-9","10-14","15-19","20-24","25-29","30-34","35-39","40-44","45-49","50-54","55-59","60-64","65-69","70-74","75-79","80-84","85+"],
+    "male":   [0.0298, 0.0319, 0.0316, 0.0298, 0.0321, 0.0376, 0.0395, 0.0359, 0.0328, 0.0317, 0.0316, 0.0312, 0.0295, 0.0257, 0.0228, 0.0162, 0.0099, 0.0074],
+    "female": [0.0284, 0.0303, 0.0301, 0.0285, 0.0312, 0.0374, 0.0397, 0.0362, 0.0334, 0.0322, 0.0322, 0.0319, 0.0303, 0.0266, 0.0242, 0.0179, 0.0118, 0.0117]
+  }
+}

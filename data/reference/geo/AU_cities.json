@@ -1,0 +1,36 @@
+{
+  "_meta": {
+    "locale": "AU",
+    "description": "Australia city atlas with state abbreviation and 4-digit postcode prefix.",
+    "source": "ABS 2021 Census + Australia Post postcode directory",
+    "notes": "AU postcodes: NSW 2xxx, ACT 26xx-27xx, VIC 3xxx, QLD 4xxx, SA 5xxx, WA 6xxx, TAS 7xxx, NT 0800-0899. Resolves PF-020."
+  },
+  "cities": [
+    {"city": "Sydney", "region": "NSW", "postcode_prefix": "2000", "weight": 53},
+    {"city": "Melbourne", "region": "VIC", "postcode_prefix": "3000", "weight": 51},
+    {"city": "Brisbane", "region": "QLD", "postcode_prefix": "4000", "weight": 26},
+    {"city": "Perth", "region": "WA", "postcode_prefix": "6000", "weight": 21},
+    {"city": "Adelaide", "region": "SA", "postcode_prefix": "5000", "weight": 14},
+    {"city": "Gold Coast", "region": "QLD", "postcode_prefix": "4217", "weight": 7},
+    {"city": "Newcastle", "region": "NSW", "postcode_prefix": "2300", "weight": 5},
+    {"city": "Canberra", "region": "ACT", "postcode_prefix": "2600", "weight": 5},
+    {"city": "Sunshine Coast", "region": "QLD", "postcode_prefix": "4558", "weight": 3},
+    {"city": "Wollongong", "region": "NSW", "postcode_prefix": "2500", "weight": 3},
+    {"city": "Geelong", "region": "VIC", "postcode_prefix": "3220", "weight": 3},
+    {"city": "Hobart", "region": "TAS", "postcode_prefix": "7000", "weight": 3},
+    {"city": "Townsville", "region": "QLD", "postcode_prefix": "4810", "weight": 2},
+    {"city": "Cairns", "region": "QLD", "postcode_prefix": "4870", "weight": 2},
+    {"city": "Darwin", "region": "NT", "postcode_prefix": "0800", "weight": 2},
+    {"city": "Toowoomba", "region": "QLD", "postcode_prefix": "4350", "weight": 2},
+    {"city": "Ballarat", "region": "VIC", "postcode_prefix": "3350", "weight": 1},
+    {"city": "Bendigo", "region": "VIC", "postcode_prefix": "3550", "weight": 1},
+    {"city": "Launceston", "region": "TAS", "postcode_prefix": "7250", "weight": 1},
+    {"city": "Mackay", "region": "QLD", "postcode_prefix": "4740", "weight": 1},
+    {"city": "Rockhampton", "region": "QLD", "postcode_prefix": "4700", "weight": 1},
+    {"city": "Bunbury", "region": "WA", "postcode_prefix": "6230", "weight": 1},
+    {"city": "Coffs Harbour", "region": "NSW", "postcode_prefix": "2450", "weight": 1},
+    {"city": "Wagga Wagga", "region": "NSW", "postcode_prefix": "2650", "weight": 1},
+    {"city": "Albury", "region": "NSW", "postcode_prefix": "2640", "weight": 1},
+    {"city": "Alice Springs", "region": "NT", "postcode_prefix": "0870", "weight": 1}
+  ]
+}

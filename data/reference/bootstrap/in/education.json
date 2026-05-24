@@ -1,0 +1,33 @@
+{
+  "source": {
+    "title": "NSSO 75th Round (2017-18) Household Social Consumption: Education; Census of India 2011 Educational Attainment — bootstrap approximation",
+    "url": "https://mospi.gov.in/sites/default/files/publication_reports/Report_585_75th_round_Education_final_1507.pdf",
+    "retrieved": "2026-05-21",
+    "license": "Government of India open data",
+    "tier": "bootstrap_approximation"
+  },
+  "notes": [
+    "Highest attainment distribution for adults 25+ in India, mapped to ProfileFoundry EducationLevel taxonomy.",
+    "None: not literate or literate without any formal schooling.",
+    "Less than High School: primary (Class 1-5) through upper primary (Class 6-8); below Class 9.",
+    "High School: secondary (Class 10 pass) and higher secondary (Class 12 pass) combined.",
+    "Vocational: ITI / polytechnic diploma / certificate course.",
+    "Some College: started graduate-level study but did not complete.",
+    "Bachelor: graduate degree (BA/BSc/BCom/BE/BTech etc.).",
+    "Master: post-graduate degree (MA/MSc/MCom/MTech etc.).",
+    "Doctorate: M.Phil / Ph.D / D.Sc. — very small share, rounded up to 1%."
+  ],
+  "data": {
+    "levels": [
+      "None",
+      "Less than High School",
+      "High School",
+      "Vocational",
+      "Some College",
+      "Bachelor",
+      "Master",
+      "Doctorate"
+    ],
+    "shares": [0.14, 0.39, 0.27, 0.03, 0.03, 0.10, 0.03, 0.01]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "_meta": {
+    "locale": "IN",
+    "description": "Curated Indian given-name pools by gender and decade bucket (10-year cohorts).",
+    "source": "Hand-curated from common-Indian-names lists + decade-popularity heuristics (NamesIndia, BabyCenter India)",
+    "notes": "Resolves PF-042: Faker en_IN sometimes pairs English first names with Indian surnames. We override given-name sampling for IN to draw from this pool. Decade buckets allow PF-010 year-conditioning."
+  },
+  "decade_buckets": ["pre-1960", "1960s", "1970s", "1980s", "1990s", "2000s", "2010s", "2020s"],
+  "male": {
+    "pre-1960": ["Ramesh", "Suresh", "Ashok", "Vijay", "Anil", "Sunil", "Prakash", "Mohan", "Rajendra", "Krishna", "Govind", "Murali"],
+    "1960s":   ["Rakesh", "Manoj", "Sanjay", "Pradeep", "Deepak", "Amit", "Rajesh", "Naveen", "Ravi", "Vinod", "Hemant", "Dinesh"],
+    "1970s":   ["Vikram", "Sandeep", "Arun", "Atul", "Sachin", "Nitin", "Rohit", "Vijay", "Ajay", "Rajiv", "Manish", "Anand"],
+    "1980s":   ["Amit", "Nikhil", "Rahul", "Vikas", "Sandeep", "Anuj", "Karan", "Aditya", "Akash", "Vivek", "Siddharth", "Tushar"],
+    "1990s":   ["Aryan", "Arjun", "Rohan", "Karan", "Aman", "Yash", "Ayush", "Harsh", "Kunal", "Akshay", "Saurabh", "Pranav"],
+    "2000s":   ["Aarav", "Vihaan", "Vivaan", "Arjun", "Sai", "Kabir", "Krish", "Aryan", "Reyansh", "Ayaan", "Rudra", "Atharv"],
+    "2010s":   ["Aarav", "Vihaan", "Aditya", "Vivaan", "Aarush", "Krishna", "Ishaan", "Shaurya", "Atharva", "Rudra", "Yuvaan", "Veer"],
+    "2020s":   ["Vihaan", "Aarav", "Reyansh", "Krishna", "Ayaan", "Atharv", "Aaryan", "Kabir", "Advait", "Rudra", "Shaurya", "Vivaan"]
+  },
+  "female": {
+    "pre-1960": ["Lakshmi", "Saraswati", "Parvati", "Sushila", "Kamla", "Sita", "Radha", "Geeta", "Indira", "Pushpa", "Vimla", "Shanta"],
+    "1960s":   ["Sunita", "Anita", "Rekha", "Meena", "Asha", "Suman", "Kavita", "Sangeeta", "Neeta", "Pratibha", "Veena", "Manju"],
+    "1970s":   ["Anjali", "Pooja", "Neha", "Nisha", "Reena", "Smita", "Priya", "Renu", "Shilpa", "Madhuri", "Deepa", "Bharti"],
+    "1980s":   ["Priya", "Sneha", "Pooja", "Neha", "Anjali", "Shweta", "Kavya", "Riya", "Diya", "Kriti", "Megha", "Ankita"],
+    "1990s":   ["Aisha", "Kiara", "Tanvi", "Aanya", "Saanvi", "Diya", "Riya", "Nisha", "Anushka", "Tanisha", "Ishita", "Sanya"],
+    "2000s":   ["Saanvi", "Aanya", "Diya", "Pari", "Aaradhya", "Ananya", "Anika", "Myra", "Kiara", "Riya", "Ira", "Navya"],
+    "2010s":   ["Aaradhya", "Saanvi", "Aanya", "Diya", "Pari", "Anaya", "Myra", "Ira", "Sara", "Anika", "Navya", "Avni"],
+    "2020s":   ["Aaradhya", "Aanya", "Saanvi", "Diya", "Anaya", "Pari", "Sara", "Myra", "Kiara", "Avni", "Anika", "Navya"]
+  }
+}

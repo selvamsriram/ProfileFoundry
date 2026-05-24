@@ -1,0 +1,22 @@
+{
+  "source": {
+    "title": "StatsNZ Census 2018 — household composition — bootstrap approximation",
+    "url": "https://www.stats.govt.nz/topics/families-and-households",
+    "retrieved": "2026-05-23",
+    "license": "Stats NZ Open Data Licence (CC-BY-4.0)",
+    "tier": "bootstrap_approximation"
+  },
+  "notes": "NZ household composition: avg household size 2.7. Similar shape to AU but with higher Pacific/Māori multi-generational households.",
+  "data": {
+    "compositions": [
+      {"type": "single",                       "size": 1, "share": 0.232, "adult_count": 1, "child_count": 0},
+      {"type": "couple_no_children",           "size": 2, "share": 0.249, "adult_count": 2, "child_count": 0},
+      {"type": "couple_with_children",         "size": 4, "share": 0.215, "adult_count": 2, "child_count_dist": {"1": 0.38, "2": 0.40, "3": 0.17, "4": 0.05}},
+      {"type": "cohabiting_no_children",       "size": 2, "share": 0.073, "adult_count": 2, "child_count": 0},
+      {"type": "cohabiting_with_children",     "size": 3, "share": 0.041, "adult_count": 2, "child_count_dist": {"1": 0.55, "2": 0.30, "3": 0.15}},
+      {"type": "single_parent_with_children",  "size": 3, "share": 0.115, "adult_count": 1, "child_count_dist": {"1": 0.55, "2": 0.30, "3": 0.15}},
+      {"type": "multigenerational",            "size": 5, "share": 0.045, "adult_count_dist": {"2": 0.45, "3": 0.30, "4": 0.25}, "child_count_dist": {"0": 0.15, "1": 0.40, "2": 0.30, "3": 0.15}},
+      {"type": "unrelated_adults",             "size": 2, "share": 0.030, "adult_count_dist": {"2": 0.60, "3": 0.30, "4": 0.10}, "child_count": 0}
+    ]
+  }
+}

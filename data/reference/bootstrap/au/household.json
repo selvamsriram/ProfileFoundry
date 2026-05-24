@@ -1,0 +1,22 @@
+{
+  "source": {
+    "title": "ABS 2021 Census, Table HHCD (Household composition) — bootstrap approximation",
+    "url": "https://www.abs.gov.au/census/find-census-data/quickstats/2021/AUS",
+    "retrieved": "2026-05-20",
+    "license": "Creative Commons CC-BY 4.0",
+    "tier": "bootstrap_approximation"
+  },
+  "notes": "Australian household composition similar to Canada; nuclear-family share is slightly higher.",
+  "data": {
+    "compositions": [
+      {"type": "single",                       "size": 1, "share": 0.255, "adult_count": 1, "child_count": 0},
+      {"type": "couple_no_children",           "size": 2, "share": 0.265, "adult_count": 2, "child_count": 0},
+      {"type": "couple_with_children",         "size": 4, "share": 0.220, "adult_count": 2, "child_count_dist": {"1": 0.40, "2": 0.42, "3": 0.14, "4": 0.04}},
+      {"type": "cohabiting_no_children",       "size": 2, "share": 0.075, "adult_count": 2, "child_count": 0},
+      {"type": "cohabiting_with_children",     "size": 3, "share": 0.045, "adult_count": 2, "child_count_dist": {"1": 0.55, "2": 0.30, "3": 0.15}},
+      {"type": "single_parent_with_children",  "size": 3, "share": 0.085, "adult_count": 1, "child_count_dist": {"1": 0.55, "2": 0.30, "3": 0.15}},
+      {"type": "multigenerational",            "size": 5, "share": 0.020, "adult_count_dist": {"2": 0.50, "3": 0.35, "4": 0.15}, "child_count_dist": {"0": 0.25, "1": 0.40, "2": 0.25, "3": 0.10}},
+      {"type": "unrelated_adults",             "size": 2, "share": 0.035, "adult_count_dist": {"2": 0.70, "3": 0.20, "4": 0.10}, "child_count": 0}
+    ]
+  }
+}

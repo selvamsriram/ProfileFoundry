@@ -1,0 +1,15 @@
+{
+  "source": {
+    "title": "ONS 2021 Census + 2023 mid-year estimates (E&W, S, NI combined) — bootstrap approximation",
+    "url": "https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationestimates",
+    "retrieved": "2026-05-20",
+    "license": "Open Government Licence v3.0",
+    "tier": "bootstrap_approximation"
+  },
+  "notes": "5-year age × sex shares for the United Kingdom. Replace by running scripts/ingest_uk_ons.py after downloading the ONS dataset.",
+  "data": {
+    "age_buckets": ["0-4","5-9","10-14","15-19","20-24","25-29","30-34","35-39","40-44","45-49","50-54","55-59","60-64","65-69","70-74","75-79","80-84","85+"],
+    "male":   [0.0277, 0.0301, 0.0303, 0.0288, 0.0296, 0.0315, 0.0345, 0.0338, 0.0322, 0.0314, 0.0345, 0.0335, 0.0298, 0.0271, 0.0244, 0.0182, 0.0125, 0.0099],
+    "female": [0.0264, 0.0288, 0.0289, 0.0275, 0.0287, 0.0312, 0.0341, 0.0339, 0.0325, 0.0319, 0.0353, 0.0344, 0.0305, 0.0282, 0.0259, 0.0202, 0.0150, 0.0153]
+  }
+}

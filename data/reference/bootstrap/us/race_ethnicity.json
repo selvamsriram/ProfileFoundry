@@ -1,0 +1,23 @@
+{
+  "source": {
+    "title": "ACS 2023 1-year, Table B03002 (Hispanic or Latino Origin by Race) — bootstrap approximation",
+    "url": "https://data.census.gov/table/ACSDT1Y2023.B03002",
+    "retrieved": "2026-05-20",
+    "license": "US federal-government work, public domain",
+    "tier": "bootstrap_approximation"
+  },
+  "notes": "Categories follow ACS conventions: 'Hispanic' is any race; remaining categories are non-Hispanic.",
+  "data": {
+    "categories": [
+      "White (non-Hispanic)",
+      "Black (non-Hispanic)",
+      "Asian (non-Hispanic)",
+      "Hispanic or Latino",
+      "American Indian or Alaska Native (non-Hispanic)",
+      "Native Hawaiian or Pacific Islander (non-Hispanic)",
+      "Two or more races (non-Hispanic)",
+      "Other (non-Hispanic)"
+    ],
+    "shares": [0.585, 0.122, 0.063, 0.193, 0.007, 0.002, 0.026, 0.002]
+  }
+}

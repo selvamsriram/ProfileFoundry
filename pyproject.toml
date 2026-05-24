@@ -1,0 +1,91 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "profilefoundry"
+version = "0.1.0.dev0"
+description = "An open-source generator for structured, internally-consistent, linked, document-bearing synthetic Person Objects."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+    { name = "Sriram Selvam" },
+]
+keywords = ["synthetic-data", "pii", "person-object", "linkage", "agents", "evaluation", "privacy"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "pydantic>=2.6",
+    "faker>=24.0",
+    "numpy>=1.26",
+    "pandas>=2.1",
+    "pyarrow>=15.0",
+    "click>=8.1",
+    "jinja2>=3.1",
+    "rapidfuzz>=3.6",
+    "pybloom-live>=4.0",
+    "requests>=2.31",
+    "tqdm>=4.66",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=4.1",
+    "ruff>=0.4",
+    "mypy>=1.10",
+    "ipython>=8.20",
+]
+viz = [
+    "matplotlib>=3.8",
+    "seaborn>=0.13",
+    "plotly>=5.20",
+]
+llm = [
+    "openai>=1.30",   # Azure Foundry compatible client
+]
+hf = [
+    "datasets>=2.18",
+    "huggingface-hub>=0.23",
+]
+
+[project.scripts]
+profilefoundry = "profilefoundry.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/selvamsriram/ProfileFoundry"
+Issues = "https://github.com/selvamsriram/ProfileFoundry/issues"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["profilefoundry*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "W", "UP", "RUF"]
+ignore = [
+    "E501",  # line length handled by formatter
+    "B008",  # function calls in argument defaults (Pydantic Field is fine)
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+    "slow: marks tests that are slow (>1s)",
+    "scale: marks scale-test (n>=10k) cases",
+]

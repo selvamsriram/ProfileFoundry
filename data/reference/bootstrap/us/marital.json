@@ -1,0 +1,32 @@
+{
+  "source": {
+    "title": "ACS 2023 1-year, Table S1201 (Marital Status) and B12002 — bootstrap approximation",
+    "url": "https://data.census.gov/table/ACSST1Y2023.S1201",
+    "retrieved": "2026-05-20",
+    "license": "US federal-government work, public domain",
+    "tier": "bootstrap_approximation"
+  },
+  "notes": "Marital status shares by 10-year age band and sex, adults 18+. Rows sum to ~1.0 per (band, sex). 'Cohabiting' is approximate — ACS reports unmarried-partner households separately from marital status.",
+  "data": {
+    "age_bands": ["18-24","25-34","35-44","45-54","55-64","65-74","75+"],
+    "statuses": ["Single","Married","Cohabiting","Divorced","Widowed","Separated"],
+    "male": [
+      [0.880, 0.052, 0.060, 0.004, 0.000, 0.004],
+      [0.530, 0.350, 0.080, 0.030, 0.001, 0.009],
+      [0.260, 0.580, 0.060, 0.080, 0.005, 0.015],
+      [0.180, 0.620, 0.040, 0.135, 0.010, 0.015],
+      [0.130, 0.640, 0.025, 0.170, 0.025, 0.010],
+      [0.080, 0.700, 0.015, 0.130, 0.070, 0.005],
+      [0.050, 0.620, 0.010, 0.080, 0.235, 0.005]
+    ],
+    "female": [
+      [0.825, 0.090, 0.070, 0.008, 0.001, 0.006],
+      [0.430, 0.430, 0.090, 0.040, 0.002, 0.008],
+      [0.220, 0.595, 0.060, 0.105, 0.005, 0.015],
+      [0.155, 0.605, 0.035, 0.170, 0.020, 0.015],
+      [0.110, 0.585, 0.025, 0.205, 0.065, 0.010],
+      [0.060, 0.535, 0.015, 0.170, 0.215, 0.005],
+      [0.035, 0.330, 0.005, 0.085, 0.540, 0.005]
+    ]
+  }
+}

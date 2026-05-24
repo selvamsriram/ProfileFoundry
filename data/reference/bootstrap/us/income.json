@@ -1,0 +1,38 @@
+{
+  "source": {
+    "title": "ACS 2023 1-year, Table B19013 + B20002 + B24011 (median personal earnings by occupation) — bootstrap approximation",
+    "url": "https://data.census.gov/table/ACSDT1Y2023.B24011",
+    "retrieved": "2026-05-20",
+    "license": "US federal-government work, public domain",
+    "tier": "bootstrap_approximation"
+  },
+  "notes": "Annual personal earnings, full-time year-round workers, 25+, in USD. 'overall' is the full distribution; per-occupation rows scale the same shape by the median ratio. Used to upgrade the legacy salary multiplier model.",
+  "data": {
+    "currency": "USD",
+    "overall_deciles":   [17000, 25000, 33000, 42000, 52000, 64000, 80000, 103000, 150000, 380000],
+    "median_by_occupation": {
+      "Management":               110000,
+      "Business and Financial":    85000,
+      "Computer/Math":            105000,
+      "Engineering":              100000,
+      "Life/Physical/Social Sci":  82000,
+      "Community/Social Services": 55000,
+      "Legal":                     90000,
+      "Education":                 58000,
+      "Arts/Design/Media":         60000,
+      "Healthcare Practitioners":  88000,
+      "Healthcare Support":        36000,
+      "Protective Services":       58000,
+      "Food Preparation":          32000,
+      "Building/Grounds Cleaning": 36000,
+      "Personal Care":             34000,
+      "Sales":                     50000,
+      "Office/Administrative":     48000,
+      "Farming/Fishing/Forestry":  37000,
+      "Construction/Extraction":   55000,
+      "Installation/Repair":       57000,
+      "Production":                45000,
+      "Transportation":            46000
+    }
+  }
+}

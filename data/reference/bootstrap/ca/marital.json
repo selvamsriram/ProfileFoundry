@@ -1,0 +1,32 @@
+{
+  "source": {
+    "title": "StatCan Census 2021 — marital status by age group and sex — bootstrap approximation",
+    "url": "https://www12.statcan.gc.ca/census-recensement/2021/dp-pd/index-eng.cfm",
+    "retrieved": "2026-05-22",
+    "license": "Statistics Canada Open Licence",
+    "tier": "bootstrap_approximation"
+  },
+  "notes": "Canada distinguishes 'married' from 'common-law' which we map to 'Cohabiting' (Quebec has notably high cohabiting share). 'Single, never married' includes never-partnered.",
+  "data": {
+    "age_bands": ["18-24","25-34","35-44","45-54","55-64","65-74","75+"],
+    "statuses": ["Single","Married","Cohabiting","Divorced","Widowed","Separated"],
+    "male": [
+      [0.890, 0.030, 0.075, 0.004, 0.000, 0.001],
+      [0.540, 0.275, 0.150, 0.025, 0.001, 0.009],
+      [0.260, 0.530, 0.120, 0.075, 0.005, 0.010],
+      [0.170, 0.595, 0.080, 0.140, 0.010, 0.005],
+      [0.115, 0.640, 0.055, 0.165, 0.020, 0.005],
+      [0.075, 0.685, 0.030, 0.140, 0.065, 0.005],
+      [0.050, 0.640, 0.015, 0.080, 0.210, 0.005]
+    ],
+    "female": [
+      [0.840, 0.070, 0.080, 0.008, 0.001, 0.001],
+      [0.450, 0.345, 0.155, 0.040, 0.002, 0.008],
+      [0.205, 0.570, 0.090, 0.115, 0.005, 0.015],
+      [0.160, 0.560, 0.060, 0.190, 0.020, 0.010],
+      [0.120, 0.580, 0.035, 0.205, 0.050, 0.010],
+      [0.075, 0.560, 0.020, 0.165, 0.175, 0.005],
+      [0.050, 0.345, 0.005, 0.080, 0.515, 0.005]
+    ]
+  }
+}

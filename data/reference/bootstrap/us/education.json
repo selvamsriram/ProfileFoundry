@@ -1,0 +1,14 @@
+{
+  "source": {
+    "title": "ACS 2023 1-year, Table S1501 (Educational Attainment, population 25 years and over) — bootstrap approximation",
+    "url": "https://data.census.gov/table/ACSST1Y2023.S1501",
+    "retrieved": "2026-05-20",
+    "license": "US federal-government work, public domain",
+    "tier": "bootstrap_approximation"
+  },
+  "notes": "Highest attainment for adults aged 25+. 'Professional' (e.g. JD, MD) is rolled into Doctorate in this bucket structure.",
+  "data": {
+    "levels": ["Less than High School","High School","Some College","Associate","Bachelor","Master","Doctorate"],
+    "shares": [0.094, 0.265, 0.149, 0.105, 0.235, 0.107, 0.045]
+  }
+}

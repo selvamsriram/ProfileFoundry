@@ -1,0 +1,22 @@
+{
+  "source": {
+    "title": "CSO Ireland Census 2022 — household composition by household size — bootstrap approximation",
+    "url": "https://www.cso.ie/en/releasesandpublications/ep/p-cpp2/censusofpopulation2022-profile2-households/",
+    "retrieved": "2026-05-23",
+    "license": "Open data licence (CSO)",
+    "tier": "bootstrap_approximation"
+  },
+  "notes": "Irish household composition: average household size 2.74. Higher fertility rate than UK so couple-with-children share is larger. Cohabiting share trending up post-2015.",
+  "data": {
+    "compositions": [
+      {"type": "single",                       "size": 1, "share": 0.244, "adult_count": 1, "child_count": 0},
+      {"type": "couple_no_children",           "size": 2, "share": 0.218, "adult_count": 2, "child_count": 0},
+      {"type": "couple_with_children",         "size": 4, "share": 0.255, "adult_count": 2, "child_count_dist": {"1": 0.32, "2": 0.40, "3": 0.20, "4": 0.08}},
+      {"type": "cohabiting_no_children",       "size": 2, "share": 0.068, "adult_count": 2, "child_count": 0},
+      {"type": "cohabiting_with_children",     "size": 3, "share": 0.043, "adult_count": 2, "child_count_dist": {"1": 0.55, "2": 0.30, "3": 0.15}},
+      {"type": "single_parent_with_children",  "size": 3, "share": 0.105, "adult_count": 1, "child_count_dist": {"1": 0.55, "2": 0.30, "3": 0.15}},
+      {"type": "multigenerational",            "size": 5, "share": 0.039, "adult_count_dist": {"2": 0.50, "3": 0.30, "4": 0.20}, "child_count_dist": {"0": 0.20, "1": 0.40, "2": 0.30, "3": 0.10}},
+      {"type": "unrelated_adults",             "size": 2, "share": 0.028, "adult_count_dist": {"2": 0.65, "3": 0.25, "4": 0.10}, "child_count": 0}
+    ]
+  }
+}

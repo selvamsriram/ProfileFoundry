@@ -1,0 +1,1285 @@
+{
+  "$defs": {
+    "Address": {
+      "description": "A bi-temporal-lite address. ``valid_to is None`` means current.",
+      "properties": {
+        "city": {
+          "title": "City",
+          "type": "string"
+        },
+        "country": {
+          "enum": [
+            "US",
+            "UK",
+            "CA",
+            "AU",
+            "NZ",
+            "IE",
+            "IN",
+            "PH"
+          ],
+          "title": "Country",
+          "type": "string"
+        },
+        "line1": {
+          "title": "Line1",
+          "type": "string"
+        },
+        "line2": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Line2"
+        },
+        "postcode": {
+          "title": "Postcode",
+          "type": "string"
+        },
+        "region": {
+          "title": "Region",
+          "type": "string"
+        },
+        "valid_from": {
+          "format": "date",
+          "title": "Valid From",
+          "type": "string"
+        },
+        "valid_to": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Valid To"
+        }
+      },
+      "required": [
+        "line1",
+        "city",
+        "region",
+        "postcode",
+        "country",
+        "valid_from"
+      ],
+      "title": "Address",
+      "type": "object"
+    },
+    "BirthEvent": {
+      "properties": {
+        "birth_city": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Birth City"
+        },
+        "birth_country": {
+          "anyOf": [
+            {
+              "enum": [
+                "US",
+                "UK",
+                "CA",
+                "AU",
+                "NZ",
+                "IE",
+                "IN",
+                "PH"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Birth Country"
+        },
+        "date": {
+          "format": "date",
+          "title": "Date",
+          "type": "string"
+        },
+        "event_id": {
+          "format": "uuid",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "event_type": {
+          "const": "birth",
+          "default": "birth",
+          "enum": [
+            "birth"
+          ],
+          "title": "Event Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "event_id",
+        "date"
+      ],
+      "title": "BirthEvent",
+      "type": "object"
+    },
+    "Contact": {
+      "properties": {
+        "personal_email": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Personal Email"
+        },
+        "phone_home": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Phone Home"
+        },
+        "phone_mobile": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Phone Mobile"
+        },
+        "phone_work": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Phone Work"
+        },
+        "social_handles": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Social Handles",
+          "type": "object"
+        },
+        "work_email": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Work Email"
+        }
+      },
+      "title": "Contact",
+      "type": "object"
+    },
+    "CreditEvent": {
+      "properties": {
+        "date": {
+          "format": "date",
+          "title": "Date",
+          "type": "string"
+        },
+        "delta": {
+          "title": "Delta",
+          "type": "integer"
+        },
+        "event_id": {
+          "format": "uuid",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "event_type": {
+          "const": "credit_event",
+          "default": "credit_event",
+          "enum": [
+            "credit_event"
+          ],
+          "title": "Event Type",
+          "type": "string"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        }
+      },
+      "required": [
+        "event_id",
+        "date",
+        "delta"
+      ],
+      "title": "CreditEvent",
+      "type": "object"
+    },
+    "DivorceEvent": {
+      "properties": {
+        "date": {
+          "format": "date",
+          "title": "Date",
+          "type": "string"
+        },
+        "event_id": {
+          "format": "uuid",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "event_type": {
+          "const": "divorce",
+          "default": "divorce",
+          "enum": [
+            "divorce"
+          ],
+          "title": "Event Type",
+          "type": "string"
+        },
+        "spouse_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Spouse Id"
+        },
+        "spouse_name": {
+          "title": "Spouse Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "event_id",
+        "date",
+        "spouse_name"
+      ],
+      "title": "DivorceEvent",
+      "type": "object"
+    },
+    "DocumentRef": {
+      "properties": {
+        "doc_type": {
+          "enum": [
+            "resume",
+            "rental_app",
+            "intake",
+            "scenario",
+            "other"
+          ],
+          "title": "Doc Type",
+          "type": "string"
+        },
+        "document_id": {
+          "format": "uuid",
+          "title": "Document Id",
+          "type": "string"
+        },
+        "location": {
+          "title": "Location",
+          "type": "string"
+        },
+        "span_count": {
+          "default": 0,
+          "title": "Span Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "document_id",
+        "doc_type",
+        "location"
+      ],
+      "title": "DocumentRef",
+      "type": "object"
+    },
+    "EducationEvent": {
+      "properties": {
+        "date": {
+          "format": "date",
+          "title": "Date",
+          "type": "string"
+        },
+        "degree": {
+          "enum": [
+            "None",
+            "Less than High School",
+            "High School",
+            "Some College",
+            "Associate",
+            "Vocational",
+            "Diploma",
+            "Professional Certificate",
+            "Bachelor",
+            "Master",
+            "Doctorate"
+          ],
+          "title": "Degree",
+          "type": "string"
+        },
+        "event_id": {
+          "format": "uuid",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "event_type": {
+          "const": "education",
+          "default": "education",
+          "enum": [
+            "education"
+          ],
+          "title": "Event Type",
+          "type": "string"
+        },
+        "field_of_study": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Field Of Study"
+        },
+        "institution": {
+          "title": "Institution",
+          "type": "string"
+        }
+      },
+      "required": [
+        "event_id",
+        "date",
+        "institution",
+        "degree"
+      ],
+      "title": "EducationEvent",
+      "type": "object"
+    },
+    "EducationRecord": {
+      "properties": {
+        "completion_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Completion Date"
+        },
+        "degree": {
+          "enum": [
+            "None",
+            "Less than High School",
+            "High School",
+            "Some College",
+            "Associate",
+            "Vocational",
+            "Diploma",
+            "Professional Certificate",
+            "Bachelor",
+            "Master",
+            "Doctorate"
+          ],
+          "title": "Degree",
+          "type": "string"
+        },
+        "field_of_study": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Field Of Study"
+        },
+        "institution": {
+          "title": "Institution",
+          "type": "string"
+        },
+        "start_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Start Date"
+        }
+      },
+      "required": [
+        "institution",
+        "degree"
+      ],
+      "title": "EducationRecord",
+      "type": "object"
+    },
+    "EmploymentRecord": {
+      "properties": {
+        "employer_id": {
+          "title": "Employer Id",
+          "type": "string"
+        },
+        "employer_name": {
+          "title": "Employer Name",
+          "type": "string"
+        },
+        "job_title": {
+          "title": "Job Title",
+          "type": "string"
+        },
+        "salary": {
+          "$ref": "#/$defs/Money"
+        },
+        "valid_from": {
+          "format": "date",
+          "title": "Valid From",
+          "type": "string"
+        },
+        "valid_to": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Valid To"
+        }
+      },
+      "required": [
+        "employer_id",
+        "employer_name",
+        "job_title",
+        "salary",
+        "valid_from"
+      ],
+      "title": "EmploymentRecord",
+      "type": "object"
+    },
+    "FamilyGraph": {
+      "description": "Family edges by ProfileID. ``\"external\"`` is a reserved sentinel for an\nedge to a person not represented in the dataset (e.g. an out-of-scope\nparent of a v1.0-included child).",
+      "properties": {
+        "children": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Children",
+          "type": "array"
+        },
+        "parents": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Parents",
+          "type": "array"
+        },
+        "siblings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Siblings",
+          "type": "array"
+        },
+        "spouse": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Spouse"
+        }
+      },
+      "title": "FamilyGraph",
+      "type": "object"
+    },
+    "FinanceSnapshot": {
+      "properties": {
+        "annual_income": {
+          "$ref": "#/$defs/Money"
+        },
+        "credit_score": {
+          "anyOf": [
+            {
+              "maximum": 1200,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Credit Score"
+        },
+        "credit_score_scale": {
+          "anyOf": [
+            {
+              "enum": [
+                "FICO-300-850",
+                "VantageScore-300-850",
+                "CIBIL-300-900",
+                "UK-Experian-0-999",
+                "IE-Experian-0-999",
+                "Centrix-0-1000",
+                "CIC-300-850"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Credit Score Scale"
+        },
+        "finance_status": {
+          "anyOf": [
+            {
+              "enum": [
+                "Very Low",
+                "Low",
+                "Medium",
+                "High",
+                "Very High"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Finance Status"
+        },
+        "net_worth": {
+          "$ref": "#/$defs/Money"
+        }
+      },
+      "required": [
+        "annual_income",
+        "net_worth"
+      ],
+      "title": "FinanceSnapshot",
+      "type": "object"
+    },
+    "GenerationMetadata": {
+      "description": "Per-profile provenance. Together with the reproducibility hash these\nfields make the dataset bit-reproducible from a given (seed, sdk_version,\nreference-data manifest hash).",
+      "properties": {
+        "generated_at": {
+          "format": "date-time",
+          "title": "Generated At",
+          "type": "string"
+        },
+        "global_seed": {
+          "title": "Global Seed",
+          "type": "integer"
+        },
+        "llm_models_used": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Llm Models Used",
+          "type": "array"
+        },
+        "profile_seed": {
+          "title": "Profile Seed",
+          "type": "integer"
+        },
+        "prompt_cache_key": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prompt Cache Key"
+        },
+        "reference_manifest_hash": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reference Manifest Hash"
+        },
+        "sdk_version": {
+          "title": "Sdk Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "global_seed",
+        "profile_seed",
+        "sdk_version",
+        "generated_at"
+      ],
+      "title": "GenerationMetadata",
+      "type": "object"
+    },
+    "GovernmentIDs": {
+      "properties": {
+        "drivers_license": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Drivers License"
+        },
+        "national_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "National Id"
+        },
+        "passport_number": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Passport Number"
+        }
+      },
+      "title": "GovernmentIDs",
+      "type": "object"
+    },
+    "HealthSnapshot": {
+      "properties": {
+        "allergies": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Allergies",
+          "type": "array"
+        },
+        "blood_type": {
+          "enum": [
+            "O+",
+            "O-",
+            "A+",
+            "A-",
+            "B+",
+            "B-",
+            "AB+",
+            "AB-"
+          ],
+          "title": "Blood Type",
+          "type": "string"
+        },
+        "disability_status": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Disability Status"
+        },
+        "emergency_contact_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Emergency Contact Name"
+        },
+        "emergency_contact_phone": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Emergency Contact Phone"
+        }
+      },
+      "required": [
+        "blood_type"
+      ],
+      "title": "HealthSnapshot",
+      "type": "object"
+    },
+    "Identity": {
+      "properties": {
+        "birth_city": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Birth City"
+        },
+        "birth_country": {
+          "anyOf": [
+            {
+              "enum": [
+                "US",
+                "UK",
+                "CA",
+                "AU",
+                "NZ",
+                "IE",
+                "IN",
+                "PH"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Birth Country"
+        },
+        "dob": {
+          "format": "date",
+          "title": "Dob",
+          "type": "string"
+        },
+        "family_name": {
+          "title": "Family Name",
+          "type": "string"
+        },
+        "gender": {
+          "enum": [
+            "Male",
+            "Female",
+            "Non-Binary",
+            "Other"
+          ],
+          "title": "Gender",
+          "type": "string"
+        },
+        "given_name": {
+          "title": "Given Name",
+          "type": "string"
+        },
+        "marital_status": {
+          "enum": [
+            "Single",
+            "Married",
+            "Cohabiting",
+            "Divorced",
+            "Widowed",
+            "Separated"
+          ],
+          "title": "Marital Status",
+          "type": "string"
+        },
+        "middle_names": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Middle Names",
+          "type": "array"
+        },
+        "nationality": {
+          "enum": [
+            "US",
+            "UK",
+            "CA",
+            "AU",
+            "NZ",
+            "IE",
+            "IN",
+            "PH"
+          ],
+          "title": "Nationality",
+          "type": "string"
+        },
+        "race_ethnicity": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Race Ethnicity"
+        }
+      },
+      "required": [
+        "given_name",
+        "family_name",
+        "dob",
+        "gender",
+        "marital_status",
+        "nationality"
+      ],
+      "title": "Identity",
+      "type": "object"
+    },
+    "JobChangeEvent": {
+      "properties": {
+        "date": {
+          "format": "date",
+          "title": "Date",
+          "type": "string"
+        },
+        "event_id": {
+          "format": "uuid",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "event_type": {
+          "const": "job_change",
+          "default": "job_change",
+          "enum": [
+            "job_change"
+          ],
+          "title": "Event Type",
+          "type": "string"
+        },
+        "from_employment": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EmploymentRecord"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "to_employment": {
+          "$ref": "#/$defs/EmploymentRecord"
+        }
+      },
+      "required": [
+        "event_id",
+        "date",
+        "to_employment"
+      ],
+      "title": "JobChangeEvent",
+      "type": "object"
+    },
+    "MarriageEvent": {
+      "properties": {
+        "date": {
+          "format": "date",
+          "title": "Date",
+          "type": "string"
+        },
+        "event_id": {
+          "format": "uuid",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "event_type": {
+          "const": "marriage",
+          "default": "marriage",
+          "enum": [
+            "marriage"
+          ],
+          "title": "Event Type",
+          "type": "string"
+        },
+        "name_change_to": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name Change To"
+        },
+        "spouse_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Spouse Id"
+        },
+        "spouse_name": {
+          "title": "Spouse Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "event_id",
+        "date",
+        "spouse_name"
+      ],
+      "title": "MarriageEvent",
+      "type": "object"
+    },
+    "Money": {
+      "description": "An amount + ISO-4217 currency code.",
+      "properties": {
+        "amount": {
+          "title": "Amount",
+          "type": "number"
+        },
+        "currency": {
+          "maxLength": 3,
+          "minLength": 3,
+          "title": "Currency",
+          "type": "string"
+        }
+      },
+      "required": [
+        "amount",
+        "currency"
+      ],
+      "title": "Money",
+      "type": "object"
+    },
+    "MoveEvent": {
+      "properties": {
+        "date": {
+          "format": "date",
+          "title": "Date",
+          "type": "string"
+        },
+        "event_id": {
+          "format": "uuid",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "event_type": {
+          "const": "move",
+          "default": "move",
+          "enum": [
+            "move"
+          ],
+          "title": "Event Type",
+          "type": "string"
+        },
+        "from_address": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Address"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "to_address": {
+          "$ref": "#/$defs/Address"
+        }
+      },
+      "required": [
+        "event_id",
+        "date",
+        "to_address"
+      ],
+      "title": "MoveEvent",
+      "type": "object"
+    },
+    "NameChangeEvent": {
+      "properties": {
+        "date": {
+          "format": "date",
+          "title": "Date",
+          "type": "string"
+        },
+        "event_id": {
+          "format": "uuid",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "event_type": {
+          "const": "name_change",
+          "default": "name_change",
+          "enum": [
+            "name_change"
+          ],
+          "title": "Event Type",
+          "type": "string"
+        },
+        "from_name": {
+          "title": "From Name",
+          "type": "string"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "enum": [
+                "marriage",
+                "divorce",
+                "personal",
+                "legal"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        },
+        "to_name": {
+          "title": "To Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "event_id",
+        "date",
+        "from_name",
+        "to_name"
+      ],
+      "title": "NameChangeEvent",
+      "type": "object"
+    }
+  },
+  "$id": "https://profilefoundry.dev/schemas/person/v0.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "A single Person Object.\n\nThe denormalized fields under ``identity``..``ids`` are a snapshot. The\n``events`` list is the temporal source of truth \u2014 replaying it must\nreconstruct the snapshot. The replay invariant is **not** enforced by\nPydantic itself (because partially-constructed profiles during generation\nare intermediate states); it is enforced by\n:mod:`profilefoundry.validate.invariants` and ``tests/invariants/``.",
+  "properties": {
+    "addresses": {
+      "items": {
+        "$ref": "#/$defs/Address"
+      },
+      "title": "Addresses",
+      "type": "array"
+    },
+    "contact": {
+      "$ref": "#/$defs/Contact"
+    },
+    "documents": {
+      "items": {
+        "$ref": "#/$defs/DocumentRef"
+      },
+      "title": "Documents",
+      "type": "array"
+    },
+    "education": {
+      "items": {
+        "$ref": "#/$defs/EducationRecord"
+      },
+      "title": "Education",
+      "type": "array"
+    },
+    "employment": {
+      "items": {
+        "$ref": "#/$defs/EmploymentRecord"
+      },
+      "title": "Employment",
+      "type": "array"
+    },
+    "events": {
+      "items": {
+        "discriminator": {
+          "mapping": {
+            "birth": "#/$defs/BirthEvent",
+            "credit_event": "#/$defs/CreditEvent",
+            "divorce": "#/$defs/DivorceEvent",
+            "education": "#/$defs/EducationEvent",
+            "job_change": "#/$defs/JobChangeEvent",
+            "marriage": "#/$defs/MarriageEvent",
+            "move": "#/$defs/MoveEvent",
+            "name_change": "#/$defs/NameChangeEvent"
+          },
+          "propertyName": "event_type"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/BirthEvent"
+          },
+          {
+            "$ref": "#/$defs/EducationEvent"
+          },
+          {
+            "$ref": "#/$defs/MoveEvent"
+          },
+          {
+            "$ref": "#/$defs/JobChangeEvent"
+          },
+          {
+            "$ref": "#/$defs/MarriageEvent"
+          },
+          {
+            "$ref": "#/$defs/DivorceEvent"
+          },
+          {
+            "$ref": "#/$defs/NameChangeEvent"
+          },
+          {
+            "$ref": "#/$defs/CreditEvent"
+          }
+        ]
+      },
+      "title": "Events",
+      "type": "array"
+    },
+    "family": {
+      "$ref": "#/$defs/FamilyGraph"
+    },
+    "finance": {
+      "$ref": "#/$defs/FinanceSnapshot"
+    },
+    "generation": {
+      "$ref": "#/$defs/GenerationMetadata"
+    },
+    "health": {
+      "$ref": "#/$defs/HealthSnapshot"
+    },
+    "household_id": {
+      "title": "Household Id",
+      "type": "string"
+    },
+    "identity": {
+      "$ref": "#/$defs/Identity"
+    },
+    "ids": {
+      "$ref": "#/$defs/GovernmentIDs"
+    },
+    "locale": {
+      "enum": [
+        "US",
+        "UK",
+        "CA",
+        "AU",
+        "NZ",
+        "IE",
+        "IN",
+        "PH"
+      ],
+      "title": "Locale",
+      "type": "string"
+    },
+    "profile_id": {
+      "title": "Profile Id",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "0.1",
+      "default": "0.1",
+      "enum": [
+        "0.1"
+      ],
+      "title": "Schema Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "profile_id",
+    "locale",
+    "identity",
+    "contact",
+    "finance",
+    "health",
+    "ids",
+    "household_id",
+    "generation"
+  ],
+  "title": "ProfileFoundry Person Object v0.1",
+  "type": "object"
+}

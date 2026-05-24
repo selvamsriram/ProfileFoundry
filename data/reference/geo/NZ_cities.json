@@ -1,0 +1,30 @@
+{
+  "_meta": {
+    "locale": "NZ",
+    "description": "New Zealand city atlas with region and 4-digit postcode prefix.",
+    "source": "StatsNZ + NZ Post postcode directory",
+    "notes": "NZ postcodes are 4 digits; ranges roughly: Northland 0100-0999, Auckland 1010-2999, Waikato/BoP 3xxx, Wellington 4xxx-6xxx, Christchurch/Canterbury 7xxx-8xxx, Otago/Southland 9xxx. Resolves PF-039."
+  },
+  "cities": [
+    {"city": "Auckland", "region": "Auckland", "postcode_prefix": "1010", "weight": 52},
+    {"city": "Wellington", "region": "Wellington", "postcode_prefix": "6011", "weight": 22},
+    {"city": "Christchurch", "region": "Canterbury", "postcode_prefix": "8011", "weight": 22},
+    {"city": "Hamilton", "region": "Waikato", "postcode_prefix": "3204", "weight": 8},
+    {"city": "Tauranga", "region": "Bay of Plenty", "postcode_prefix": "3110", "weight": 7},
+    {"city": "Dunedin", "region": "Otago", "postcode_prefix": "9016", "weight": 5},
+    {"city": "Palmerston North", "region": "Manawatu-Wanganui", "postcode_prefix": "4410", "weight": 3},
+    {"city": "Napier", "region": "Hawke's Bay", "postcode_prefix": "4110", "weight": 3},
+    {"city": "Hastings", "region": "Hawke's Bay", "postcode_prefix": "4122", "weight": 2},
+    {"city": "Nelson", "region": "Nelson", "postcode_prefix": "7010", "weight": 2},
+    {"city": "Rotorua", "region": "Bay of Plenty", "postcode_prefix": "3010", "weight": 2},
+    {"city": "New Plymouth", "region": "Taranaki", "postcode_prefix": "4310", "weight": 2},
+    {"city": "Whangarei", "region": "Northland", "postcode_prefix": "0110", "weight": 2},
+    {"city": "Invercargill", "region": "Southland", "postcode_prefix": "9810", "weight": 1},
+    {"city": "Wanganui", "region": "Manawatu-Wanganui", "postcode_prefix": "4500", "weight": 1},
+    {"city": "Gisborne", "region": "Gisborne", "postcode_prefix": "4010", "weight": 1},
+    {"city": "Timaru", "region": "Canterbury", "postcode_prefix": "7910", "weight": 1},
+    {"city": "Blenheim", "region": "Marlborough", "postcode_prefix": "7201", "weight": 1},
+    {"city": "Greymouth", "region": "West Coast", "postcode_prefix": "7805", "weight": 1},
+    {"city": "Queenstown", "region": "Otago", "postcode_prefix": "9300", "weight": 1}
+  ]
+}

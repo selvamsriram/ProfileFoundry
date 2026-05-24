@@ -1,0 +1,37 @@
+{
+  "source": {
+    "title": "Census of India 2011, marital status by age and sex + NFHS-5 (2019-21) — bootstrap approximation",
+    "url": "https://censusindia.gov.in/2011-Common/CensusData2011.html",
+    "retrieved": "2026-05-22",
+    "license": "Government of India open data",
+    "tier": "bootstrap_approximation"
+  },
+  "notes": [
+    "Resolves PF-014 and PF-032 for IN. India has near-universal marriage — by age 35, >95% of both sexes are or have been married.",
+    "Legal minimum marriage age: 18 for women, 21 for men (Prohibition of Child Marriage Act 2006). Resolves PF-015 partially.",
+    "Cohabiting outside marriage is uncommon and socially stigmatised; given negligible weight here.",
+    "Widowhood rates are notably higher for older Indian women than Western counterparts (gender gap in mortality + age gap at marriage)."
+  ],
+  "data": {
+    "age_bands": ["18-24","25-34","35-44","45-54","55-64","65-74","75+"],
+    "statuses": ["Single","Married","Cohabiting","Divorced","Widowed","Separated"],
+    "male": [
+      [0.880, 0.115, 0.001, 0.001, 0.001, 0.002],
+      [0.230, 0.755, 0.001, 0.005, 0.004, 0.005],
+      [0.060, 0.910, 0.001, 0.010, 0.013, 0.006],
+      [0.030, 0.930, 0.001, 0.010, 0.025, 0.004],
+      [0.020, 0.910, 0.001, 0.008, 0.058, 0.003],
+      [0.015, 0.850, 0.000, 0.005, 0.128, 0.002],
+      [0.010, 0.715, 0.000, 0.003, 0.270, 0.002]
+    ],
+    "female": [
+      [0.430, 0.560, 0.001, 0.002, 0.003, 0.004],
+      [0.060, 0.900, 0.001, 0.012, 0.020, 0.007],
+      [0.020, 0.890, 0.001, 0.015, 0.069, 0.005],
+      [0.015, 0.830, 0.000, 0.010, 0.140, 0.005],
+      [0.010, 0.690, 0.000, 0.006, 0.291, 0.003],
+      [0.007, 0.470, 0.000, 0.003, 0.518, 0.002],
+      [0.005, 0.220, 0.000, 0.001, 0.772, 0.002]
+    ]
+  }
+}

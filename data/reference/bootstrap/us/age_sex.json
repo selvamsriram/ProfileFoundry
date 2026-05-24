@@ -1,0 +1,15 @@
+{
+  "source": {
+    "title": "ACS 2023 1-year, Table B01001 (Sex by Age) — bootstrap approximation",
+    "url": "https://data.census.gov/table/ACSDT1Y2023.B01001",
+    "retrieved": "2026-05-20",
+    "license": "US federal-government work, public domain",
+    "tier": "bootstrap_approximation"
+  },
+  "notes": "5-year age buckets with sex split. Shares sum to ~1.0 (rounding). Replace by running scripts/ingest_us_acs.py once a Census API key is configured.",
+  "data": {
+    "age_buckets": ["0-4","5-9","10-14","15-19","20-24","25-29","30-34","35-39","40-44","45-49","50-54","55-59","60-64","65-69","70-74","75-79","80-84","85+"],
+    "male":   [0.0294, 0.0303, 0.0322, 0.0331, 0.0327, 0.0344, 0.0349, 0.0339, 0.0312, 0.0303, 0.0319, 0.0314, 0.0309, 0.0273, 0.0223, 0.0156, 0.0099, 0.0072],
+    "female": [0.0281, 0.0290, 0.0309, 0.0317, 0.0314, 0.0334, 0.0342, 0.0333, 0.0308, 0.0303, 0.0322, 0.0322, 0.0322, 0.0292, 0.0245, 0.0181, 0.0125, 0.0123]
+  }
+}

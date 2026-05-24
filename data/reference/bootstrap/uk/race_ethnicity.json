@@ -1,0 +1,24 @@
+{
+  "source": {
+    "title": "ONS Census 2021, England and Wales — ethnic group (high-level categories) — bootstrap approximation",
+    "url": "https://www.ons.gov.uk/peoplepopulationandcommunity/culturalidentity/ethnicity",
+    "retrieved": "2026-05-22",
+    "license": "Open Government Licence v3.0",
+    "tier": "bootstrap_approximation"
+  },
+  "notes": [
+    "Aggregated ONS five high-level ethnic groups for England & Wales (Census 2021).",
+    "Scotland and Northern Ireland use slightly different taxonomies but the 5-group rollup is close enough at this fidelity tier.",
+    "Resolves PF-011: previously race_ethnicity was always null for UK profiles."
+  ],
+  "data": {
+    "categories": [
+      "White",
+      "Asian or Asian British",
+      "Black, Black British, Caribbean or African",
+      "Mixed or Multiple ethnic groups",
+      "Other ethnic group"
+    ],
+    "shares": [0.811, 0.094, 0.040, 0.029, 0.026]
+  }
+}

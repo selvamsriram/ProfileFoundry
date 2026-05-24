@@ -1,0 +1,14 @@
+{
+  "source": {
+    "title": "ONS Census 2021, England and Wales — highest level of qualification (TS067) — bootstrap approximation",
+    "url": "https://www.ons.gov.uk/datasets/TS067",
+    "retrieved": "2026-05-22",
+    "license": "Open Government Licence v3.0",
+    "tier": "bootstrap_approximation"
+  },
+  "notes": "Resolves PF-013 for UK. ONS levels mapped to ProfileFoundry EducationLevel: No qualifications → 'Less than High School'; Level 1 (GCSE D-G) → 'Less than High School'; Level 2 (GCSE A*-C) → 'High School'; Apprenticeship/Level 3 (A-Levels) → 'Some College'; Level 4 (Foundation/HND) → 'Associate'; Level 5+ (Bachelor's+) → 'Bachelor'; Master's/PhD bumps.",
+  "data": {
+    "levels": ["Less than High School","High School","Some College","Associate","Bachelor","Master","Doctorate"],
+    "shares": [0.18, 0.22, 0.18, 0.06, 0.23, 0.11, 0.02]
+  }
+}

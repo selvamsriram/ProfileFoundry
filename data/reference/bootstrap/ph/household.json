@@ -1,0 +1,22 @@
+{
+  "source": {
+    "title": "PSA Census 2020 — household population by family type — bootstrap approximation",
+    "url": "https://psa.gov.ph/content/highlights-population-household-population-and-housing-units-philippines",
+    "retrieved": "2026-05-23",
+    "license": "PSA open data (CC-BY)",
+    "tier": "bootstrap_approximation"
+  },
+  "notes": "Philippine households are notably larger than OECD average (avg household size 4.1). Multi-generational families ~22%, single-person only ~10%.",
+  "data": {
+    "compositions": [
+      {"type": "single",                       "size": 1, "share": 0.103, "adult_count": 1, "child_count": 0},
+      {"type": "couple_no_children",           "size": 2, "share": 0.107, "adult_count": 2, "child_count": 0},
+      {"type": "couple_with_children",         "size": 5, "share": 0.378, "adult_count": 2, "child_count_dist": {"1": 0.18, "2": 0.30, "3": 0.27, "4": 0.18, "5": 0.07}},
+      {"type": "cohabiting_no_children",       "size": 2, "share": 0.025, "adult_count": 2, "child_count": 0},
+      {"type": "cohabiting_with_children",     "size": 3, "share": 0.038, "adult_count": 2, "child_count_dist": {"1": 0.48, "2": 0.30, "3": 0.22}},
+      {"type": "single_parent_with_children",  "size": 4, "share": 0.108, "adult_count": 1, "child_count_dist": {"1": 0.40, "2": 0.32, "3": 0.20, "4": 0.08}},
+      {"type": "multigenerational",            "size": 6, "share": 0.218, "adult_count_dist": {"2": 0.30, "3": 0.40, "4": 0.30}, "child_count_dist": {"0": 0.10, "1": 0.25, "2": 0.30, "3": 0.20, "4": 0.15}},
+      {"type": "unrelated_adults",             "size": 2, "share": 0.023, "adult_count_dist": {"2": 0.60, "3": 0.30, "4": 0.10}, "child_count": 0}
+    ]
+  }
+}

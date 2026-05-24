@@ -1,0 +1,17 @@
+{
+  "generated_by": "hand-curated as part of Phase 1 bootstrap",
+  "generated_at": "2026-05-20",
+  "validation_locales": ["US", "UK", "IN", "CA", "AU"],
+  "light_validation_locales": ["IE", "NZ", "PH"],
+  "tables_per_locale": {
+    "US": ["age_sex", "race_ethnicity", "education", "marital", "household", "income", "regions"],
+    "UK": ["age_sex", "household", "race_ethnicity", "education", "marital"],
+    "IN": ["age_sex", "household", "education", "marital"],
+    "CA": ["age_sex", "household", "education", "marital"],
+    "AU": ["age_sex", "household", "education", "marital"],
+    "IE": ["household"],
+    "NZ": ["household"],
+    "PH": ["household"]
+  },
+  "fallback_strategy": "For tables absent in a locale, the generator falls back to US values, then to hard-coded defaults. The validator records every fallback usage in its consistency report so the dataset card can disclose them."
+}
