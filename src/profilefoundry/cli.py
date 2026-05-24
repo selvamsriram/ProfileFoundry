@@ -160,14 +160,26 @@ def export_cmd(out: Path, n_per_locale: int, global_seed: int, locales: str, hou
 
     from profilefoundry.io.hf_export import (
         ExportStats,
+        write_addresses_parquet,
         write_dataset_card,
+        write_education_parquet,
+        write_employers_parquet,
+        write_employment_parquet,
         write_events_parquet,
         write_flat_parquet,
+        write_households_parquet,
         write_jsonl,
+        write_manifest,
+        write_relationships_parquet,
     )
     from profilefoundry.linkage.orchestrator import iter_households
     from profilefoundry.validate.consistency import aggregate_consistency
     from profilefoundry.validate.distributional import validate_locale
+    from profilefoundry.validate.leakage import (
+        email_kanonymity_check,
+        self_collision_audit,
+        wikidata_leakage_scan,
+    )
 
     out.mkdir(parents=True, exist_ok=True)
     loc_list = [s.strip() for s in locales.split(",") if s.strip()]
@@ -194,14 +206,27 @@ def export_cmd(out: Path, n_per_locale: int, global_seed: int, locales: str, hou
 
     stats.n_profiles = len(all_persons)
     stats.n_events = sum(len(p.events) for p in all_persons)
+    stats.n_addresses = sum(len(p.addresses) for p in all_persons)
+    stats.n_employment_records = sum(len(p.employment) for p in all_persons)
+    stats.n_education_records = sum(len(p.education) for p in all_persons)
+    stats.n_households = len({p.household_id for p in all_persons})
+    stats.n_employers = len({e.employer_id for p in all_persons for e in p.employment})
     stats.duration_seconds = time.time() - t0
 
     click.echo(f"Writing {stats.n_profiles} profiles → {out}", err=True)
-    write_jsonl(all_persons, out / "profiles.jsonl")
-    write_flat_parquet(all_persons, out / "profiles.parquet")
-    write_events_parquet(all_persons, out / "events.parquet")
+    row_counts: dict[str, int] = {}
+    row_counts["profiles.jsonl"] = write_jsonl(all_persons, out / "profiles.jsonl")
+    row_counts["profiles.parquet"] = write_flat_parquet(all_persons, out / "profiles.parquet")
+    row_counts["addresses.parquet"] = write_addresses_parquet(all_persons, out / "addresses.parquet")
+    row_counts["employment.parquet"] = write_employment_parquet(all_persons, out / "employment.parquet")
+    row_counts["education.parquet"] = write_education_parquet(all_persons, out / "education.parquet")
+    row_counts["events.parquet"] = write_events_parquet(all_persons, out / "events.parquet")
+    row_counts["households.parquet"] = write_households_parquet(all_persons, out / "households.parquet")
+    row_counts["employers.parquet"] = write_employers_parquet(all_persons, out / "employers.parquet")
+    row_counts["relationships.parquet"] = write_relationships_parquet(all_persons, out / "relationships.parquet")
+    stats.n_relationships = row_counts["relationships.parquet"]
 
-    # Compute per-locale validation snapshot for the dataset card.
+    # Per-locale validation snapshot for the dataset card.
     today_year = 2026
     validation: dict = {}
     for loc in loc_list:
@@ -218,7 +243,29 @@ def export_cmd(out: Path, n_per_locale: int, global_seed: int, locales: str, hou
             "consistency_rate": cr.rate,
         }
 
-    write_dataset_card(out / "dataset_card.md", stats, validation)
+    # Leakage summary for the dataset card.
+    leakage: dict = {}
+    sc = self_collision_audit(all_persons)
+    leakage["self_collision"] = {
+        "n_profiles": sc.n_profiles,
+        "n_collisions": sc.n_collisions,
+        "mode": "exact",
+    }
+    wk = wikidata_leakage_scan(all_persons)
+    leakage["wikidata"] = {
+        "n_profiles": wk.n_profiles,
+        "n_leaks": wk.n_leaks,
+        "mode": wk.metadata.get("mode", "demo"),
+    }
+    em = email_kanonymity_check(all_persons)
+    leakage["email"] = {
+        "n_profiles": em.n_profiles,
+        "n_leaks": em.n_leaks,
+        "mode": em.metadata.get("mode", "syntax_only"),
+    }
+
+    write_dataset_card(out / "dataset_card.md", stats, validation, leakage)
+    write_manifest(out, stats, row_counts)
     click.echo(f"Done ({stats.duration_seconds:.1f}s). Files written to {out}/", err=True)
 
 

@@ -55,25 +55,25 @@ JOB_TIERS: dict[JobTier, dict] = {
         # Entry-tier US median is ~$28-32K, not the midpoint of $18-42K = $30K
         # (which was OK at midpoint but our sampler skewed to the upper half).
         "min_usd": 16000, "max_usd": 36000, "min_age": 16, "min_edu_index": 0,
-        "titles": {
+        "titles": (
             "Retail Sales Associate","Cashier","Waiter/Waitress","Cook",
             "Administrative Assistant","Customer Service Representative","Nursing Assistant",
             "Home Health Aide","Medical Assistant","Warehouse Worker","Delivery Driver",
             "Cleaner","Security Guard","Pharmacy Technician","Hotel Desk Clerk","Bartender",
             "Childcare Worker","Hair Stylist","Fitness Trainer","Bookkeeper",
-        },
+        ),
     },
     "Skilled Trades/Technical": {
         "min_usd": 32000, "max_usd": 65000, "min_age": 18, "min_edu_index": 1,
-        "titles": {
+        "titles": (
             "Mechanic","Electrician","Plumber","Carpenter","Construction Worker",
             "General Laborer","IT Support Specialist","Machinist","Welder","HVAC Technician",
             "Bus Driver","Veterinary Technician","Paralegal","Truck Driver",
-        },
+        ),
     },
     "Professional/Analyst": {
         "min_usd": 45000, "max_usd": 90000, "min_age": 21, "min_edu_index": 4,
-        "titles": {
+        "titles": (
             "Software Engineer","Teacher","Financial Analyst","Nurse","Registered Nurse",
             "Accountant","Marketing Specialist","HR Specialist","Graphic Designer",
             "Web Developer","Data Analyst","Network Engineer","Systems Administrator",
@@ -81,26 +81,26 @@ JOB_TIERS: dict[JobTier, dict] = {
             "Physical Therapist","Occupational Therapist","Dental Hygienist","Social Worker",
             "Journalist","Writer","Editor","Photographer","Translator","Auditor",
             "Loan Officer","Police Officer","Firefighter","Paramedic/EMT","Bookkeeper",
-        },
+        ),
     },
     "High Professional/Specialized": {
         "min_usd": 70000, "max_usd": 180000, "min_age": 25, "min_edu_index": 6,
-        "titles": {
+        "titles": (
             "Doctor","Lawyer","Scientist","Researcher","Architect","Data Scientist",
             "Pharmacist","Professor","Chef","Pilot","Air Traffic Controller","Psychologist",
             "Civil Engineer","Mechanical Engineer","Electrical Engineer","Biologist","Chemist",
             "Physicist","Geologist","Environmental Scientist","Veterinarian","Underwriter",
             "Consultant",
-        },
+        ),
     },
     "Management/Executive": {
         "min_usd": 60000, "max_usd": 200000, "min_age": 25, "min_edu_index": 4,
-        "titles": {
+        "titles": (
             "Sales Manager","Project Manager","Marketing Manager","Office Manager",
             "Human Resources Manager","School Principal","Executive Assistant",
             "Operations Manager","Supply Chain Manager","Farmer","Event Planner",
             "Social Media Manager",
-        },
+        ),
     },
 }
 

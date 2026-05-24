@@ -148,7 +148,13 @@ def build_household(
         elif slot.role == "head" and spec.composition_type == "single_parent_with_children":
             marital_pin = "Divorced"  # plausible majority
         elif slot.role == "child":
-            marital_pin = "Single"
+            # Only hard-pin Single for minors. Adult children in
+            # couple_with_children / multigenerational households (very common
+            # in IN, IE, PH) should be allowed to marry per the locale's
+            # marital marginals — otherwise the marital_status distribution
+            # is artificially skewed Single for those locales.
+            if eff_max < 18:
+                marital_pin = "Single"
         elif slot.role == "grandparent":
             marital_pin = "Widowed" if hh_rng.random() < 0.55 else "Married"
 

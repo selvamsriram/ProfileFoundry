@@ -1,0 +1,48 @@
+# --- LaTeX build artifacts ---
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.synctex.gz
+
+# --- Vendored upstream / generated paper artifacts ---
+Paper/external/
+Paper/main.pdf
+
+# --- macOS ---
+.DS_Store
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+.venv/
+venv/
+.env
+
+# --- Notebooks / editor noise ---
+.ipynb_checkpoints/
+.vscode/
+.idea/
+
+# --- Dataset outputs (kept out of git; published to HF) ---
+data/raw/
+data/normalized/
+data/flat/
+data/reference/cache/
+# Wikidata leakage bloom filter (~50 MB, regeneratable via scripts/ingest_wikidata_persons.py)
+data/reference/leakage/
+
+# --- Reports (regenerated on demand, except v1_release which is committed) ---
+reports/*
+!reports/v1_release/
+!reports/.gitkeep

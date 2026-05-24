@@ -1,0 +1,63 @@
+{
+  "sdk_version": "0.1.0.dev0",
+  "reference_manifest_hash": "98acfeeb251450d2",
+  "n_records": 70,
+  "sha256": "58b848b5a8add7bd9c980a61149cdc015631f0d27103de36c97a8fb8753cc451",
+  "seed": 4321,
+  "single_profiles": [
+    [
+      "US",
+      1
+    ],
+    [
+      "UK",
+      1
+    ],
+    [
+      "IN",
+      1
+    ],
+    [
+      "CA",
+      1
+    ],
+    [
+      "AU",
+      1
+    ],
+    [
+      "IE",
+      1
+    ],
+    [
+      "NZ",
+      1
+    ],
+    [
+      "PH",
+      1
+    ]
+  ],
+  "household_batches": [
+    [
+      "US",
+      10
+    ],
+    [
+      "UK",
+      5
+    ],
+    [
+      "IN",
+      5
+    ],
+    [
+      "CA",
+      3
+    ],
+    [
+      "AU",
+      3
+    ]
+  ]
+}

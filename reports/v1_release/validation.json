@@ -1,0 +1,52 @@
+{
+  "US": {
+    "n_profiles": 35000,
+    "age_ks_male": 0.10461700620953815,
+    "age_ks_female": 0.0936373087309476,
+    "education_ks": 0.0027861720792008438,
+    "marital_ks": 0.10502857142857136,
+    "consistency_rate": 1.0,
+    "consistency_pass": 35000,
+    "consistency_total": 35000
+  },
+  "UK": {
+    "n_profiles": 20000,
+    "age_ks_male": 0.10948519890407374,
+    "age_ks_female": 0.09945356366843792,
+    "education_ks": 0.004421956455075149,
+    "marital_ks": 0.10419285714285714,
+    "consistency_rate": 1.0,
+    "consistency_pass": 20000,
+    "consistency_total": 20000
+  },
+  "IN": {
+    "n_profiles": 20000,
+    "age_ks_male": 0.09054406745633407,
+    "age_ks_female": 0.0897408438637824,
+    "education_ks": 0.004271466630234311,
+    "marital_ks": 0.10349285714285716,
+    "consistency_rate": 1.0,
+    "consistency_pass": 20000,
+    "consistency_total": 20000
+  },
+  "CA": {
+    "n_profiles": 8000,
+    "age_ks_male": 0.09696527198440061,
+    "age_ks_female": 0.08806832470367795,
+    "education_ks": 0.0034771809996895497,
+    "marital_ks": 0.08832142857142855,
+    "consistency_rate": 1.0,
+    "consistency_pass": 8000,
+    "consistency_total": 8000
+  },
+  "AU": {
+    "n_profiles": 7000,
+    "age_ks_male": 0.10958061994450606,
+    "age_ks_female": 0.09166386765449815,
+    "education_ks": 0.007456234369417655,
+    "marital_ks": 0.08814285714285708,
+    "consistency_rate": 1.0,
+    "consistency_pass": 7000,
+    "consistency_total": 7000
+  }
+}

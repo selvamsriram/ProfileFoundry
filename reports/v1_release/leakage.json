@@ -1,0 +1,45 @@
+{
+  "self_collision": {
+    "n_profiles": 100000,
+    "n_collisions": 2318,
+    "mode": "exact",
+    "details": [
+      "4 (given_name, family_name, dob) tuples appear in >1 profile",
+      "835 (given_name, family_name, birth_city) tuples appear in >1 profile",
+      "1479 personal_email values appear in >1 profile"
+    ],
+    "metadata": {
+      "n_unique_name_dob": 99996,
+      "n_unique_name_city": 94083,
+      "n_unique_emails": 98298
+    }
+  },
+  "wikidata": {
+    "n_profiles": 100000,
+    "n_leaks": 10,
+    "mode": "bloom",
+    "details": [
+      "10/100000 profiles flagged (rate 0.010%; 8 year-hits, 2 city-hits)"
+    ],
+    "metadata": {
+      "mode": "bloom",
+      "bloom_path": "/Users/sriramselvam/Code/ProfileFoundry/data/reference/leakage/wikidata_persons.bloom",
+      "n_year_hits": 8,
+      "n_city_hits": 2,
+      "leakage_rate": 0.0001
+    }
+  },
+  "email": {
+    "n_profiles": 100000,
+    "n_leaks": 0,
+    "mode": "syntax_only",
+    "details": [
+      "No malformed emails; HIBP check skipped (set HIBP_API_KEY to enable)."
+    ],
+    "metadata": {
+      "n_bad_syntax": 0,
+      "n_unique_emails": 159223,
+      "mode": "syntax_only"
+    }
+  }
+}

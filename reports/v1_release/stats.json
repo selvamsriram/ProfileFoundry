@@ -1,0 +1,35 @@
+{
+  "sdk_version": "0.1.0.dev0",
+  "global_seed": 4321,
+  "reference_manifest_hash": "98acfeeb251450d2",
+  "n_total": 100000,
+  "locales": {
+    "US": 35000,
+    "UK": 20000,
+    "IN": 20000,
+    "CA": 8000,
+    "AU": 7000,
+    "IE": 4000,
+    "NZ": 3000,
+    "PH": 3000
+  },
+  "n_events": 668601,
+  "n_addresses": 100000,
+  "n_employment_records": 62364,
+  "n_education_records": 77433,
+  "n_households": 40336,
+  "n_employers": 1748,
+  "n_relationships": 991494,
+  "duration_seconds": 82.64323782920837,
+  "row_counts": {
+    "profiles.jsonl": 100000,
+    "profiles.parquet": 100000,
+    "addresses.parquet": 100000,
+    "employment.parquet": 62364,
+    "education.parquet": 77433,
+    "events.parquet": 668601,
+    "households.parquet": 40336,
+    "employers.parquet": 1748,
+    "relationships.parquet": 991494
+  }
+}
