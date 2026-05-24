@@ -11,17 +11,23 @@ collaborators (humans and agents) are in [`AGENTS.md`](AGENTS.md).
 
 The ACL/NeurIPS-style paper draft lives in [`Paper/`](Paper/).
 
-## Status (2026-05-23)
+## Status (2026-05-24) — v1.0 release sprint
 
 | Phase | Status |
 |---|---|
 | **0 — Foundation** (schema, scaffolding, decisions) | ✅ complete |
 | **1 — Reference data** (manifest + bootstrap + loader) | ✅ ref data shipped for 5 validation locales |
-| **2 — Generator factory** (port + joint constraints + age-gating) | ✅ end-to-end with all 45 realism bugs fixed |
+| **2 — Generator factory** (port + joint constraints + age-gating) | ✅ deterministic across processes (set-iteration bug fixed) |
 | **3 — Linkage** (households, employers, family graph) | ✅ household orchestrator + family edges + employer pool |
 | **4 — Temporal** (event taxonomy, backfill, replay) | ✅ 200/200 replay-valid |
-| **5 — Validation** (KS gaps, leakage audit) | ✅ KS 0.03–0.10 · 100% consistency |
-| **6 — Scale + publish** (100K + HF export) | ✅ 100K in 67s · CLI export + dataset card |
+| **5a — Validation** (KS gaps, consistency) | ✅ KS ≤ 0.11 per attribute · 100% consistency |
+| **5b — Leakage audit** (Wikidata Bloom, HIBP, self-collision) | ✅ real bloom + real HIBP (with key); demo fallback for CI |
+| **6 — Scale + publish** (100K + HF export) | ✅ 100K in 88s · normalized parquet star schema · MANIFEST.json |
+| **7 — Reproducibility** (verify fixture, manifest hash) | ✅ byte-stable across processes; verify script + fixture |
+| **8 — Paper draft** | ⏸ author rewrites intro/abstract/conclusion |
+| **9 — HF push + tag v1.0.0** | ⏸ |
+
+See [`notes/RELEASE_PLAN.md`](notes/RELEASE_PLAN.md) for the full sprint plan.
 
 ## Quick start
 
@@ -32,9 +38,16 @@ profilefoundry person --locale US    # one US Person as JSON
 profilefoundry household --locale US # one linked household (multiple Persons)
 profilefoundry scale --n 1000 --locale UK --out /tmp/uk.jsonl
 profilefoundry scale-households --n 500 --locale CA --out /tmp/ca_households.jsonl
-profilefoundry validate --n 300                     # Phase 5 KS gaps + consistency
-profilefoundry export --out /tmp/pf_core --n-per-locale 1000  # Phase 6 multi-format dump
+profilefoundry validate --n 300                     # KS gaps + leakage + consistency
+profilefoundry export --out /tmp/pf_core --n-per-locale 1000  # normalized parquet star schema
 profilefoundry scale-smoke --sizes 1000,10000,100000           # timings
+
+# Full v1.0 release run (100K profiles in ~90s):
+python scripts/run_full_core.py --verbose
+# Reproducibility check:
+python scripts/verify_reproducibility.py
+# Build the Wikidata bloom (multi-hour due to WDQS rate limit):
+python scripts/ingest_wikidata_persons.py --scope sample --sleep 65 --verbose
 ```
 
 Or without installing:

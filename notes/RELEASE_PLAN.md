@@ -206,4 +206,48 @@ These are recorded so a future agent doesn't re-litigate. All cuts are restated 
 
 _Updated by the agent at each merge._
 
-- 2026-05-24: Plan written. Starting Day 1 (Wikidata Bloom).
+- **2026-05-24:** Plan written.
+- **2026-05-24:** Day 1–6 work landed (commit `dfb4a96`):
+  - Real Wikidata Bloom-filter scan in `validate/leakage.py`, with
+    SPARQL ingest in `scripts/ingest_wikidata_persons.py` (date-range
+    filter for index speed, 60s+ backoff for WDQS rate-limit tolerance).
+    Demo-set fallback when bloom is absent.
+  - Real HIBP k-anonymity email check with disk cache; gated on
+    `HIBP_API_KEY` env var.
+  - Normalized parquet star schema (8 files + MANIFEST.json with SHAs).
+    Referential-integrity tests in `tests/test_export_normalized.py`.
+  - `scripts/run_full_core.py` orchestrates the locked-locale-mix 100K
+    run; takes ~88s end-to-end on a laptop (generation 80s + export 5s +
+    validation 0.6s + leakage 0.5s).
+  - Reproducibility: `scripts/verify_reproducibility.py` +
+    `tests/test_reproducibility.py` + committed fixture under
+    `tests/fixtures/repro/`. Caught and fixed a real non-determinism
+    bug: `JOB_TIERS[*]["titles"]` was a Python set, so `list(set)`
+    iteration differed across processes via PYTHONHASHSEED.
+  - Marital-distribution fix: IN `marital_ks` 0.243 → 0.103 by only
+    hard-pinning `Single` for under-18 `child` slots (adult children
+    in couple_with_children / multigenerational households now follow
+    locale marital marginals).
+  - `reports/v1_release/{stats,validation,leakage}.{json,md}` committed.
+  - `Paper/datasheet.md` (Gebru template, 7 sections).
+  - `Paper/figures/hero.pdf` + `make_hero.py` (4-panel hero figure).
+- **2026-05-24:** Paper rewritten (`Paper/main.tex`) end-to-end for v1.0
+  numbers and the 4-pillar thesis. Intro / abstract / conclusion are
+  placeholders for the author to write by hand per the plan;
+  §2 Background, §3 Person Object, §4 Generation pipeline,
+  §5 Storage, §6 Validation, §7 Leakage, §8 Use, §9 Limitations,
+  appendix datasheet + reproducibility checklist are all
+  agent-drafted from PROPOSAL / DECISIONS / reports.
+- **In progress:** full-scope Wikidata bloom ingest running in
+  background (`scripts/ingest_wikidata_persons.py --scope sample`).
+  WDQS is in active outage with aggressive 1 req/min rate limit;
+  cache is resumable so partial-run survives. At ~2.5 min/year and
+  166 years to pull, expect ~6 hours wall-clock. When done, rerun
+  `python scripts/run_full_core.py` to refresh the leakage report
+  against the full bloom and update Table~\ref{tab:leakage} in the
+  paper.
+- **Remaining (Days 7–10):** Author rewrites intro/abstract/conclusion
+  in `Paper/main.tex`. Push dataset to Hugging Face (`huggingface-cli
+  upload data/raw/profilefoundry-core-v1/ profilefoundry/profilefoundry-core`).
+  Banner update on PANORAMA-Plus pointing to ProfileFoundry. Tag
+  `v1.0.0`.
