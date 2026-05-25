@@ -271,13 +271,14 @@ _Updated by the agent at each merge._
   - `scripts/push_to_hf.py` — one-shot HF dataset upload helper.
   - `scripts/update_leakage_report.py` — merge spike results into v1_release.
   - `scripts/run_full_core.py` — cap `email_kanonymity_check` at 500 emails.
-- **In progress:** Wikidata bloom ingest at year 69/166 (1918) as of 18:44.
-  ETA ~21:10. When finished:
-  1. `python scripts/ingest_wikidata_persons.py --rebuild-only` (rebuild bloom)
-  2. `python scripts/run_full_core.py` (refresh leakage with full bloom)
-  3. `python scripts/update_leakage_report.py` (merge into v1_release reports)
-  4. Update Table 3 Wikidata row in `Paper/main.tex` with final number.
-  5. Commit reports + paper.
+- **2026-05-24 (night):** Full Wikidata bloom + final 100K run completed:
+  - Bloom: **683,897 records** across all 166 birth-year strata (1850–2015,
+    sitelinks ≥ 5). Year 1952 was retried and fetched separately.
+  - Full 100K run with complete bloom: Wikidata **356/100K (0.356%)** —
+    below the 0.5% escalation threshold; 232 year-hits, 126 city-hits.
+    HIBP: 161/500 (32.2%) via cached results. Consistency: 100% all locales.
+  - Paper Table 3 and §7.1 updated with final numbers. PDF recompiled (130 KB).
+  - `reports/v1_release/leakage.{md,json}` updated with bloom stats.
 - **Remaining (Days 7–10):** Author rewrites intro/abstract/conclusion
   in `Paper/main.tex`. Add HF_TOKEN to `.env`, then run
   `python scripts/push_to_hf.py` to push dataset. Banner update on

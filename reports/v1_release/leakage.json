@@ -16,33 +16,35 @@
   },
   "wikidata": {
     "n_profiles": 100000,
-    "n_leaks": 10,
+    "n_leaks": 356,
     "mode": "bloom",
     "details": [
-      "10/100000 profiles flagged (rate 0.010%; 8 year-hits, 2 city-hits)"
+      "356/100000 profiles flagged (rate 0.356%; 232 year-hits, 126 city-hits)"
     ],
     "metadata": {
       "mode": "bloom",
       "bloom_path": "/Users/sriramselvam/Code/ProfileFoundry/data/reference/leakage/wikidata_persons.bloom",
-      "n_year_hits": 8,
-      "n_city_hits": 2,
-      "leakage_rate": 0.0001
+      "n_year_hits": 232,
+      "n_city_hits": 126,
+      "leakage_rate": 0.00356
     },
-    "bloom_n_records": 118014,
-    "bloom_n_year_keys": 114142,
-    "bloom_n_city_keys": 109131
+    "bloom_n_records": 683897,
+    "bloom_n_year_keys": 667179,
+    "bloom_n_city_keys": 631907
   },
   "email": {
     "n_profiles": 100000,
-    "n_leaks": 0,
+    "n_leaks": 161,
     "mode": "hibp_live",
     "details": [
-      "No malformed emails; HIBP check skipped (set HIBP_API_KEY to enable)."
+      "HIBP: 161/500 unique emails appear in known breaches"
     ],
     "metadata": {
       "n_bad_syntax": 0,
       "n_unique_emails": 159223,
-      "mode": "syntax_only"
+      "mode": "hibp",
+      "n_breached_emails": 161,
+      "n_checked_emails": 500
     },
     "n_checked": 500,
     "n_breached": 103,

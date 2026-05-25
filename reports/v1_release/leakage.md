@@ -13,8 +13,8 @@
 
 - Mode: `bloom`
 - Profiles checked: 100,000
-- Findings: 10
-- 10/100000 profiles flagged (rate 0.010%; 8 year-hits, 2 city-hits)
+- Findings: 356
+- 356/100000 profiles flagged (rate 0.356%; 232 year-hits, 126 city-hits)
 
 ## email
 

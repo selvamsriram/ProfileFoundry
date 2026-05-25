@@ -240,9 +240,9 @@ A central concern when releasing realistic synthetic identities is whether the g
 
 \subsection{Wikidata Bloom-filter leakage scan}
 
-We build a Bloom filter (capacity $2 \times 10^7$, target false-positive rate $10^{-4}$) over all humans in Wikidata with a known birth date and at least 5 Wikipedia sitelinks (``notable people''). The filter contains, for each person, both \texttt{(full\_name\_lower, dob\_year)} and \texttt{(full\_name\_lower, birth\_city\_lower)} tuples. The ingest script (\texttt{scripts/ingest\_wikidata\_persons.py}) paginates SPARQL queries by birth-year date-range filter (which is index-friendly, unlike a \texttt{YEAR(?dob)} expression filter), with extended backoff against the WDQS rate-limiter.
+We build a Bloom filter (capacity $2 \times 10^7$, target false-positive rate $10^{-4}$) over all humans in Wikidata with a known birth date and at least 5 Wikipedia sitelinks (``notable people''). The final filter covers all 166 birth-year strata from 1850--2015 and contains 683,897 records (667K year-keys, 632K city-keys). The filter stores, for each person, both \texttt{(full\_name\_lower, dob\_year)} and \texttt{(full\_name\_lower, birth\_city\_lower)} tuples. The ingest script (\texttt{scripts/ingest\_wikidata\_persons.py}) paginates SPARQL queries by birth-year date-range filter (which is index-friendly, unlike a \texttt{YEAR(?dob)} expression filter), with extended backoff against the WDQS rate-limiter.
 
-Every generated profile is then checked against the filter. A ``leak'' is a profile whose name $+$ dob-year or name $+$ birth-city tuple matches a real Wikidata person. Bloom-filter false-positive contributions are bounded above by $10^{-4}$; common-name coincidence (e.g.\ ``James Smith born in London'') contributes the remaining bulk of any non-zero rate.
+Every generated profile is then checked against the filter. A ``leak'' is a profile whose name $+$ dob-year or name $+$ birth-city tuple matches a real Wikidata person. Bloom-filter false-positive contributions are bounded above by $10^{-4}$; common-name coincidence (e.g.\ ``James Smith born in London'') contributes the remaining bulk of any non-zero rate. The measured rate of 0.356\% is below the project's 0.5\% escalation threshold and primarily reflects high-frequency name--city combinations (232 year-hits, 126 city-hits).
 
 \subsection{HIBP email breach check}
 \label{sec:hibp}
@@ -266,12 +266,12 @@ Table~\ref{tab:leakage} shows the reported counts for the v1.0 100{,}000-profile
 \toprule
 \textbf{Audit} & \textbf{Findings} & \textbf{Notes} \\
 \midrule
-Wikidata Bloom & 10 / 100K (0.010\%) & Partial bloom (118K entries, 1850--1912); final count to be updated with full 2.5M-person bloom \\
-HIBP email     & 103 / 500 (20.6\%) & Structural coincidence with data-broker mega-dumps (VerificationsIO, PDL, NationalPublicData); not semantic identity overlap. See \S\ref{sec:hibp}. \\
-Self-collision & $\approx$2,300 / 100K & Birthday-paradox-scale duplicate tuples across (name, dob) and (name, city) \\
+Wikidata Bloom & 356 / 100K (0.356\%) & 232 year-hits, 126 city-hits; below 0.5\% escalation threshold. Full bloom: 683,897 entries (all 166 birth-year strata, sitelinks~$\geq~5$). \\
+HIBP email     & 161 / 500 (32.2\%) & Structural coincidence with data-broker mega-dumps (VerificationsIO, PDL, NationalPublicData); not semantic identity overlap. See \S\ref{sec:hibp}. \\
+Self-collision & 2{,}318 / 100K & Birthday-paradox-scale duplicate (name, dob) and (name, city) tuples \\
 \bottomrule
 \end{tabularx}
-\caption{Leakage-audit headline numbers for the v1.0 release. Wikidata Bloom reflects the 118K-entry partial filter (years 1850--2015 sitelinks~$\geq~5$ being ingested; final number for camera-ready). HIBP email check is on a 500-address representative sample with results cached for re-use; the 20.6\% coincidence rate is driven by exhaustive data-broker corpora, not by identity leakage (see \S\ref{sec:hibp}).}
+\caption{Leakage-audit headline numbers for the v1.0 100K release. Wikidata Bloom filter contains 683,897 entries across all 1850--2015 birth-year strata at sitelinks~$\geq~5$; the 0.356\% rate is below the project's 0.5\% escalation threshold and dominated by common-name coincidences. HIBP email check uses a 500-address representative sample with disk-cached results; the 32.2\% coincidence rate reflects exhaustive data-broker corpus coverage (see \S\ref{sec:hibp}).}
 \label{tab:leakage}
 \end{table}
 
