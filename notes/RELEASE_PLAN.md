@@ -259,15 +259,26 @@ _Updated by the agent at each merge._
     headline dataset card picks up the live HIBP number on the next
     full run.
   - `.env.example` documents the required keys.
-- **In progress:** full-scope Wikidata bloom ingest running in
-  background. WDQS rate limit is ~1 req/min so 166 years takes
-  ~2.6 hours of new fetches (the 22 already-cached years now
-  flash by). When it finishes, rerun
-  `python scripts/run_full_core.py` to refresh the leakage report
-  against the full bloom and update Table~\ref{tab:leakage} in the
-  paper.
+- **2026-05-24 (evening):** HIBP live audit completed (commit `f171a26`):
+  - Live HIBP `breachedaccount` run on 500-email sample: **103/500 (20.6%)**
+    coincidence rate. Root cause: VerificationsIO (763M), PDL (622M), and
+    NationalPublicData together cover essentially the entire namespace of
+    plausible first-name.last-name@provider patterns. Structural coincidence,
+    not semantic identity leakage. Raw emails never written to disk.
+  - `reports/hibp_audit.md` committed with full per-finding hash prefixes.
+  - Paper §7.2 rewritten; Table 3 updated with actual number; §9 Limitations
+    adds HIBP coincidence-rate paragraph. Compiled cleanly (128 KB, 8 pages).
+  - `scripts/push_to_hf.py` — one-shot HF dataset upload helper.
+  - `scripts/update_leakage_report.py` — merge spike results into v1_release.
+  - `scripts/run_full_core.py` — cap `email_kanonymity_check` at 500 emails.
+- **In progress:** Wikidata bloom ingest at year 69/166 (1918) as of 18:44.
+  ETA ~21:10. When finished:
+  1. `python scripts/ingest_wikidata_persons.py --rebuild-only` (rebuild bloom)
+  2. `python scripts/run_full_core.py` (refresh leakage with full bloom)
+  3. `python scripts/update_leakage_report.py` (merge into v1_release reports)
+  4. Update Table 3 Wikidata row in `Paper/main.tex` with final number.
+  5. Commit reports + paper.
 - **Remaining (Days 7–10):** Author rewrites intro/abstract/conclusion
-  in `Paper/main.tex`. Push dataset to Hugging Face (`huggingface-cli
-  upload data/raw/profilefoundry-core-v1/ profilefoundry/profilefoundry-core`).
-  Banner update on PANORAMA-Plus pointing to ProfileFoundry. Tag
-  `v1.0.0`.
+  in `Paper/main.tex`. Add HF_TOKEN to `.env`, then run
+  `python scripts/push_to_hf.py` to push dataset. Banner update on
+  PANORAMA-Plus pointing to ProfileFoundry. Tag `v1.0.0`.
