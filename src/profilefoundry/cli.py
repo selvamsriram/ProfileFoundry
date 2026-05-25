@@ -15,6 +15,14 @@ from typing import Optional
 
 import click
 
+# Auto-load .env at the repo root so secrets (HIBP_API_KEY, etc.) flow into
+# any audit that needs them. Silent no-op if python-dotenv isn't installed.
+try:
+    from dotenv import load_dotenv as _load_dotenv
+    _load_dotenv(Path(__file__).resolve().parents[2] / ".env")
+except ImportError:
+    pass
+
 from profilefoundry import __version__
 from profilefoundry.generate.factory import make_person
 from profilefoundry.schema import Locale

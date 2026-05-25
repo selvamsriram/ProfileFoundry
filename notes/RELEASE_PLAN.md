@@ -238,11 +238,31 @@ _Updated by the agent at each merge._
   §5 Storage, §6 Validation, §7 Leakage, §8 Use, §9 Limitations,
   appendix datasheet + reproducibility checklist are all
   agent-drafted from PROPOSAL / DECISIONS / reports.
+- **2026-05-24 (later):** Audit-driven gap closures landed:
+  - **Wikidata ingest hardened.** Strip control characters and parse with
+    `strict=False`; original ingest crashed at year ~1872 on a label
+    containing `\x08`. Skip the politeness sleep on already-cached
+    years so a resume is ~free. Regression tests in
+    `tests/test_wikidata_ingest_robustness.py`.
+  - **Spike script written.** `scripts/spike_wikidata_leakage.py`
+    generates 10K profiles per validated locale, runs the Bloom scan,
+    and writes `reports/wikidata_spike.md` with per-locale rate +
+    PROCEED / REVIEW / ESCALATE verdict against the plan's bands.
+    Current 50K (10K × 5 locales) spike against the 36,749-record
+    bloom: **4 leaks total, 0.008% rate — PROCEED**.
+  - **HIBP spike script written.** `scripts/spike_hibp_leakage.py`
+    auto-loads `HIBP_API_KEY` from `.env` (python-dotenv added to
+    deps), supports configurable `--rate-rpm` per subscription tier,
+    runs syntax-only when the key is absent. Writes
+    `reports/hibp_audit.md`. Wired the same `.env` loading into the
+    `profilefoundry` CLI and `scripts/run_full_core.py` so the
+    headline dataset card picks up the live HIBP number on the next
+    full run.
+  - `.env.example` documents the required keys.
 - **In progress:** full-scope Wikidata bloom ingest running in
-  background (`scripts/ingest_wikidata_persons.py --scope sample`).
-  WDQS is in active outage with aggressive 1 req/min rate limit;
-  cache is resumable so partial-run survives. At ~2.5 min/year and
-  166 years to pull, expect ~6 hours wall-clock. When done, rerun
+  background. WDQS rate limit is ~1 req/min so 166 years takes
+  ~2.6 hours of new fetches (the 22 already-cached years now
+  flash by). When it finishes, rerun
   `python scripts/run_full_core.py` to refresh the leakage report
   against the full bloom and update Table~\ref{tab:leakage} in the
   paper.

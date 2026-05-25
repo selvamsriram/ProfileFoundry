@@ -259,13 +259,13 @@ Table~\ref{tab:leakage} shows the reported counts for the v1.0 100{,}000-profile
 \begin{table}[t]
 \centering
 \small
-\begin{tabularx}{\linewidth}{l r r}
+\begin{tabularx}{\linewidth}{l r X}
 \toprule
 \textbf{Audit} & \textbf{Findings} & \textbf{Notes} \\
 \midrule
-Wikidata Bloom & (see reports) & Common-name $+$ city coincidences dominate \\
-HIBP email     & 0 & As expected; synthetic addresses are not breached \\
-Self-collision & $\approx 2{,}300$ duplicate tuples / 100K & Birthday-paradox-scale \\
+Wikidata Bloom & (see reports) & Common-name $+$ city coincidences dominate the rate \\
+HIBP email     & $0$ & As expected; synthetic addresses are not breached \\
+Self-collision & $\approx 2{,}300$ / 100K & Birthday-paradox-scale duplicate tuples \\
 \bottomrule
 \end{tabularx}
 \caption{Leakage-audit headline numbers for the v1.0 release. The Wikidata count reflects whichever Bloom filter is present at audit time; the full ingest (all years 1850--2015 at sitelinks~$\geq~5$, $\approx~2.5$\,M people) was running at the time of writing and the final number will be filled in for the camera-ready version.}

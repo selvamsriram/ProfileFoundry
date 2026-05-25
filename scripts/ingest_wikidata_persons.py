@@ -44,6 +44,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import re
 import sys
 import time
 from pathlib import Path
@@ -51,6 +52,10 @@ from typing import Iterable
 
 import requests
 from pybloom_live import BloomFilter
+
+# Strip raw control characters (0x00..0x1F except \t \n \r) that occasionally
+# leak into Wikidata label strings and break strict JSON parsing.
+_CTRL_RE = re.compile(rb"[\x00-\x08\x0B\x0C\x0E-\x1F]")
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 CACHE_DIR = REPO_ROOT / "data" / "reference" / "cache" / "wikidata"
@@ -147,7 +152,26 @@ def _sparql(query: str, *, timeout: int = 90, max_retries: int = 6) -> dict:
                 delay = min(delay * 2, 600)
                 continue
             r.raise_for_status()
-            return r.json()
+            # Wikidata labels occasionally contain raw control characters that
+            # break strict JSON parsing. Strip them and parse with strict=False
+            # so the year can still be cached.
+            raw = r.content
+            try:
+                return json.loads(raw, strict=False)
+            except json.JSONDecodeError as e:
+                cleaned = _CTRL_RE.sub(b" ", raw)
+                try:
+                    body = json.loads(cleaned, strict=False)
+                    log.warning("JSON had %d control characters; cleaned and parsed",
+                                len(raw) - len(_CTRL_RE.sub(b"", raw)))
+                    return body
+                except json.JSONDecodeError as e2:
+                    last_err = e2
+                    log.warning("JSON decode failed even after cleaning (attempt %d): %s",
+                                attempt, e2)
+                    time.sleep(delay)
+                    delay = min(delay * 2, 600)
+                    continue
         except (requests.Timeout, requests.ConnectionError) as e:
             last_err = e
             log.warning("network error %s (attempt %d); backing off %.1fs", e, attempt, delay)
@@ -201,7 +225,7 @@ def _iter_cached_records() -> Iterable[tuple[str, int, str | None]]:
     """Yield (name, birth_year, birth_city_or_None) from every cached year file."""
     for p in sorted(CACHE_DIR.glob("*.json")):
         try:
-            payload = json.loads(p.read_text())
+            payload = json.loads(p.read_text(), strict=False)
         except json.JSONDecodeError:
             log.warning("skipping malformed cache file %s", p)
             continue
@@ -291,16 +315,23 @@ def main() -> int:
         log.info("Pulling %d years (scope=%s, sitelinks>=%d)",
                  len(years), args.scope, min_sitelinks)
         for i, year in enumerate(years, 1):
+            # Skip the politeness sleep on years that were already cached —
+            # otherwise a resume of a partial run wastes 1 min/year doing
+            # nothing.
+            was_cached = _year_cache_path(year).exists() and not args.refresh
             try:
                 p = cache_year(year, min_sitelinks, refresh=args.refresh)
                 # Re-read for the record count summary
-                payload = json.loads(p.read_text())
-                log.info("[%d/%d] year=%d cached %d bindings",
-                         i, len(years), year, payload["n_bindings"])
-            except WDQSError as e:
+                payload = json.loads(p.read_text(), strict=False)
+                log.info("[%d/%d] year=%d %s %d bindings",
+                         i, len(years), year,
+                         "(cached)" if was_cached else "fetched",
+                         payload["n_bindings"])
+            except (WDQSError, json.JSONDecodeError) as e:
                 log.error("year=%d failed: %s (skipping)", year, e)
                 continue
-            time.sleep(args.sleep)
+            if not was_cached:
+                time.sleep(args.sleep)
 
     log.info("Building bloom filter from %s/*.json", CACHE_DIR)
     stats = build_bloom(OUT_BLOOM)

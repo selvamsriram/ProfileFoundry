@@ -45,4 +45,6 @@ data/reference/leakage/
 # --- Reports (regenerated on demand, except v1_release which is committed) ---
 reports/*
 !reports/v1_release/
+!reports/wikidata_spike.md
+!reports/hibp_audit.md
 !reports/.gitkeep

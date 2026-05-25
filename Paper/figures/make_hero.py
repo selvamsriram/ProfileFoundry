@@ -79,47 +79,39 @@ def panel_json(ax, hero: dict) -> None:
     ax.set_axis_off()
     ax.set_title("(a) Person Object", loc="left", fontsize=12, weight="bold")
 
-    # Build a truncated, pretty-printed JSON view.
+    # Build a compact JSON view that fits in the panel.
     short = {
         "schema_version": hero["schema_version"],
         "profile_id": hero["profile_id"],
         "locale": hero["locale"],
         "identity": {
-            "given_name": hero["identity"]["given_name"],
-            "family_name": hero["identity"]["family_name"],
+            "name": f"{hero['identity']['given_name']} {hero['identity']['family_name']}",
             "dob": hero["identity"]["dob"],
             "gender": hero["identity"]["gender"],
             "marital_status": hero["identity"]["marital_status"],
-            "birth_city": hero["identity"].get("birth_city"),
         },
         "contact": {
             "personal_email": hero["contact"]["personal_email"],
-            "phone_mobile": hero["contact"]["phone_mobile"],
         },
-        "addresses": [{"city": hero["addresses"][0]["city"],
-                       "region": hero["addresses"][0]["region"],
-                       "postcode": hero["addresses"][0]["postcode"],
-                       "valid_from": hero["addresses"][0]["valid_from"]}]
-            if hero["addresses"] else [],
-        "employment": [{"employer_name": hero["employment"][0]["employer_name"],
-                        "job_title": hero["employment"][0]["job_title"],
-                        "salary": hero["employment"][0]["salary"]}]
-            if hero["employment"] else [],
+        "address": (
+            f"{hero['addresses'][0]['city']}, {hero['addresses'][0]['region']} "
+            f"{hero['addresses'][0]['postcode']}"
+        ) if hero["addresses"] else None,
+        "employment": (
+            f"{hero['employment'][0]['job_title']} @ {hero['employment'][0]['employer_name']}"
+        ) if hero["employment"] else None,
         "finance": {
-            "annual_income": hero["finance"]["annual_income"],
+            "annual_income": hero["finance"]["annual_income"]["amount"],
             "credit_score": hero["finance"]["credit_score"],
-            "credit_score_scale": hero["finance"]["credit_score_scale"],
         },
         "household_id": hero["household_id"],
-        "family": {
-            "spouse": hero["family"]["spouse"],
-            "children": hero["family"]["children"][:3],
-        },
-        "events": f"<{len(hero['events'])} events>",
+        "spouse": hero["family"]["spouse"],
+        "n_children": len(hero["family"]["children"]),
+        "n_events": len(hero["events"]),
     }
     text = json.dumps(short, indent=2)
-    ax.text(0.02, 0.98, text, ha="left", va="top",
-            family="monospace", fontsize=7, transform=ax.transAxes)
+    ax.text(0.02, 0.98, text, ha="left", va="top", clip_on=True,
+            family="monospace", fontsize=7.5, transform=ax.transAxes)
 
 
 def panel_household(ax, hero: dict, members: list[dict]) -> None:

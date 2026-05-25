@@ -33,6 +33,13 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
+# Auto-load .env so HIBP_API_KEY (etc.) flows into the leakage audits.
+try:
+    from dotenv import load_dotenv as _load_dotenv
+    _load_dotenv(REPO_ROOT / ".env")
+except ImportError:
+    pass
+
 from profilefoundry import __version__ as PF_VERSION  # noqa: E402
 from profilefoundry.data.manifest_hash import reference_manifest_hash  # noqa: E402
 from profilefoundry.io.hf_export import (  # noqa: E402
