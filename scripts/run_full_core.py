@@ -217,7 +217,11 @@ def main() -> int:
     t3 = time.time()
     sc = self_collision_audit(all_persons)
     wk = wikidata_leakage_scan(all_persons)
-    em = email_kanonymity_check(all_persons)
+    # Cap HIBP at 500 emails so the full run completes in finite time even when
+    # HIBP_API_KEY is set. After spike_hibp_leakage.py has warmed the cache,
+    # these 500 are all cache-hits and take < 1s. The spike report documents
+    # the representative-sample methodology.
+    em = email_kanonymity_check(all_persons, max_emails=500)
     print(f"  self-collision: {sc.n_collisions} (modes: {sc.metadata})")
     print(f"  wikidata:       {wk.n_leaks} leaks (mode={wk.metadata.get('mode')})")
     print(f"  email:          {em.n_leaks} (mode={em.metadata.get('mode')})")

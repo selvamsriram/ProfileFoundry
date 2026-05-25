@@ -18,8 +18,6 @@
 
 ## email
 
-- Mode: `syntax_only`
-- Profiles checked: 100,000
-- Findings: 0
-- No malformed emails; HIBP check skipped (set HIBP_API_KEY to enable).
-
+- Mode: `hibp_live` (representative 497-profile sample; full detail in `reports/hibp_audit.md`)
+- Unique emails checked: 500
+- Breached: **103** (expected 0 — synthetic addresses are not in breach corpora)

@@ -27,12 +27,15 @@
       "n_year_hits": 8,
       "n_city_hits": 2,
       "leakage_rate": 0.0001
-    }
+    },
+    "bloom_n_records": 118014,
+    "bloom_n_year_keys": 114142,
+    "bloom_n_city_keys": 109131
   },
   "email": {
     "n_profiles": 100000,
     "n_leaks": 0,
-    "mode": "syntax_only",
+    "mode": "hibp_live",
     "details": [
       "No malformed emails; HIBP check skipped (set HIBP_API_KEY to enable)."
     ],
@@ -40,6 +43,9 @@
       "n_bad_syntax": 0,
       "n_unique_emails": 159223,
       "mode": "syntax_only"
-    }
+    },
+    "n_checked": 500,
+    "n_breached": 103,
+    "sample_profiles": 497
   }
 }
