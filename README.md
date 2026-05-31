@@ -1,15 +1,17 @@
 # ProfileFoundry
 
-> A structured, internally-consistent, linked, document-bearing synthetic
-> Person Object — and an open-source generator that produces them at scale.
+> A structured, internally-consistent, linked, temporally coherent synthetic
+> Person Object - and an open-source generator that produces them at scale.
 
-This repository is the implementation home for ProfileFoundry, a spin-out
-from the [PANORAMA](https://arxiv.org/abs/2505.12238) project (Selvam &
-Ghosh, 2025). The full design rationale is in [`PROPOSAL.md`](PROPOSAL.md);
+This repository is the implementation home for ProfileFoundry, which builds
+on the problem setting exposed by [PANORAMA](https://arxiv.org/abs/2505.12238)
+(Selvam & Ghosh, 2025). The full design rationale is in [`PROPOSAL.md`](PROPOSAL.md);
 locked decisions live in [`DECISIONS.md`](DECISIONS.md); meta-rules for
 collaborators (humans and agents) are in [`AGENTS.md`](AGENTS.md).
 
 The ACL/NeurIPS-style paper draft lives in [`Paper/`](Paper/).
+The 100K release is live on Hugging Face as
+[`srirxml/ProfileFoundry-Core-100K`](https://huggingface.co/datasets/srirxml/ProfileFoundry-Core-100K).
 
 ## Status (2026-05-24) — v1.0 release sprint
 
@@ -23,9 +25,9 @@ The ACL/NeurIPS-style paper draft lives in [`Paper/`](Paper/).
 | **5a — Validation** (KS gaps, consistency) | ✅ KS ≤ 0.11 per attribute · 100% consistency |
 | **5b — Leakage audit** (Wikidata Bloom, HIBP, self-collision) | ✅ real bloom + real HIBP (with key); demo fallback for CI |
 | **6 — Scale + publish** (100K + HF export) | ✅ 100K in 88s · normalized parquet star schema · MANIFEST.json |
-| **7 — Reproducibility** (verify fixture, manifest hash) | ✅ byte-stable across processes; verify script + fixture |
-| **8 — Paper draft** | ⏸ author rewrites intro/abstract/conclusion |
-| **9 — HF push + tag v1.0.0** | ⏸ |
+| **7 — Reproducibility** (verify fixture, manifest hash) | ✅ normalized fixture stable across processes; verify script + fixture |
+| **8 — Paper draft** | ✅ submission draft revised |
+| **9 — HF push + tag v1.0.0** | ✅ HF dataset published as `ProfileFoundry-Core-100K`; tag pending |
 
 See [`notes/RELEASE_PLAN.md`](notes/RELEASE_PLAN.md) for the full sprint plan.
 
@@ -46,6 +48,9 @@ profilefoundry scale-smoke --sizes 1000,10000,100000           # timings
 python scripts/run_full_core.py --verbose
 # Reproducibility check:
 python scripts/verify_reproducibility.py
+# Hugging Face upload preflight / push:
+python scripts/push_to_hf.py --dry-run
+python scripts/push_to_hf.py --repo srirxml/ProfileFoundry-Core-100K
 # Build the Wikidata bloom (multi-hour due to WDQS rate limit):
 python scripts/ingest_wikidata_persons.py --scope sample --sleep 65 --verbose
 ```
@@ -66,7 +71,8 @@ PYTHONPATH=src python3 -m profilefoundry.cli scale --n 1000 --locale US --out /t
 ├── README.md                  # this file
 ├── pyproject.toml             # package metadata, deps, ruff/pytest config
 ├── notes/
-│   └── EXECUTION.md           # single-session execution log
+│   ├── BUGS.tsv               # resolved/known issue ledger
+│   └── RELEASE_PLAN.md        # v1.0 release plan
 ├── schemas/
 │   ├── README.md
 │   └── person_v0_1.schema.json  # auto-exported JSON Schema
@@ -94,7 +100,7 @@ PYTHONPATH=src python3 -m profilefoundry.cli scale --n 1000 --locale US --out /t
 PYTHONPATH=src python3 -m pytest tests/
 ```
 
-70 tests covering: schema invariants (Pydantic model), reference-data loader,
+78 tests covering: schema invariants (Pydantic model), reference-data loader,
 factory smoke (1 profile per locale × 8), determinism, plausibility (age,
 employment, addresses), **adults-only enforcement** (no profiles under 18),
 linkage (households, employers, family graph), validation (KS gaps, replay,

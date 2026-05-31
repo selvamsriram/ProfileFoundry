@@ -1,4 +1,4 @@
-# Leakage audit report — `profilefoundry-core` v1.0
+# Leakage audit report — `ProfileFoundry-Core-100K`
 
 ## self_collision
 
@@ -20,4 +20,4 @@
 
 - Mode: `hibp_live` (representative 497-profile sample; full detail in `reports/hibp_audit.md`)
 - Unique emails checked: 500
-- Breached: **103** (expected 0 — synthetic addresses are not in breach corpora)
+- Breached: **103** (20.6%; structural email-pattern coincidence, not identity leakage)

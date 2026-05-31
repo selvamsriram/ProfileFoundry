@@ -1,4 +1,4 @@
-"""Orchestrate the v1.0 ``profilefoundry-core`` 100K generation run.
+"""Orchestrate the v1.0 ProfileFoundry-Core-100K generation run.
 
 Uses the locked locale mix from DECISIONS §Q4:
 
@@ -286,7 +286,7 @@ def main() -> int:
 
 def _write_validation_md(path: Path, validation: dict) -> None:
     lines = [
-        "# Validation report — `profilefoundry-core` v1.0",
+        "# Validation report — `ProfileFoundry-Core-100K`",
         "",
         "Per-locale KS gaps versus reference distributions and consistency rate.",
         "Threshold per DECISIONS §Q12: KS ≤ 0.10 per attribute, mean ≤ 0.07.",
@@ -310,7 +310,7 @@ def _write_validation_md(path: Path, validation: dict) -> None:
 
 
 def _write_leakage_md(path: Path, leakage: dict) -> None:
-    lines = ["# Leakage audit report — `profilefoundry-core` v1.0", ""]
+    lines = ["# Leakage audit report — `ProfileFoundry-Core-100K`", ""]
     for name, lk in leakage.items():
         lines.append(f"## {name}")
         lines.append("")

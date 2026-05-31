@@ -102,6 +102,24 @@ def test_full_export_referential_integrity(tmp_path: Path, sample_persons):
     assert rel_n > 0
 
 
+def test_relationship_export_omits_trimmed_profiles(tmp_path: Path, sample_persons):
+    """Release generation trims whole-locale outputs to exact target counts."""
+    by_household = {}
+    for p in sample_persons:
+        by_household.setdefault(p.household_id, []).append(p)
+    household = next(members for members in by_household.values() if len(members) > 1)
+    removed = household[-1]
+    trimmed = [p for p in sample_persons if p.profile_id != removed.profile_id]
+
+    out = tmp_path / "relationships.parquet"
+    write_relationships_parquet(trimmed, out)
+
+    R = pq.read_table(out).to_pandas()
+    profile_ids = {p.profile_id for p in trimmed}
+    assert set(R["profile_id"]).issubset(profile_ids)
+    assert set(R["related_profile_id"]).issubset(profile_ids)
+
+
 def test_manifest_written(tmp_path: Path, sample_persons):
     out = tmp_path / "exp"
     out.mkdir()

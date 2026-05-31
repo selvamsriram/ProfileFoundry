@@ -1,7 +1,7 @@
-# ProfileFoundry — v1.0 release plan (2-week sprint to publishable D&B paper)
+# ProfileFoundry — v1.0 release plan (2-week sprint to publishable dataset paper)
 
-**Owner:** Sriram (with Claude agents executing tasks)
-**Scope locked:** 4 pillars (structured + consistent + linked + temporal). Document trace and LLM-touched subsets (`-agents`, `-forms`) are **cut from v1.0** and reframed as v1.1 future work.
+**Owner:** Sriram Selvam
+**Scope locked:** 4 pillars (structured + consistent + linked + temporal). Auxiliary generated-content datasets are out of scope and are not part of the current roadmap.
 **Source of truth:** this file. Supersedes the day-by-day timeline in `PROPOSAL.md` §14 for the v1.0 push.
 
 The proposal §13 task graph remains the abstract dependency graph; this file is the concrete linear order for the 2-week push.
@@ -121,36 +121,32 @@ Today `io/hf_export.py` writes `profiles.parquet` and `events.parquet`. Need to 
 - `python scripts/verify_reproducibility.py` exits 0.
 - Datasheet covers all 7 Gebru sections.
 
-### Day 6: Hero figure
+### Day 6: Canonical example
 
-4-panel matplotlib figure from one hand-picked profile in the 100K:
+The separate matplotlib hero artifact was retired. The paper now renders the
+canonical Person Object example directly in `Paper/main.tex` as native LaTeX
+boxed tables, which avoids carrying an extra generated image that is no longer
+included by the manuscript.
 
-1. Pretty-printed Person JSON (truncated, syntax-highlighted).
-2. Household graph: boxes for members, lines for spouse/parent/child edges. Use `networkx` + matplotlib.
-3. Employer with 3-4 colleagues from the same employer_id.
-4. Event timeline as a horizontal swimlane with one row per event_type.
-
-**Deliverables:**
-- `Paper/figures/make_hero.py` — deterministic, reads the picked profile_id from a config constant.
-- `Paper/figures/hero.pdf` (committed).
-- Picked profile_id documented in the script.
+**Deliverable:**
+- Native LaTeX example figure in `Paper/main.tex`.
 
 ### Day 7–10: Paper draft + HF push
 
-**Paper sections (proposal §16.3, minus diversity):**
+**Paper sections (proposal §16.3, narrowed to core):**
 - §1 Introduction — **author writes by hand.**
 - §2 Background and related work — agent drafts from PROPOSAL §2.
 - §3 Person Object specification — lifts from `schemas/README.md` + Pydantic source.
 - §4 Generation pipeline — drafts from PROPOSAL §6 + §7.
-- §5 ~~Diversity infrastructure~~ — **CUT.** Replace with a one-paragraph "deferred to v1.1" in §9 Limitations.
+- §5 ~~Generated-content infrastructure~~ — **CUT.** Not part of the current roadmap.
 - §6 Validation and grounding — drafts from PROPOSAL §9 + Day-4 KS-gap tables.
 - §7 Leakage audit — drafts from PROPOSAL §9.3 + Day-1/2 reports verbatim.
-- §8 Reference subsets — drafts from PROPOSAL §10.1 only (§10.2/§10.3 are cut).
-- §9 Limitations and ethics — agent drafts; author edits. Must include: no LLM-touched subsets, no documents, no cross-household edges, light validation on IE/NZ/PH, the Wikidata FP rate caveat.
+- §8 Reference dataset — drafts from PROPOSAL §10.1 only.
+- §9 Limitations and ethics — agent drafts; author edits. Must include: no auxiliary generated-content datasets, no documents, no cross-household edges, light validation on IE/NZ/PH, the Wikidata FP rate caveat.
 - §10 Conclusion — **author writes by hand.**
 
 **HF push:**
-- `profilefoundry-core` dataset on HF: `huggingface-cli upload` with all parquet files + MANIFEST + dataset card + datasheet.
+- `ProfileFoundry-Core-100K` dataset on HF: `scripts/push_to_hf.py` with all parquet files + MANIFEST + dataset card + datasheet.
 - Banner update on PANORAMA-Plus pointing to ProfileFoundry.
 - Tag the repo `v1.0.0`.
 
@@ -162,14 +158,9 @@ These are recorded so a future agent doesn't re-litigate. All cuts are restated 
 
 | Cut item | Proposal § | Reason |
 |---|---|---|
-| `-agents` subset | §10.2 | Requires diversity stack + LLM cost + ~2 weeks build. |
-| `-forms` subset | §10.3 | Same. |
-| Document trace (templated docs + spans) | §6.5 | 2-day add even templated-only; we chose to ship the 4-pillar claim instead. |
-| Multi-model rotation | §8.2.1 | No LLM content shipping. |
-| Skeletons, styles, narrator personas, exemplars | §8.2.2–5 | No LLM content. |
-| Rejection sampling | §8.4 | No LLM content. |
-| Diversity metrics (self-BLEU etc.) | §8.3 | No LLM content. |
-| Wikipedia substring n-gram scan | §9.3 | Only relevant for LLM content. |
+| Auxiliary generated-content datasets | §10.2–10.3 | Not part of the current roadmap. |
+| Generated-content diversity infrastructure | §8.2–8.4 | Not part of the current roadmap. |
+| Wikipedia substring n-gram scan | §9.3 | Only relevant for generated text content. |
 | `pf.load("v1")` loader API + graph accessors | §6.6 | Useful for adoption, not paper-gating. v1.0.1. |
 | PyPI publish | §6.6 | `pip install git+...` is fine for v0.1. |
 | libpostal address normalization | §6.3 | Internal-quality, not paper-visible. |
@@ -230,7 +221,7 @@ _Updated by the agent at each merge._
     locale marital marginals).
   - `reports/v1_release/{stats,validation,leakage}.{json,md}` committed.
   - `Paper/datasheet.md` (Gebru template, 7 sections).
-  - `Paper/figures/hero.pdf` + `make_hero.py` (4-panel hero figure).
+  - Native LaTeX example figure in `Paper/main.tex`.
 - **2026-05-24:** Paper rewritten (`Paper/main.tex`) end-to-end for v1.0
   numbers and the 4-pillar thesis. Intro / abstract / conclusion are
   placeholders for the author to write by hand per the plan;
@@ -276,10 +267,10 @@ _Updated by the agent at each merge._
     sitelinks ≥ 5). Year 1952 was retried and fetched separately.
   - Full 100K run with complete bloom: Wikidata **356/100K (0.356%)** —
     below the 0.5% escalation threshold; 232 year-hits, 126 city-hits.
-    HIBP: 161/500 (32.2%) via cached results. Consistency: 100% all locales.
+    HIBP: 103/500 (20.6%) via cached results. Consistency: 100% all locales.
   - Paper Table 3 and §7.1 updated with final numbers. PDF recompiled (130 KB).
   - `reports/v1_release/leakage.{md,json}` updated with bloom stats.
-- **Remaining (Days 7–10):** Author rewrites intro/abstract/conclusion
-  in `Paper/main.tex`. Add HF_TOKEN to `.env`, then run
-  `python scripts/push_to_hf.py` to push dataset. Banner update on
-  PANORAMA-Plus pointing to ProfileFoundry. Tag `v1.0.0`.
+- **2026-05-31:** Published the dataset to Hugging Face at
+  `srirxml/ProfileFoundry-Core-100K` using `scripts/push_to_hf.py`.
+  Remaining release hygiene: banner update on PANORAMA-Plus pointing to
+  ProfileFoundry, then tag `v1.0.0`.

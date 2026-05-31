@@ -5,10 +5,18 @@ implementation begins.
 **Owner:** Sriram Selvam.
 **Last updated by this document:** initial draft.
 
-This document is the single source of truth for ProfileFoundry. It captures
-the thesis, the technical design, the scaling and diversity infrastructure,
-the realization model, the task graph, the week-long execution plan, and
-the open decisions that still need answers before dispatch.
+**Superseded scope note:** This is a historical planning document, not the
+current release claim. The current v1 scope is the structured
+`profilefoundry-core` dataset only: schema, deterministic generation,
+within-household/employer linkage, event timelines, validation, leakage audit,
+and export. Claims below about document-bearing profiles, document traces,
+agent/form subsets, LLM-generated content, or diversity infrastructure are
+withdrawn from the current roadmap.
+
+This document preserves the original proposal narrative for context. It
+captures the thesis, technical design, scaling assumptions, realization model,
+task graph, week-long execution plan, and the open decisions that existed
+before implementation.
 
 Every agent dispatched on this project should read at least §1, §3, §6, §11,
 and §12 before touching code. The schema files referenced in §6 are the

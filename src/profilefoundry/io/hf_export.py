@@ -43,6 +43,8 @@ from typing import Iterable, Optional
 from profilefoundry import __version__ as PF_VERSION
 from profilefoundry.schema import Person
 
+HF_DATASET_NAME = "ProfileFoundry-Core-100K"
+
 
 # ---------------------------------------------------------------------------
 # Stats
@@ -386,13 +388,17 @@ def write_employers_parquet(persons: Iterable[Person], path: Path) -> int:
 
 def write_relationships_parquet(persons: Iterable[Person], path: Path) -> int:
     """Emit edges in both directions. Edges sourced from FamilyGraph + household
-    co-membership + shared employer.
+    co-membership + shared employer. Family edges pointing to profiles outside
+    the exported subset are omitted so the normalized table stays referentially
+    closed after locale/volume trimming.
     """
     rows: list[dict] = []
     seen: set[tuple[str, str, str]] = set()
 
     def _add_edge(a: str, b: str, kind: str) -> None:
         if a == b:
+            return
+        if a not in by_id or b not in by_id:
             return
         key = (a, b, kind)
         if key in seen:
@@ -524,7 +530,7 @@ def _dataset_card_body(stats: ExportStats, validation: Optional[dict], leakage: 
             "| Locale | age_ks_M | age_ks_F | edu_ks | marital_ks | consistency |\n"
             "|---|---|---|---|---|---|\n"
             + "\n".join(rows)
-            + "\n"
+            + "\n\n"
         )
 
     lmd = ""
@@ -543,9 +549,10 @@ def _dataset_card_body(stats: ExportStats, validation: Optional[dict], leakage: 
             "Wikidata audits use a Bloom filter (FP rate ~1e-4); reported leak counts are upper bounds.\n"
         )
 
-    return f"""# profilefoundry-core
+    return f"""# {HF_DATASET_NAME}
 
-Synthetic Person Object dataset produced by ProfileFoundry.
+Synthetic Person Object dataset produced by ProfileFoundry. This is the
+public Hugging Face release of `profilefoundry-core` v1.0.
 
 * SDK version: **{PF_VERSION}**
 * Generated at: **{datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")}**
@@ -587,8 +594,8 @@ Synthetic Person Object dataset produced by ProfileFoundry.
 Every profile carries `generation.global_seed`, `generation.profile_seed`,
 `generation.sdk_version`, and `generation.reference_manifest_hash`, which
 together identify the deterministic generation context. Re-running with the
-same `--seed` reproduces the dataset byte-for-byte (modulo `generated_at`
-wall-clock).
+same `--seed` and pinned generation date reproduces the generated content
+after excluding the wall-clock `generated_at` field.
 
 {vmd}{lmd}
 ## Bias and limitations
@@ -604,6 +611,6 @@ wall-clock).
 * Income, net worth, and credit scores are statistical realisations, not
   individual-truth values. Don't use them for downstream decisions about
   real people.
-* LLM-touched subsets (`-agents`, `-forms`) and the document-trace layer
-  with character-aligned PII spans are deferred to v1.1.
+* This release contains structured Person Objects only. It does not include
+  auxiliary generated-content datasets.
 """

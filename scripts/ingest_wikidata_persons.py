@@ -64,7 +64,7 @@ OUT_BLOOM = OUT_DIR / "wikidata_persons.bloom"
 OUT_STATS = OUT_DIR / "wikidata_persons.stats.json"
 
 SPARQL_ENDPOINT = "https://query.wikidata.org/sparql"
-USER_AGENT = "ProfileFoundryBot/0.1 (https://github.com/selvamsriram/ProfileFoundry; selvamsriram@gmail.com)"
+USER_AGENT = "ProfileFoundryBot/0.1 (https://github.com/selvamsriram/ProfileFoundry)"
 
 # We index ages 0..175 — anyone born before 1850 is fringe noise; people born
 # after the current year obviously don't exist yet. Adjust if the dataset is

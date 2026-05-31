@@ -1,8 +1,8 @@
-# Datasheet for *profilefoundry-core* v1.0
+# Datasheet for *ProfileFoundry-Core-100K*
 
 This datasheet follows the template proposed by Gebru et al. (*Datasheets for
 Datasets*, 2021). Every section in the template is answered for the
-*profilefoundry-core* dataset.
+*ProfileFoundry-Core-100K* dataset.
 
 ---
 
@@ -10,23 +10,24 @@ Datasets*, 2021). Every section in the template is answered for the
 
 **For what purpose was the dataset created?**
 
-`profilefoundry-core` was created to address a gap in publicly available
+`ProfileFoundry-Core-100K` was created to address a gap in publicly available
 synthetic-person resources: no existing open dataset is *simultaneously*
 structured, internally consistent, linked across people, longitudinally
 coherent (via an event timeline), distributionally grounded against
 authoritative reference statistics, and large-scale. Existing options each
 fall short on one or more dimensions (see §2.2 of the companion paper).
-`profilefoundry-core` is intended as a citable reference dataset for
+`ProfileFoundry-Core-100K` is intended as a citable reference dataset for
 research and engineering work that needs realistic, internally-consistent
-populations of people: agent-based modeling, identity-resolution
-benchmarking, LLM-agent evaluation, document AI, ABM in econ / epi / urban
-planning, and KYC / AML / fraud-detection test corpora.
+adult populations of people: agent-based modeling, identity-resolution
+benchmarking, ABM in econ / epi / urban planning, and KYC / AML /
+fraud-detection test corpora.
 
 **Who created the dataset?**
 
-The dataset is created by the ProfileFoundry project, a spin-out from the
-PANORAMA work (Selvam & Ghosh, 2025, *arXiv:2505.12238*) on PII memorization
-in LLMs. Owner: Sriram Selvam.
+The dataset is created by the ProfileFoundry project, which builds on the
+problem setting exposed by PANORAMA (Selvam & Ghosh, 2025,
+*arXiv:2505.12238*) on PII memorization in LLMs. The public release is
+maintained by Sriram Selvam.
 
 **Who funded the creation of the dataset?**
 
@@ -44,13 +45,15 @@ Person Object carries:
 - *Identity* (given/family name, DOB, gender, marital status, nationality,
   race/ethnicity where reference data permits, birth city, birth country).
 - *Contact* (personal/work email, phones, social handles).
-- *Addresses* — bi-temporal-lite history with `valid_from` / `valid_to`.
-- *Employment* — history of employer references with snapshot employer name,
-  job title, salary in local currency.
+- *Addresses* — current address record with `valid_from` / `valid_to`;
+  prior moves are represented in JSONL event payloads.
+- *Employment* — current employer reference with snapshot employer name,
+  job title, salary in local currency; prior jobs are represented in
+  JSONL event payloads.
 - *Education* — institution, degree level, field of study, dates.
-- *Finance* — finance tier, annual income, net worth, credit score on
-  locale-appropriate scale (FICO, VantageScore, CIBIL, UK-Experian,
-  IE-Experian, Centrix, CIC).
+- *Finance* — finance tier, annual income, net worth, credit score on an
+  explicit declared scale (FICO-style, CIBIL, UK/IE Experian, Centrix,
+  CIC-style; AU uses a simplified 300--850 scale in v1.0).
 - *Health snapshot* — blood type, allergies, optional disability status,
   emergency contact.
 - *Government IDs* — national ID, passport number, driver's license
@@ -92,12 +95,12 @@ deterministic field values for KYC fuzz-testing.
 
 Yes, by design:
 
-- *Documents.* The schema reserves a `documents[]` field but v1.0 ships
-  with no document content (deferred to v1.1).
+- *Documents.* The schema reserves a `documents[]` field for compatibility,
+  but this release ships with no document content.
 - *Cross-household family edges.* The family graph is constructed
   within-household; cross-household edges are deferred (DECISIONS.md §Q15).
-- *Credit-score* and *finance status* are intentionally null for minors and
-  zero-income individuals.
+- *Credit-score* and *finance status* may be null for adults without a
+  credit file or income. v1.0 profiles are adult-only.
 
 **Are relationships between individual instances made explicit?**
 
@@ -119,13 +122,13 @@ reference resource. Downstream users should sample deterministically by
 
 - The generator is reference-grounded but not perfectly calibrated. The
   validation report (`reports/v1_release/validation.md`) publishes per-attribute
-  KS gaps against ACS / ONS / Census of India / StatCan / ABS reference
-  distributions. We hit the documented threshold (KS ≤ 0.10 per attribute,
-  mean ≤ 0.07 — DECISIONS.md §Q12) on all five validated locales.
-- A small fraction (< 0.5%) of profiles have shared `(given_name,
-  family_name, birth_city)` tuples by chance, comparable to the
-  birthday-paradox expectation at this volume. See
-  `reports/v1_release/leakage.md`.
+  KS-style marginal gaps against ACS / ONS / Census of India / StatCan / ABS
+  reference distributions. CA meets the documented mean threshold (gap ≤ 0.10
+  per attribute, mean ≤ 0.07 — DECISIONS.md §Q12); US, UK, IN, and AU are close
+  but above the mean target, and several individual gaps slightly exceed
+  0.10. These gaps are disclosed rather than iteratively tuned away.
+- A small fraction of profiles have shared `(given_name, family_name,
+  birth_city)` tuples by chance. See `reports/v1_release/leakage.md`.
 - IE / NZ / PH receive only light validation (see DECISIONS.md §Q3).
 
 **Is the dataset self-contained, or does it link to or otherwise rely on
@@ -156,22 +159,25 @@ The dataset is generated, not collected. The ProfileFoundry SDK
 (`pip install -e .` from the repo) samples each profile field from
 reference distributions, then applies joint constraints (age × education ×
 occupation × income; locale × naming pools; household composition × member
-ages × surnames), constructs a deterministic event timeline by backfilling
+ages × surnames), constructs a deterministic event timeline consistent with
 the snapshot, and stamps the result with provenance metadata. No human
 labeling is involved.
 
 **What mechanisms or procedures were used to collect the data?**
 
 Open-source Python generator (`src/profilefoundry/`). Sampling uses Python
-stdlib `random.Random` seeded deterministically from `(global_seed,
-profile_id)`, plus Faker for locale-aware field-level pools.
+stdlib `random.Random`: singleton fields are seeded deterministically from
+`(global_seed, profile_id)`, and household-mode release profiles additionally
+use deterministic household-level RNG state for shared addresses, family
+edges, employer assignment, and aligned marriage dates. Faker supplies
+locale-aware field-level pools.
 
 **If the dataset is a sample from a larger set, what was the sampling
 strategy?**
 
 Profiles are generated household-first: the household composition is
 sampled from the per-locale household table; member slots
-(head/spouse/child/etc.) are filled with profiles whose age and surname
+(head/spouse/adult-child/etc.) are filled with profiles whose age and surname
 patterns are constrained by the slot role. Employers are pre-allocated
 into a per-locale pool, then assigned to employed profiles with weights
 favoring locale-appropriate industries.
@@ -183,7 +189,8 @@ Not applicable; the data is synthetic.
 **Over what timeframe was the data collected?**
 
 The v1.0 generation run was executed in a single batch in May 2026. See
-`reports/v1_release/stats.json` for the exact timestamp.
+`reports/v1_release/stats.json` for release counts and duration; the export
+manifest records file hashes and export-time metadata.
 
 **Were any ethical review processes conducted?**
 
@@ -205,8 +212,8 @@ before any instance is emitted.
 **Was the "raw" data saved in addition to the preprocessed / cleaned /
 labeled data?**
 
-Each instance carries its `events[]` source-of-truth alongside the
-denormalized snapshot. Both views are emitted in the release.
+Each instance carries a typed `events[]` timeline alongside the denormalized
+snapshot. Both views are emitted in the release.
 
 **Is the software that was used to preprocess / clean / label the data
 available?**
@@ -219,7 +226,7 @@ Yes. The full SDK ships in this repo under MIT license.
 
 **Has the dataset been used for any tasks already?**
 
-`profilefoundry-core` v1.0 is being released for the first time. Earlier
+`ProfileFoundry-Core-100K` is being released for the first time. Earlier
 profile data from this lineage (PANORAMA-Plus, 9,674 profiles) has been
 used in the parent PANORAMA paper.
 
@@ -232,7 +239,6 @@ backlinks once the paper is indexed.
 
 **What (other) tasks could the dataset be used for?**
 
-- LLM-agent evaluation with simulated users that carry rich state.
 - Persona-conditioned generation evaluation (character-card systems).
 - Record-linkage / MDM benchmarking against the household and family
   graph as ground truth.
@@ -246,6 +252,9 @@ future uses?**
 
 - The income, net-worth, and credit-score distributions are *generator-
   realized* statistical samples, not individual ground-truth values.
+- Address and employment parquet tables are current-state projections.
+  Historical moves and jobs are available through `profiles.jsonl` event
+  payloads, not through the normalized child tables alone.
 - Cross-household family edges are absent. This is fine for within-household
   linkage research but limits cross-household record-linkage utility.
 - The dataset deliberately reflects locale-specific naming/spelling
@@ -271,16 +280,15 @@ future uses?**
 **Will the dataset be distributed to third parties outside of the entity
 on behalf of which the dataset was created?**
 
-Yes. The dataset is published on Hugging Face Hub under the
-`profilefoundry` namespace.
+Yes. The public Hugging Face release is named `ProfileFoundry-Core-100K`.
 
 **How will the dataset be distributed?**
 
-Via the Hugging Face dataset hub. The artifact includes:
+Via Hugging Face as `ProfileFoundry-Core-100K`. The artifact includes:
 
 - Canonical JSONL (one Person Object per line).
-- A normalized parquet star schema (profiles, addresses, employment,
-  education, events, households, employers, relationships).
+- A normalized parquet star schema (profiles, current addresses, current
+  employment, education, event index, households, employers, relationships).
 - A flat snapshot parquet for one-row-per-profile use.
 - `MANIFEST.json` with SHA-256 hashes for every file.
 - `dataset_card.md` and this datasheet.
@@ -314,14 +322,13 @@ No.
 
 **Who will be supporting/hosting/maintaining the dataset?**
 
-Sriram Selvam, via the ProfileFoundry GitHub repository
-(`https://github.com/selvamsriram/ProfileFoundry`) and the Hugging Face
-dataset page.
+The ProfileFoundry maintainers, via the public GitHub repository and
+Hugging Face dataset page.
 
 **How can the owner / curator / manager of the dataset be contacted?**
 
-Via the GitHub repository's Issues page, or via the email address
-associated with the maintainer's HF profile.
+Via the public project repository:
+`https://github.com/selvamsriram/ProfileFoundry/issues`.
 
 **Is there an erratum?**
 
@@ -329,16 +336,11 @@ Errata will be tracked in `reports/ERRATA.md`. None at initial release.
 
 **Will the dataset be updated?**
 
-Yes. Planned v1.1 work (already deferred from v1.0):
+Yes. Planned maintenance work:
 
-- LLM-touched subsets `-agents` (agent-evaluation scenario texts) and
-  `-forms` (rendered forms with character-aligned PII spans).
-- Document trace (templated documents with F1≈1.0 PII spans).
 - Cross-household family edges.
-- Diversity infrastructure for LLM-touched content (skeletons, styles,
-  narrator personas, exemplars, rejection sampling).
-- Larger-scope leakage audit (full HIBP run, Wikipedia substring n-gram
-  scan).
+- Stronger locale reference data and validation coverage.
+- Larger-scope leakage audits.
 
 Updates will be versioned (`v1.1.0`, `v2.0.0`, …) using SemVer, with the
 `schema_version` literal bumped only when field semantics change.
@@ -351,9 +353,9 @@ Not applicable; the data is synthetic.
 **Will older versions of the dataset continue to be supported / hosted /
 maintained?**
 
-Older versions remain available on Hugging Face Hub indefinitely. The
-parent PANORAMA-Plus dataset continues to be hosted with a banner
-pointing to ProfileFoundry (DECISIONS.md §Q10).
+Older versions remain available on Hugging Face Hub indefinitely. Public
+cross-links from the parent PANORAMA-Plus dataset may be added as follow-up
+release maintenance.
 
 **If others want to extend / augment / build on / contribute to the
 dataset, is there a mechanism for them to do so?**
@@ -371,5 +373,7 @@ against the repository; the README documents the contribution workflow.
 - Selvam, S., Ghosh, A. (2025). *PANORAMA: ...* (arXiv:2505.12238).
 - ProfileFoundry repository:
   `https://github.com/selvamsriram/ProfileFoundry`.
+- ProfileFoundry-Core-100K dataset:
+  `https://huggingface.co/datasets/srirxml/ProfileFoundry-Core-100K`.
 - ProfileFoundry proposal: `PROPOSAL.md` in the repository root.
 - Locked design decisions: `DECISIONS.md` in the repository root.

@@ -1,11 +1,11 @@
-"""Bit-reproducibility check for the ProfileFoundry generator.
+"""Deterministic-reproducibility check for the ProfileFoundry generator.
 
-Given a fixed ``(global_seed, sdk_version, reference_manifest_hash)`` triple,
-the generator must produce byte-identical Person Objects across runs (modulo
-the wall-clock ``generation.generated_at`` field). This script generates a
-small reference set and compares it to a committed fixture under
-``tests/fixtures/repro/``. Exits 0 if all profiles round-trip identically,
-1 otherwise.
+Given a fixed ``(global_seed, sdk_version, reference_manifest_hash,
+generation_date)`` context, the generator must produce byte-identical
+normalized Person Objects across runs after dropping the wall-clock
+``generation.generated_at`` field. This script generates a small reference set
+and compares it to a committed fixture under ``tests/fixtures/repro/``. Exits
+0 if all profiles round-trip identically, 1 otherwise.
 
 Usage::
 
@@ -22,6 +22,7 @@ import argparse
 import hashlib
 import json
 import sys
+from datetime import date
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -39,6 +40,7 @@ FIXTURE_JSONL = FIXTURE_DIR / "expected.jsonl"
 # A small, fast batch that exercises households + factory across multiple
 # locales. Total ~50-80 persons.
 SEED = 4321
+REPRO_TODAY = date(2026, 5, 24)
 LOCALE_HOUSEHOLDS = [("US", 10), ("UK", 5), ("IN", 5), ("CA", 3), ("AU", 3)]
 SINGLE_PROFILES = [("US", 1), ("UK", 1), ("IN", 1), ("CA", 1), ("AU", 1), ("IE", 1), ("NZ", 1), ("PH", 1)]
 
@@ -54,9 +56,9 @@ def _normalize(p) -> dict:
 def _generate_reference() -> list[dict]:
     out: list[dict] = []
     for loc, n in SINGLE_PROFILES:
-        out.append(_normalize(make_person(locale=loc, profile_seq=1, global_seed=SEED)))
+        out.append(_normalize(make_person(locale=loc, profile_seq=1, global_seed=SEED, today=REPRO_TODAY)))
     for loc, n_hh in LOCALE_HOUSEHOLDS:
-        for b in iter_households(loc, n_hh, SEED):
+        for b in iter_households(loc, n_hh, SEED, today=REPRO_TODAY):
             for p in b.persons:
                 out.append(_normalize(p))
     return out
@@ -100,6 +102,7 @@ def main() -> int:
             "n_records": len(records),
             "sha256": actual_hash,
             "seed": SEED,
+            "today": REPRO_TODAY.isoformat(),
             "single_profiles": SINGLE_PROFILES,
             "household_batches": LOCALE_HOUSEHOLDS,
         }, indent=2))

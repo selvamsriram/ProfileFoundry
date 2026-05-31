@@ -34,16 +34,16 @@
   },
   "email": {
     "n_profiles": 100000,
-    "n_leaks": 161,
+    "n_leaks": 103,
     "mode": "hibp_live",
     "details": [
-      "HIBP: 161/500 unique emails appear in known breaches"
+      "HIBP: 103/500 unique emails appear in known breaches"
     ],
     "metadata": {
       "n_bad_syntax": 0,
       "n_unique_emails": 159223,
       "mode": "hibp",
-      "n_breached_emails": 161,
+      "n_breached_emails": 103,
       "n_checked_emails": 500
     },
     "n_checked": 500,

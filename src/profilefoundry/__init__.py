@@ -1,5 +1,5 @@
 """ProfileFoundry — a generator + SDK for structured, internally-consistent,
-linked, document-bearing synthetic Person Objects.
+linked, temporally coherent synthetic Person Objects.
 
 The public surface area is intentionally tiny. See the project README for
 worked examples.

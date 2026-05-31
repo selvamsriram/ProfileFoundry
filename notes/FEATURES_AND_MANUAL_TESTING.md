@@ -256,7 +256,7 @@ A list of bi-temporal events. Every profile has at least a `birth` event.
 
 Events are **sorted by date**. Every `event_id` is a deterministic UUID5.
 
-### 4.14 `documents` — always `[]` in v1.0 (LLM phase deferred)
+### 4.14 `documents` — always `[]` in v1.0
 
 ### 4.15 `generation` — provenance
 | Field | Check |
@@ -265,7 +265,7 @@ Events are **sorted by date**. Every `event_id` is a deterministic UUID5.
 | `profile_seed` | blake2b-derived from `global_seed` + `profile_id`. |
 | `sdk_version` | Current `__version__`. |
 | `reference_manifest_hash` | 16-char hex digest. **Same across all profiles in one run, changes if any data/reference file changes.** |
-| `llm_models_used` | Always `[]` in v1.0. |
+| `llm_models_used` | Always `[]` in v1.0; core generation is LLM-free. |
 | `prompt_cache_key` | Always `null` in v1.0. |
 | `generated_at` | ISO 8601 timestamp; varies per run. |
 
@@ -650,7 +650,7 @@ PYTHONPATH=src python3 -m pytest tests/ -v
 
 | Limitation | Status |
 |---|---|
-| LLM-generated `documents` (resumes, applications) | Deferred to Phase 7 |
+| Auxiliary generated-content datasets | Out of scope |
 | `divorce` and `name_change` events | Not yet generated (schema supports them) |
 | Cross-household family edges (uncles, grandparents in separate household) | Deferred to v1.1 (DECISIONS Q15) |
 | HIBP live email k-anonymity ping | API stub only |

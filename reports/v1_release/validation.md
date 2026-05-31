@@ -1,4 +1,4 @@
-# Validation report — `profilefoundry-core` v1.0
+# Validation report — `ProfileFoundry-Core-100K`
 
 Per-locale KS gaps versus reference distributions and consistency rate.
 Threshold per DECISIONS §Q12: KS ≤ 0.10 per attribute, mean ≤ 0.07.

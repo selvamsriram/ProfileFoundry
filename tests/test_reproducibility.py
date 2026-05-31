@@ -1,4 +1,4 @@
-"""Bit-reproducibility regression tests.
+"""Deterministic-reproducibility regression tests.
 
 If these fail it means the generator has acquired a per-process source of
 non-determinism (e.g. ``list(set)`` iteration, ``uuid4``, ``random.random()``
@@ -24,16 +24,18 @@ def _run_in_subprocess(snippet: str) -> str:
 
 _SNIPPET = """
 import json
+from datetime import date
 from profilefoundry.generate.factory import make_person
 from profilefoundry.linkage.orchestrator import iter_households
+today = date(2026, 5, 24)
 out = []
 for loc in ("US", "UK", "IN"):
-    p = make_person(locale=loc, profile_seq=1, global_seed=4321)
+    p = make_person(locale=loc, profile_seq=1, global_seed=4321, today=today)
     d = json.loads(p.model_dump_json())
     d["generation"].pop("generated_at", None)
     out.append(d)
 for loc, n in [("US", 3), ("UK", 2), ("IN", 2)]:
-    for b in iter_households(loc, n, 4321):
+    for b in iter_households(loc, n, 4321, today=today):
         for p in b.persons:
             d = json.loads(p.model_dump_json())
             d["generation"].pop("generated_at", None)
@@ -45,7 +47,7 @@ print(json.dumps(out, sort_keys=True))
 def test_generator_is_deterministic_across_processes():
     a = _run_in_subprocess(_SNIPPET)
     b = _run_in_subprocess(_SNIPPET)
-    assert a == b, "generator produced different output across processes — non-determinism leak"
+    assert a == b, "generator produced different output across processes - non-determinism leak"
 
 
 def test_fixture_round_trip():

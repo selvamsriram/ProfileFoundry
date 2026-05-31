@@ -19,7 +19,7 @@
   "n_education_records": 77433,
   "n_households": 40336,
   "n_employers": 1748,
-  "n_relationships": 991494,
+  "n_relationships": 991462,
   "duration_seconds": 88.73834371566772,
   "row_counts": {
     "profiles.jsonl": 100000,
@@ -30,6 +30,6 @@
     "events.parquet": 668601,
     "households.parquet": 40336,
     "employers.parquet": 1748,
-    "relationships.parquet": 991494
+    "relationships.parquet": 991462
   }
 }

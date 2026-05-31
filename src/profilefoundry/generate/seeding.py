@@ -3,7 +3,8 @@
 Every generator function takes a ``random.Random`` instance derived from
 ``(global_seed, profile_id)``. This means:
 
-- Two runs with the same ``global_seed`` produce bit-identical datasets.
+- Two runs with the same ``global_seed`` and generation date produce the same
+  generated content, excluding wall-clock export metadata.
 - A single profile can be regenerated in isolation without re-running
   the whole pipeline.
 
