@@ -54,6 +54,7 @@ from profilefoundry.io.hf_export import (  # noqa: E402
     write_households_parquet,
     write_jsonl,
     write_manifest,
+    write_person_objects_parquet,
     write_relationships_parquet,
 )
 from profilefoundry.linkage.orchestrator import iter_households  # noqa: E402
@@ -175,6 +176,7 @@ def main() -> int:
     t1 = time.time()
     row_counts: dict[str, int] = {}
     row_counts["profiles.jsonl"] = write_jsonl(all_persons, args.out / "profiles.jsonl")
+    row_counts["person_objects.parquet"] = write_person_objects_parquet(all_persons, args.out / "person_objects.parquet")
     row_counts["profiles.parquet"] = write_flat_parquet(all_persons, args.out / "profiles.parquet")
     row_counts["addresses.parquet"] = write_addresses_parquet(all_persons, args.out / "addresses.parquet")
     row_counts["employment.parquet"] = write_employment_parquet(all_persons, args.out / "employment.parquet")

@@ -26,6 +26,7 @@ What gets pushed
 ----------------
 All files under ``data/raw/profilefoundry-core-v1/``:
   - profiles.jsonl       (342 MB — canonical Person Objects)
+  - person_objects.parquet (complete one-row-per-person viewer table)
   - profiles.parquet     (12 MB — flat snapshot)
   - addresses.parquet     (2 MB)
   - employment.parquet    (1.2 MB)
@@ -64,6 +65,7 @@ DATASET_NAME = "ProfileFoundry-Core-100K"
 DEFAULT_HF_REPO = DATASET_NAME
 REQUIRED_FILES = [
     "profiles.jsonl",
+    "person_objects.parquet",
     "profiles.parquet",
     "addresses.parquet",
     "employment.parquet",

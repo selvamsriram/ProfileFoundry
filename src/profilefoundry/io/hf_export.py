@@ -44,6 +44,49 @@ from profilefoundry import __version__ as PF_VERSION
 from profilefoundry.schema import Person
 
 HF_DATASET_NAME = "ProfileFoundry-Core-100K"
+HF_DATASET_CONFIG_YAML = """---
+license: cc-by-4.0
+pretty_name: ProfileFoundry-Core-100K
+configs:
+- config_name: person_objects
+  default: true
+  data_files:
+  - split: train
+    path: person_objects.parquet
+- config_name: profiles
+  data_files:
+  - split: train
+    path: profiles.parquet
+- config_name: addresses
+  data_files:
+  - split: train
+    path: addresses.parquet
+- config_name: employment
+  data_files:
+  - split: train
+    path: employment.parquet
+- config_name: education
+  data_files:
+  - split: train
+    path: education.parquet
+- config_name: events
+  data_files:
+  - split: train
+    path: events.parquet
+- config_name: households
+  data_files:
+  - split: train
+    path: households.parquet
+- config_name: employers
+  data_files:
+  - split: train
+    path: employers.parquet
+- config_name: relationships
+  data_files:
+  - split: train
+    path: relationships.parquet
+---
+"""
 
 
 # ---------------------------------------------------------------------------
@@ -125,6 +168,47 @@ def _write_csv(rows: list[dict], path: Path) -> int:
 # ---------------------------------------------------------------------------
 # Profiles (flat snapshot)
 # ---------------------------------------------------------------------------
+
+
+def _json_string(value: object) -> str:
+    return json.dumps(value, sort_keys=True, separators=(",", ":"))
+
+
+def _complete_profile_row(p: Person) -> dict:
+    """Viewer-friendly complete profile row.
+
+    The canonical JSONL remains the source of truth. This parquet view keeps one
+    row per profile and stores nested Person Object sections as JSON strings so
+    Hugging Face's table viewer can show a complete person without requiring
+    users to join the normalized star schema.
+    """
+    payload = json.loads(p.model_dump_json())
+    identity = payload["identity"]
+    return {
+        "profile_id": p.profile_id,
+        "locale": p.locale,
+        "given_name": identity["given_name"],
+        "family_name": identity["family_name"],
+        "dob": identity["dob"],
+        "household_id": p.household_id,
+        "person_json": _json_string(payload),
+        "identity_json": _json_string(payload["identity"]),
+        "contact_json": _json_string(payload["contact"]),
+        "addresses_json": _json_string(payload["addresses"]),
+        "employment_json": _json_string(payload["employment"]),
+        "education_json": _json_string(payload["education"]),
+        "finance_json": _json_string(payload["finance"]),
+        "health_json": _json_string(payload["health"]),
+        "ids_json": _json_string(payload["ids"]),
+        "family_json": _json_string(payload["family"]),
+        "events_json": _json_string(payload["events"]),
+        "documents_json": _json_string(payload["documents"]),
+        "generation_json": _json_string(payload["generation"]),
+    }
+
+
+def write_person_objects_parquet(persons: Iterable[Person], path: Path) -> int:
+    return _write_parquet([_complete_profile_row(p) for p in persons], path)
 
 
 def _flatten_profile(p: Person) -> dict:
@@ -549,7 +633,8 @@ def _dataset_card_body(stats: ExportStats, validation: Optional[dict], leakage: 
             "Wikidata audits use a Bloom filter (FP rate ~1e-4); reported leak counts are upper bounds.\n"
         )
 
-    return f"""# {HF_DATASET_NAME}
+    return f"""{HF_DATASET_CONFIG_YAML}
+# {HF_DATASET_NAME}
 
 Synthetic Person Object dataset produced by ProfileFoundry. This is the
 public Hugging Face release of `profilefoundry-core` v1.0.
@@ -572,6 +657,7 @@ public Hugging Face release of `profilefoundry-core` v1.0.
 | File | Contents |
 |---|---|
 | `profiles.jsonl` | Canonical Person Object, one JSON per line |
+| `person_objects.parquet` | Viewer-friendly complete Person Object rows with nested sections encoded as JSON strings |
 | `profiles.parquet` | Flat snapshot (one row per profile) |
 | `addresses.parquet` | One row per (profile, address) including valid_from/to |
 | `employment.parquet` | One row per (profile, employment) with FK employer_id |

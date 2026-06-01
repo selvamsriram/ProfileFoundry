@@ -23,6 +23,7 @@
   "duration_seconds": 88.73834371566772,
   "row_counts": {
     "profiles.jsonl": 100000,
+    "person_objects.parquet": 100000,
     "profiles.parquet": 100000,
     "addresses.parquet": 100000,
     "employment.parquet": 62364,

@@ -287,6 +287,8 @@ Yes. The public Hugging Face release is named `ProfileFoundry-Core-100K`.
 Via Hugging Face as `ProfileFoundry-Core-100K`. The artifact includes:
 
 - Canonical JSONL (one Person Object per line).
+- A complete `person_objects.parquet` table for Hugging Face viewer use
+  (one row per person, nested sections encoded as JSON strings).
 - A normalized parquet star schema (profiles, current addresses, current
   employment, education, event index, households, employers, relationships).
 - A flat snapshot parquet for one-row-per-profile use.

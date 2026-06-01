@@ -22,6 +22,7 @@ from profilefoundry.io.hf_export import (
     write_households_parquet,
     write_jsonl,
     write_manifest,
+    write_person_objects_parquet,
     write_relationships_parquet,
 )
 from profilefoundry.linkage.orchestrator import iter_households
@@ -40,6 +41,7 @@ def test_full_export_referential_integrity(tmp_path: Path, sample_persons):
     out = tmp_path / "exp"
     out.mkdir()
     write_jsonl(sample_persons, out / "profiles.jsonl")
+    write_person_objects_parquet(sample_persons, out / "person_objects.parquet")
     write_flat_parquet(sample_persons, out / "profiles.parquet")
     write_addresses_parquet(sample_persons, out / "addresses.parquet")
     write_employment_parquet(sample_persons, out / "employment.parquet")
@@ -52,6 +54,7 @@ def test_full_export_referential_integrity(tmp_path: Path, sample_persons):
     # All expected files materialized.
     for name in [
         "profiles.parquet",
+        "person_objects.parquet",
         "addresses.parquet",
         "employment.parquet",
         "education.parquet",
@@ -63,6 +66,7 @@ def test_full_export_referential_integrity(tmp_path: Path, sample_persons):
         assert (out / name).exists(), f"missing {name}"
 
     P = pq.read_table(out / "profiles.parquet").to_pandas()
+    PO = pq.read_table(out / "person_objects.parquet").to_pandas()
     A = pq.read_table(out / "addresses.parquet").to_pandas()
     E = pq.read_table(out / "employment.parquet").to_pandas()
     H = pq.read_table(out / "households.parquet").to_pandas()
@@ -74,6 +78,9 @@ def test_full_export_referential_integrity(tmp_path: Path, sample_persons):
     employer_ids = set(EMP["employer_id"])
 
     assert len(profile_ids) == len(sample_persons)
+    assert len(PO) == len(sample_persons)
+    assert set(PO["profile_id"]) == profile_ids
+    assert PO["person_json"].str.contains('"events":').all()
     assert set(A["profile_id"]).issubset(profile_ids), "addresses references unknown profile"
     assert set(E["profile_id"]).issubset(profile_ids), "employment references unknown profile"
     assert set(E["employer_id"]).issubset(employer_ids), "employment references unknown employer"
@@ -165,6 +172,11 @@ def test_dataset_card_includes_leakage(tmp_path: Path, sample_persons):
     }
     write_dataset_card(out / "dataset_card.md", stats, validation=None, leakage=leakage)
     body = (out / "dataset_card.md").read_text()
+    assert body.startswith("---\n")
+    assert "config_name: person_objects" in body
+    assert "config_name: profiles" in body
+    assert "path: relationships.parquet" in body
+    assert "person_objects.parquet" in body
     assert "Leakage audit" in body
     assert "self_collision" in body
     assert "wikidata" in body

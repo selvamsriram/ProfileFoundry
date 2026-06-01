@@ -12,6 +12,9 @@ collaborators (humans and agents) are in [`AGENTS.md`](AGENTS.md).
 The ACL/NeurIPS-style paper draft lives in [`Paper/`](Paper/).
 The 100K release is live on Hugging Face as
 [`srirxml/ProfileFoundry-Core-100K`](https://huggingface.co/datasets/srirxml/ProfileFoundry-Core-100K).
+The default HF viewer table is `person_objects.parquet`, a complete
+one-row-per-person view with nested sections encoded as JSON strings; the
+remaining parquet files expose the normalized relational schema.
 
 ## Status (2026-05-24) — v1.0 release sprint
 
@@ -24,7 +27,7 @@ The 100K release is live on Hugging Face as
 | **4 — Temporal** (event taxonomy, backfill, replay) | ✅ 200/200 replay-valid |
 | **5a — Validation** (KS gaps, consistency) | ✅ KS ≤ 0.11 per attribute · 100% consistency |
 | **5b — Leakage audit** (Wikidata Bloom, HIBP, self-collision) | ✅ real bloom + real HIBP (with key); demo fallback for CI |
-| **6 — Scale + publish** (100K + HF export) | ✅ 100K in 88s · normalized parquet star schema · MANIFEST.json |
+| **6 — Scale + publish** (100K + HF export) | ✅ 100K in 88s · complete viewer table · normalized parquet star schema · MANIFEST.json |
 | **7 — Reproducibility** (verify fixture, manifest hash) | ✅ normalized fixture stable across processes; verify script + fixture |
 | **8 — Paper draft** | ✅ submission draft revised |
 | **9 — HF push + tag v1.0.0** | ✅ HF dataset published as `ProfileFoundry-Core-100K`; tag pending |

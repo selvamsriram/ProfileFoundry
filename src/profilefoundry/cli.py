@@ -178,6 +178,7 @@ def export_cmd(out: Path, n_per_locale: int, global_seed: int, locales: str, hou
         write_households_parquet,
         write_jsonl,
         write_manifest,
+        write_person_objects_parquet,
         write_relationships_parquet,
     )
     from profilefoundry.linkage.orchestrator import iter_households
@@ -224,6 +225,7 @@ def export_cmd(out: Path, n_per_locale: int, global_seed: int, locales: str, hou
     click.echo(f"Writing {stats.n_profiles} profiles → {out}", err=True)
     row_counts: dict[str, int] = {}
     row_counts["profiles.jsonl"] = write_jsonl(all_persons, out / "profiles.jsonl")
+    row_counts["person_objects.parquet"] = write_person_objects_parquet(all_persons, out / "person_objects.parquet")
     row_counts["profiles.parquet"] = write_flat_parquet(all_persons, out / "profiles.parquet")
     row_counts["addresses.parquet"] = write_addresses_parquet(all_persons, out / "addresses.parquet")
     row_counts["employment.parquet"] = write_employment_parquet(all_persons, out / "employment.parquet")
