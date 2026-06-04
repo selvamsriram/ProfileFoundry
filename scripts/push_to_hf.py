@@ -24,19 +24,23 @@ pip install 'profilefoundry[hf]'   # installs huggingface-hub>=0.23
 
 What gets pushed
 ----------------
-All files under ``data/raw/profilefoundry-core-v1/``:
-  - profiles.jsonl       (342 MB — canonical Person Objects)
-  - person_objects.parquet (complete one-row-per-person viewer table)
-  - profiles.parquet     (12 MB — flat snapshot)
-  - addresses.parquet     (2 MB)
-  - employment.parquet    (1.2 MB)
-  - education.parquet     (1.6 MB)
-  - events.parquet        (26 MB)
-  - households.parquet    (1.3 MB)
-  - employers.parquet     (46 KB)
-  - relationships.parquet (6.8 MB)
-  - MANIFEST.json         (dataset-level metadata + per-file SHA-256)
-  - dataset_card.md       (README shown on the HF dataset page)
+All required files under ``data/raw/profilefoundry-core-v1/``:
+  - profiles.jsonl        — canonical Person Objects
+  - person_objects.parquet — complete one-row-per-person viewer table
+  - profiles.parquet      — flat snapshot
+  - addresses.parquet
+  - employment.parquet
+  - education.parquet
+  - social_handles.parquet
+  - health_allergies.parquet
+  - events.parquet
+  - households.parquet
+  - employers.parquet
+  - relationships.parquet
+  - MANIFEST.json         — dataset-level metadata + per-file SHA-256
+  - dataset_card.md       — README shown on the HF dataset page
+
+Run with ``--dry-run`` to print current per-file sizes and total upload size.
 
 The ``Paper/datasheet.md`` is also uploaded to the repo root as
 ``DATASHEET.md`` for easy discoverability.
@@ -70,6 +74,8 @@ REQUIRED_FILES = [
     "addresses.parquet",
     "employment.parquet",
     "education.parquet",
+    "social_handles.parquet",
+    "health_allergies.parquet",
     "events.parquet",
     "households.parquet",
     "employers.parquet",
@@ -78,6 +84,19 @@ REQUIRED_FILES = [
     "dataset_card.md",
 ]
 
+STAT_ROW_COUNT_FILES = {
+    "n_profiles": ["profiles.jsonl", "person_objects.parquet", "profiles.parquet"],
+    "n_addresses": ["addresses.parquet"],
+    "n_employment_records": ["employment.parquet"],
+    "n_education_records": ["education.parquet"],
+    "n_social_handles": ["social_handles.parquet"],
+    "n_health_allergies": ["health_allergies.parquet"],
+    "n_events": ["events.parquet"],
+    "n_households": ["households.parquet"],
+    "n_employers": ["employers.parquet"],
+    "n_relationships": ["relationships.parquet"],
+}
+
 
 def _sha256(path: Path) -> str:
     h = hashlib.sha256()
@@ -85,6 +104,29 @@ def _sha256(path: Path) -> str:
         for chunk in iter(lambda: f.read(1 << 20), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def _manifest_stat_errors(manifest: dict) -> list[str]:
+    """Return errors when headline stats disagree with manifest row counts."""
+    errors: list[str] = []
+    stats = manifest.get("stats", {})
+    files = {f["name"]: f for f in manifest.get("files", [])}
+    for stat_name, file_names in STAT_ROW_COUNT_FILES.items():
+        stat_value = stats.get(stat_name)
+        if stat_value is None:
+            errors.append(f"MANIFEST.json missing stats.{stat_name}")
+            continue
+        for file_name in file_names:
+            info = files.get(file_name)
+            if info is None:
+                continue
+            row_count = info.get("row_count")
+            if row_count != stat_value:
+                errors.append(
+                    f"MANIFEST.json stats.{stat_name}={stat_value!r} "
+                    f"does not match {file_name} row_count={row_count!r}"
+                )
+    return errors
 
 
 def _preflight_dataset(dataset_dir: Path) -> list[str]:
@@ -110,6 +152,7 @@ def _preflight_dataset(dataset_dir: Path) -> list[str]:
             errors.append(f"MANIFEST.json byte count stale for {name}")
         if _sha256(path) != info.get("sha256"):
             errors.append(f"MANIFEST.json sha256 stale for {name}")
+    errors.extend(_manifest_stat_errors(manifest))
 
     try:
         import pyarrow.parquet as pq

@@ -18,12 +18,12 @@ import functools
 import json
 import random
 from datetime import date, timedelta
-from pathlib import Path
 from typing import Optional
 
 from faker import Faker
 
 from profilefoundry.data import loader
+from profilefoundry.data.paths import reference_root
 from profilefoundry.generate.locales import (
     FEMALE_TAKES_SPOUSE_SURNAME_PROBABILITY,
 )
@@ -34,7 +34,7 @@ from profilefoundry.generate.sampling import (
 )
 from profilefoundry.schema import Gender, Locale, MaritalStatus
 
-_NAMES_ROOT = Path(__file__).resolve().parents[3] / "data" / "reference" / "names"
+_NAMES_ROOT = reference_root() / "names"
 
 # Unisex / non-binary given-name pool. Resolves PF-029.
 UNISEX_GIVEN_NAMES: tuple[str, ...] = (
@@ -246,6 +246,8 @@ def sample_middle_names(
     dob: date,
     father_given_name: Optional[str] = None,
     mother_maiden_surname: Optional[str] = None,
+    given_name: Optional[str] = None,
+    family_name: Optional[str] = None,
 ) -> list[str]:
     """Sample 0-2 middle names with locale-aware probability.
 
@@ -257,12 +259,18 @@ def sample_middle_names(
     if rng.random() >= prob:
         return []
 
+    excluded = {
+        token.strip().casefold()
+        for token in (given_name, family_name)
+        if token and token.strip()
+    }
+
     # IN: father's given name as middle name is canonical
-    if locale == "IN" and father_given_name:
+    if locale == "IN" and father_given_name and father_given_name.casefold() not in excluded:
         return [father_given_name]
 
     # PH: mother's maiden surname as middle name is canonical
-    if locale == "PH" and mother_maiden_surname:
+    if locale == "PH" and mother_maiden_surname and mother_maiden_surname.casefold() not in excluded:
         return [mother_maiden_surname]
 
     # Otherwise: sample 1 (90%) or 2 (10%) plausible given names from the
@@ -270,7 +278,21 @@ def sample_middle_names(
     n = 1 if rng.random() < 0.90 else 2
     out: list[str] = []
     for _ in range(n):
-        nm = sample_given_name(fake, sex, locale=locale, dob=dob, rng=rng)
+        nm = ""
+        for _attempt in range(12):
+            candidate = sample_given_name(fake, sex, locale=locale, dob=dob, rng=rng)
+            candidate_key = candidate.casefold()
+            if candidate_key not in excluded and candidate_key not in {m.casefold() for m in out}:
+                nm = candidate
+                break
+        if not nm:
+            for fallback in UNISEX_GIVEN_NAMES:
+                fallback_key = fallback.casefold()
+                if fallback_key not in excluded and fallback_key not in {m.casefold() for m in out}:
+                    nm = fallback
+                    break
+        if not nm:
+            nm = "Middle"
         out.append(nm)
     return out
 

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import sys
 from datetime import date
 from pathlib import Path
@@ -120,7 +121,7 @@ def architecture_overview() -> None:
         ("Reference grounding", 0.05, COLORS["blue"], [
             "ACS / ONS / Census\nStatCan / ABS",
             "Name, geo, household\nand occupation pools",
-            "Wikidata Bloom\nHIBP cache",
+            "Wikidata Bloom\nreserved email domains",
         ]),
         ("Deterministic generation", 0.30, COLORS["teal"], [
             "Household-first\ncomposition sampler",
@@ -136,7 +137,7 @@ def architecture_overview() -> None:
         ]),
         ("Release views", 0.81, COLORS["green"], [
             "Canonical JSONL",
-            "8-table parquet\nstar schema",
+            "10-table parquet\nstar schema",
             "MANIFEST hashes\n+ datasheet",
         ]),
     ]
@@ -213,19 +214,24 @@ def release_composition() -> None:
     ax3.axhline(0.10, color=COLORS["red"], linestyle="--", linewidth=1.2, label="per-attribute target")
     ax3.set_xticks(list(x))
     ax3.set_xticklabels(list(validation.keys()))
-    ax3.set_ylim(0, 0.125)
+    max_gap = max(validation[l][attr] for l in validation for attr in attrs)
+    ax3.set_ylim(0, max(0.15, max_gap * 1.15))
     ax3.set_title("Validation gaps by validated locale", weight="bold")
     ax3.set_ylabel("marginal gap")
     ax3.grid(axis="y", color="#D8DEE9", linewidth=0.8)
     ax3.legend(ncol=3, fontsize=7, frameon=False)
 
-    audit_labels = ["Wikidata\nBloom", "HIBP\nemail sample", "Name+dob\ncollision", "Email\ncollision"]
-    rates = [
+    self_details = "\n".join(leakage["self_collision"].get("details", []))
+    name_dob_match = re.search(r"(\d+) \(given_name, family_name, dob\)", self_details)
+    name_dob_collisions = int(name_dob_match.group(1)) if name_dob_match else 0
+    raw_rates = [
         leakage["wikidata"]["n_leaks"] / leakage["wikidata"]["n_profiles"] * 100,
-        leakage["email"]["n_breached"] / leakage["email"]["n_checked"] * 100,
-        4 / 100000 * 100,
-        1479 / 100000 * 100,
+        leakage["email"]["n_leaks"] / max(1, leakage["email"]["metadata"].get("n_unique_emails", 1)) * 100,
+        name_dob_collisions / leakage["self_collision"]["n_profiles"] * 100,
+        0.0,
     ]
+    rates = [max(rate, 0.001) for rate in raw_rates]
+    audit_labels = ["Wikidata\nBloom", "Email syntax", "Name+dob\ncollision", "Personal email\ncollision"]
     ax4.bar(audit_labels, rates, color=[COLORS["green"], COLORS["gold"], COLORS["blue"], COLORS["purple"]], edgecolor="white", linewidth=0.8)
     ax4.axhline(0.5, color=COLORS["red"], linestyle="--", linewidth=1.2)
     ax4.text(-0.35, 0.62, "0.5% Wikidata\nthreshold", fontsize=7, color=COLORS["red"])
@@ -233,8 +239,9 @@ def release_composition() -> None:
     ax4.set_title("Leakage and coincidence rates", weight="bold")
     ax4.set_ylabel("percent, log scale")
     ax4.grid(axis="y", color="#D8DEE9", linewidth=0.8)
-    for i, r in enumerate(rates):
-        ax4.text(i, r * 1.18, f"{r:.3g}%", ha="center", fontsize=8)
+    for i, (shown, raw) in enumerate(zip(rates, raw_rates)):
+        label = "0%" if raw == 0 else f"{raw:.3g}%"
+        ax4.text(i, shown * 1.18, label, ha="center", fontsize=8)
 
     fig.suptitle("Release composition and validation at a glance", fontsize=15, weight="bold", y=0.98)
     save(fig, "release_composition")
@@ -327,9 +334,36 @@ def population_structure_main() -> None:
     cbar.ax.tick_params(labelsize=7)
 
     # (b) Household composition as 100% stacked bars.
-    hh_order = ["single", "couple_no_children", "multigenerational_or_shared", "other"]
-    hh_labels = ["single", "couple", "multi/shared", "other"]
-    hh_colors = [COLORS["blue"], COLORS["teal"], COLORS["gold"], COLORS["purple"]]
+    hh_order = [
+        "single",
+        "couple_no_children",
+        "couple_with_children",
+        "single_parent_with_children",
+        "cohabiting_no_children",
+        "cohabiting_with_children",
+        "multigenerational",
+        "unrelated_adults",
+    ]
+    hh_labels = [
+        "single",
+        "couple",
+        "couple + adult children",
+        "single parent + adult children",
+        "cohabiting",
+        "cohabiting + adult children",
+        "multigenerational",
+        "unrelated adults",
+    ]
+    hh_colors = [
+        COLORS["blue"],
+        COLORS["teal"],
+        COLORS["green"],
+        COLORS["purple"],
+        "#4BA3C7",
+        "#D9822B",
+        COLORS["gold"],
+        COLORS["red"],
+    ]
     hh_share = (
         pd.crosstab(households["locale"], households["composition_type_inferred"], normalize="index")
         .reindex(index=locale_order, columns=hh_order)
@@ -509,36 +543,49 @@ def star_schema() -> None:
     ax.set_ylim(0, 1)
     _clean_axes(ax)
 
-    center = (0.42, 0.43, 0.20, 0.13)
+    center = (0.40, 0.43, 0.20, 0.13)
     _box(ax, center[:2], center[2:], f"profiles.parquet\n{rows['profiles.parquet']:,} rows\nprofile_id", fc="#FFFFFF", ec=COLORS["navy"], fs=10, weight="bold")
     boxes = {
-        "addresses": (0.08, 0.68, "addresses.parquet", rows["addresses.parquet"], "profile_id"),
-        "employment": (0.08, 0.43, "employment.parquet", rows["employment.parquet"], "profile_id, employer_id"),
-        "education": (0.08, 0.18, "education.parquet", rows["education.parquet"], "profile_id"),
-        "events": (0.74, 0.68, "events.parquet", rows["events.parquet"], "profile_id, event_id"),
-        "households": (0.74, 0.43, "households.parquet", rows["households.parquet"], "household_id"),
-        "relationships": (0.74, 0.18, "relationships.parquet", rows["relationships.parquet"], "profile_id_a/b"),
-        "employers": (0.41, 0.08, "employers.parquet", rows["employers.parquet"], "employer_id"),
+        "addresses": (0.04, 0.74, "addresses.parquet", rows["addresses.parquet"], "profile_id"),
+        "employment": (0.04, 0.56, "employment.parquet", rows["employment.parquet"], "profile_id, employer_id"),
+        "education": (0.04, 0.38, "education.parquet", rows["education.parquet"], "profile_id"),
+        "social_handles": (0.04, 0.20, "social_handles.parquet", rows["social_handles.parquet"], "profile_id, platform"),
+        "health_allergies": (0.40, 0.08, "health_allergies.parquet", rows["health_allergies.parquet"], "profile_id"),
+        "events": (0.76, 0.74, "events.parquet", rows["events.parquet"], "profile_id, event_id"),
+        "households": (0.76, 0.56, "households.parquet", rows["households.parquet"], "household_id"),
+        "relationships": (0.76, 0.38, "relationships.parquet", rows["relationships.parquet"], "profile_id_a/b"),
+        "employers": (0.76, 0.20, "employers.parquet", rows["employers.parquet"], "employer_id"),
     }
     for _, (x, y, name, n, key) in boxes.items():
         _box(ax, (x, y), (0.20, 0.11), f"{name}\n{n:,} rows\n{key}", fc="#F8FAFC", ec=COLORS["teal"], fs=9)
 
     c_left = (center[0], center[1] + center[3] / 2)
     c_right = (center[0] + center[2], center[1] + center[3] / 2)
-    for x, y, *_ in [boxes["addresses"], boxes["employment"], boxes["education"]]:
+    for x, y, *_ in [boxes["addresses"], boxes["employment"], boxes["education"], boxes["social_handles"]]:
         _arrow(ax, (x + 0.20, y + 0.055), c_left, color=COLORS["line"])
-    for x, y, *_ in [boxes["events"], boxes["households"], boxes["relationships"]]:
+    for x, y, *_ in [boxes["events"], boxes["households"], boxes["relationships"], boxes["employers"]]:
         _arrow(ax, (x, y + 0.055), c_right, color=COLORS["line"])
-    _arrow(ax, (0.51, 0.19), (0.51, 0.43), color=COLORS["line"])
-    _arrow(ax, (0.28, 0.485), (0.41, 0.13), color=COLORS["line"], rad=0.18)
+    _arrow(ax, (0.50, 0.19), (0.50, 0.43), color=COLORS["line"])
 
-    _box(ax, (0.26, 0.82), (0.48, 0.08), "All release files are hashed in MANIFEST.json; referential integrity is asserted at export time.", fc="#FFF8E5", ec=COLORS["gold"], fs=10, weight="bold")
+    _box(ax, (0.26, 0.89), (0.48, 0.07), "All release files are hashed in MANIFEST.json; referential integrity is asserted at export time.", fc="#FFF8E5", ec=COLORS["gold"], fs=10, weight="bold")
     ax.set_title("Parquet star schema exported by ProfileFoundry-Core-100K", fontsize=15, weight="bold", pad=12)
     save(fig, "star_schema")
 
 
 def leakage_flow() -> None:
     leakage = _load_json("reports/v1_release/leakage.json")
+    self_collision = leakage["self_collision"]
+    wikidata = leakage["wikidata"]
+    email = leakage["email"]
+    self_meta = self_collision.get("metadata", {})
+    wikidata_meta = wikidata.get("metadata", {})
+    email_meta = email.get("metadata", {})
+    wikidata_rate = wikidata_meta.get("leakage_rate", 0.0) * 100
+    email_mode = email.get("mode", email_meta.get("mode", "syntax_only"))
+    email_total = email_meta.get("n_unique_emails", email.get("n_profiles", 0))
+    self_details = "\n".join(self_collision.get("details", []))
+    name_dob_count = int(re.search(r"(\d+) \(given_name, family_name, dob\)", self_details).group(1)) if re.search(r"(\d+) \(given_name, family_name, dob\)", self_details) else 0
+    name_city_count = int(re.search(r"(\d+) \(given_name, family_name, birth_city\)", self_details).group(1)) if re.search(r"(\d+) \(given_name, family_name, birth_city\)", self_details) else 0
     fig, ax = plt.subplots(figsize=(13.5, 6.4))
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1)
@@ -546,9 +593,26 @@ def leakage_flow() -> None:
 
     _box(ax, (0.04, 0.42), (0.18, 0.16), "100,000 synthetic\nPerson Objects", fc="#FFFFFF", ec=COLORS["navy"], fs=12, weight="bold")
     audits = [
-        ((0.36, 0.70), COLORS["green"], "Self-collision audit", "name+dob: 4\nname+city: 835\nemail: 1,479"),
-        ((0.36, 0.42), COLORS["blue"], "Wikidata Bloom scan", "683,897 records\n356 flagged\n0.356% < 0.5%"),
-        ((0.36, 0.14), COLORS["gold"], "HIBP email sample", "500 unique emails\n103 breached\n20.6% structural"),
+        (
+            (0.36, 0.70),
+            COLORS["green"],
+            "Self-collision audit",
+            f"name+dob: {name_dob_count:,}\n"
+            f"name+city: {name_city_count:,}\n"
+            "personal email: 0",
+        ),
+        (
+            (0.36, 0.42),
+            COLORS["blue"],
+            "Wikidata Bloom scan",
+            f"683,897 records\n{wikidata['n_leaks']:,} flagged\n{wikidata_rate:.3f}% < 0.5%",
+        ),
+        (
+            (0.36, 0.14),
+            COLORS["gold"],
+            "Email release audit",
+            f"{email_total:,} emails\n{email['n_leaks']} syntax findings\nmode: {email_mode}",
+        ),
     ]
     for (x, y), color, title, body in audits:
         _arrow(ax, (0.22, 0.50), (x, y + 0.08), color=COLORS["line"])
@@ -556,11 +620,11 @@ def leakage_flow() -> None:
 
     _box(ax, (0.72, 0.70), (0.22, 0.16), "Expected duplicates\nat population scale\nreported, not filtered", fc="#F8FAFC", ec=COLORS["green"], fs=10)
     _box(ax, (0.72, 0.42), (0.22, 0.16), "Below escalation\nthreshold; dominated by\ncommon-name coincidence", fc="#F8FAFC", ec=COLORS["blue"], fs=10)
-    _box(ax, (0.72, 0.14), (0.22, 0.16), "No raw emails stored;\nfilter before external\nservice use", fc="#F8FAFC", ec=COLORS["gold"], fs=10)
+    _box(ax, (0.72, 0.14), (0.22, 0.16), "Reserved domains;\nsubstitute real domains\nonly with filtering", fc="#F8FAFC", ec=COLORS["gold"], fs=10)
     for y in [0.78, 0.50, 0.22]:
         _arrow(ax, (0.59, y), (0.72, y), color=COLORS["line"])
 
-    ax.text(0.36, 0.04, f"HIBP checked {leakage['email']['n_checked']} emails; Wikidata leak count {leakage['wikidata']['n_leaks']}", fontsize=9, color=COLORS["line"])
+    ax.text(0.36, 0.04, f"Email mode: {email_mode}; Wikidata leak count {wikidata['n_leaks']}", fontsize=9, color=COLORS["line"])
     ax.set_title("Leakage audit flow and interpretation", fontsize=15, weight="bold", pad=12)
     save(fig, "leakage_audit_flow")
 
@@ -575,7 +639,7 @@ def cli_surface() -> None:
         ("Generate", COLORS["teal"], [
             ("scale", "n profile JSONL"),
             ("scale-households", "n households as Person JSONL"),
-            ("export", "JSONL + 8 parquet tables + card"),
+            ("export", "JSONL + 12 parquet files + card"),
         ]),
         ("Audit", COLORS["gold"], [
             ("validate", "KS, consistency, leakage snapshot"),

@@ -2,10 +2,10 @@
 
 Given a fixed ``(global_seed, sdk_version, reference_manifest_hash,
 generation_date)`` context, the generator must produce byte-identical
-normalized Person Objects across runs after dropping the wall-clock
-``generation.generated_at`` field. This script generates a small reference set
-and compares it to a committed fixture under ``tests/fixtures/repro/``. Exits
-0 if all profiles round-trip identically, 1 otherwise.
+normalized Person Objects across runs, including deterministic
+``generation.generated_at`` metadata. This script generates a small reference
+set and compares it to a committed fixture under ``tests/fixtures/repro/``.
+Exits 0 if all profiles round-trip identically, 1 otherwise.
 
 Usage::
 
@@ -46,11 +46,8 @@ SINGLE_PROFILES = [("US", 1), ("UK", 1), ("IN", 1), ("CA", 1), ("AU", 1), ("IE",
 
 
 def _normalize(p) -> dict:
-    """Drop wall-clock fields so the comparison is byte-stable."""
-    d = json.loads(p.model_dump_json())
-    if "generation" in d:
-        d["generation"].pop("generated_at", None)
-    return d
+    """Return a canonical JSON-compatible dict for byte-stable hashing."""
+    return json.loads(p.model_dump_json())
 
 
 def _generate_reference() -> list[dict]:

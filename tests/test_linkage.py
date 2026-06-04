@@ -75,21 +75,25 @@ def test_couple_age_gap_reasonable():
 
 def test_children_younger_than_parents():
     """F9: 'child' slots now represent adult children. Parent must still be
-    ≥ 17 years older than the (adult) child (biological floor)."""
+    at least 18 at the child's birth (biological floor)."""
     for seq in range(1, 200):
         b = build_household("US", seq, global_seed=4321, today=TODAY)
         if b.spec.composition_type not in {"couple_with_children", "single_parent_with_children", "cohabiting_with_children"}:
             continue
-        head_age = _age_on(b.persons[0].identity.dob, TODAY)
+        by_id = {p.profile_id: p for p in b.persons}
         for p, slot in zip(b.persons, b.spec.members):
             if slot.role == "child":
                 child_age = _age_on(p.identity.dob, TODAY)
                 assert child_age >= 18, (
                     f"{b.spec.household_id}: child {child_age} below MIN_AGE — F9 forbids minors"
                 )
-                assert child_age <= head_age - 17, (
-                    f"{b.spec.household_id}: adult-child {child_age} not 17+ younger than head {head_age}"
-                )
+                for parent_id in p.family.parents:
+                    parent = by_id[parent_id]
+                    parent_age_at_birth = _age_on(parent.identity.dob, p.identity.dob)
+                    assert parent_age_at_birth >= 18, (
+                        f"{b.spec.household_id}: parent {parent.profile_id} was "
+                        f"{parent_age_at_birth} at {p.profile_id}'s birth"
+                    )
 
 
 def test_family_graph_spouse_is_mutual():
@@ -98,6 +102,9 @@ def test_family_graph_spouse_is_mutual():
         by_id = {p.profile_id: p for p in b.persons}
         for p in b.persons:
             if p.family.spouse is not None:
+                if p.family.spouse == "external":
+                    assert p.identity.marital_status in {"Married", "Cohabiting"}
+                    continue
                 other = by_id.get(p.family.spouse)
                 assert other is not None, f"{p.profile_id}.spouse {p.family.spouse} not in household"
                 assert other.family.spouse == p.profile_id, (

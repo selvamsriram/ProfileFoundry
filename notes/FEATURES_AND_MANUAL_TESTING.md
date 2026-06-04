@@ -5,11 +5,11 @@ generator. Every section pairs a feature with **the exact command to run**
 and **what to check in the output**.
 
 The current build:
-* **72/72 known realism bugs fixed** (see `notes/BUGS.tsv`)
-* **70/70 automated tests pass** (`pytest tests/`)
+* Known realism bugs through PF-254 are fixed or explicitly disclosed (see `notes/BUGS.tsv`)
+* **Automated test suite passes** (`pytest`)
 * **Adults-only** — generator never produces a profile under age 18 (F9 design decision)
-* **100K-profile run in 67 s** single-threaded (~1490 profiles/s)
-* **KS gaps 0.03–0.10** vs reference distributions on US/UK/IN/CA/AU
+* **100K-profile release run in ~4-5 minutes** end-to-end on a laptop
+* **Disclosed KS gaps max 0.124** vs reference distributions on US/UK/IN/CA/AU; mean gaps range 0.074-0.089, with all full-validation locales still above the locked 0.07 mean target
 * **100% consistency rate** in household-mode
 
 ---
@@ -81,29 +81,37 @@ profilefoundry validate --n 300                                # default 5 local
 profilefoundry validate --n 500 --locales US,UK,IN,CA,AU,IE,NZ,PH
 ```
 For each locale, prints:
-- `age_ks` for male and female (target < 0.10)
+- `age_ks` for male and female (locked target < 0.10; current full release discloses several misses)
 - `edu_ks` (education marginal KS gap)
 - `marital_ks` (marital marginal KS gap)
 - `consistency` (target ≥ 99.5%)
-- `self-collisions`, `wikidata leaks`, `email-syntax bad` (target 0)
+- self-collision and Wikidata Bloom coincidence counts (quantified and disclosed; email-syntax bad target 0)
 
 ### 1.7 `export` — multi-locale dataset
 ```bash
-profilefoundry export --out /tmp/pf_core --n-per-locale 1000
-profilefoundry export --out /tmp/pf_small --n-per-locale 200 --locales US,IN --household-mode
-profilefoundry export --out /tmp/pf_indep --n-per-locale 500 --profile-mode  # no linkage
+profilefoundry export --out /tmp/pf_core --n-per-locale 1000 --generation-date 2026-05-24 --exported-at 2026-05-24 --skip-hibp
+profilefoundry export --out /tmp/pf_small --n-per-locale 200 --locales US,IN --generation-date 2026-05-24 --exported-at 2026-05-24 --skip-hibp --household-mode
+profilefoundry export --out /tmp/pf_indep --n-per-locale 500 --generation-date 2026-05-24 --exported-at 2026-05-24 --skip-hibp --profile-mode  # no linkage
 ```
 Produces:
 - `profiles.jsonl` — canonical
+- `person_objects.parquet` — viewer-friendly complete Person Object rows
 - `profiles.parquet` — flat denormalized (one row/profile)
-- `events.parquet` — long-format event timeline (one row/event)
+- `addresses.parquet` — current and historical move addresses
+- `employment.parquet`, `education.parquet`
+- `social_handles.parquet`, `health_allergies.parquet`
+- `events.parquet` — long-format event timeline with typed payload columns
+- `households.parquet`, `employers.parquet`, `relationships.parquet`
+- `MANIFEST.json` — file inventory with row counts and SHA-256 hashes
 - `dataset_card.md` — auto-generated, with per-locale KS + consistency
 
 ### 1.8 `scale-smoke` — timing benchmark
 ```bash
 profilefoundry scale-smoke --sizes 1000,10000,100000 --locale US
 ```
-Prints elapsed seconds + profiles/sec for each size. Target: ~1500 p/s.
+Prints elapsed seconds + profiles/sec for each size. The current richer
+release build runs 100K profiles in roughly 4-5 minutes end-to-end on a
+laptop; generation-phase runtime is recorded in `reports/v1_release/stats.json`.
 
 ---
 
@@ -169,20 +177,20 @@ your editor and walk through:
 ### 4.4 `contact`
 | Field | Check |
 |---|---|
-| `personal_email` | Lowercase, locale-appropriate domain (yahoo.co.uk for UK, rediffmail.com for IN, etc.). |
-| `work_email` | Domain matches `employment[0].employer_name` (e.g., employer "Ortiz-Green" → "ortiz-green.ca"). Locale TLD ~80% (.co.uk, .com.au, .co.in, .ca, .com.ph), .com otherwise. |
+| `personal_email` | Lowercase realistic local-part under a reserved locale domain such as `uk.people.profilefoundry.example`; no public inbox domains in release artifacts. |
+| `work_email` | Local-part reflects the profile name; domain is an employer slug under a reserved locale namespace such as `ortiz-green.uk.employers.profilefoundry.example`. |
 | `phone_mobile` | Starts with `+<CC>` followed by digits. No extensions. PH always `+639XX`; IE always `+3538X`. |
-| `phone_home` | Same +CC format. Optional. |
-| `phone_work` | Same +CC format. May include `xNNN` extension. Only when employed. |
-| `social_handles` | Object keyed by platform. **No TikTok for IN profiles.** |
+| `phone_home` | Same +CC format. Optional. US/CA landline area codes should align with the current address state/province. In household-mode generation, co-residents share the same home line when one is present. |
+| `phone_work` | Same +CC format. May include `xNNN` extension. Only when employed. US/CA work area codes should align with the current address state/province. |
+| `social_handles` | Object keyed by platform. **No TikTok for IN profiles.** Presence is age-tapered rather than flat across older adults. |
 
-### 4.5 `addresses` — list (currently always length 1)
+### 4.5 `addresses` — list (current + historical intervals)
 | Field | Check |
 |---|---|
 | `line1` | Real-looking street. Always contains a designator (Street/Road/Lane/Marg/Nagar/etc.). |
 | `city` / `region` / `postcode` | Geographically consistent (atlas-driven). US never returns territory codes (PW/FM/AS/etc.). NZ always has a real region (never "Unknown"). |
 | `country` | Equals locale. |
-| `valid_from` | ≥ `identity.dob`. Independent of dob month/day. |
+| `valid_from` | ≥ `identity.dob`. Independent of dob month/day. Historical addresses are sorted and validity intervals do not overlap. |
 
 ### 4.6 `employment` — list
 | Field | Check |
@@ -207,8 +215,8 @@ your editor and walk through:
 | `finance_status` | `None` for zero-income adults; one of 5 tiers otherwise. |
 | `annual_income.amount` | In local currency; matches `employment[0].salary.amount` for employed adults. **Non-zero for retirees** (pension based on education-tier final-career salary). |
 | `net_worth.amount` | Scales with `age × tier × savings_rate`. Can be slightly negative for young adults (debt). |
-| `credit_score` | `None` for under-22 IN, under-21 US/UK/CA/AU/NZ/IE, and zero-income adults without prior career. Otherwise: |
-| `credit_score_scale` | US/CA/AU/PH: `FICO-300-850`; UK: `UK-Experian-0-999`; IE: `IE-Experian-0-999`; IN: `CIBIL-300-900`; NZ: `Centrix-0-1000`. |
+| `credit_score` | `None` for minors and adults without a scoreable credit file. Age-eligible adults use a locale/age/income-state file probability, so established adults should have high but non-100% score presence. |
+| `credit_score_scale` | US: `FICO-300-850`; CA: `CA-Equifax-300-900`; AU: `AU-Equifax-0-1200`; UK: `UK-Experian-0-999`; IE: `IE-Experian-0-999`; IN: `CIBIL-300-900`; NZ: `Centrix-0-1000`; PH: `CIC-300-850`. |
 
 ### 4.9 `health`
 | Field | Check |
@@ -224,7 +232,7 @@ your editor and walk through:
 |---|---|
 | `national_id` | Locale-specific format: US SSN `NNN-NN-NNNN`, UK NIN `XX######X`, IN Aadhaar-like `#### #### ####`, CA SIN `###-###-###`, AU TFN `### ### ###`, IE PPSN `#######X[X]`, NZ IRD `##-###-###`, PH PhilSys `####-####-####`. |
 | `passport_number` | Locale-specific length: CA `LL######` (8), AU/NZ/IN/PH `L#######` (8), UK 9 digits, US 9 chars, IE `LL#######` (9). May be null. |
-| `drivers_license` | State/province-prefixed. CA `<PROV>-<digits>`, IN `<STATE>-<RTO>-<YEAR>-<SEQ>`, AU `<STATE>######`, US `<STATE>######`, UK 14 chars, IE `9-10 digits`, NZ `LL######`, PH `###-##-######`. |
+| `drivers_license` | State/province-prefixed where the visible format carries one. US/CA/AU/IN prefixes should match the current address region; UK/IE/NZ/PH use locale-shaped non-region formats. |
 
 ### 4.11 `household_id`
 - Always present.
@@ -251,8 +259,8 @@ A list of bi-temporal events. Every profile has at least a `birth` event.
 | `job_change` | when employed; + 1-3 prior jobs for 28+ | latest job_change's `to_employment` == current employer; prior jobs have `from_employment` populated |
 | `marriage` | when `marital_status == "Married"` | `spouse_id` resolves to actual spouse in family graph; `spouse_name` is "Given Family" not "(redacted)" |
 | `credit_event` | when person has a credit_score | 0–5 events between MIN_CREDIT_FILE_AGE and today |
-| `divorce` | not yet generated | n/a |
-| `name_change` | not yet generated | n/a |
+| `divorce` | for `marital_status == "Divorced"` | follows the prior external marriage event |
+| `name_change` | when a marriage changes the profile's surname | same date as the marriage event; `to_name` matches `marriage.name_change_to` |
 
 Events are **sorted by date**. Every `event_id` is a deterministic UUID5.
 
@@ -267,7 +275,7 @@ Events are **sorted by date**. Every `event_id` is a deterministic UUID5.
 | `reference_manifest_hash` | 16-char hex digest. **Same across all profiles in one run, changes if any data/reference file changes.** |
 | `llm_models_used` | Always `[]` in v1.0; core generation is LLM-free. |
 | `prompt_cache_key` | Always `null` in v1.0. |
-| `generated_at` | ISO 8601 timestamp; varies per run. |
+| `generated_at` | ISO 8601 timestamp pinned to the generation date. |
 
 ---
 
@@ -389,12 +397,11 @@ for edu, inc in sorted(by_edu.items()):
 
 ### 5.9 Determinism
 ```bash
-profilefoundry scale --n 50 --locale US --seed 1234 --out /tmp/a.jsonl
-profilefoundry scale --n 50 --locale US --seed 1234 --out /tmp/b.jsonl
-diff <(jq -c 'del(.generation.generated_at)' /tmp/a.jsonl) \
-     <(jq -c 'del(.generation.generated_at)' /tmp/b.jsonl)
+profilefoundry export --out /tmp/a_pf --n-per-locale 50 --locales US --seed 1234 --generation-date 2026-05-24 --exported-at 2026-05-24 --skip-hibp
+profilefoundry export --out /tmp/b_pf --n-per-locale 50 --locales US --seed 1234 --generation-date 2026-05-24 --exported-at 2026-05-24 --skip-hibp
+diff <(jq -c . /tmp/a_pf/profiles.jsonl) <(jq -c . /tmp/b_pf/profiles.jsonl)
 ```
-**Expected**: no output (files identical except for wall-clock generated_at).
+**Expected**: no output.
 
 ### 5.10 Different seeds → different data
 ```bash
@@ -424,9 +431,10 @@ for f in failed[:3]: print(' ', f.profile_id, f.errors)
 profilefoundry validate --n 300
 ```
 **Expected** (all 5 locales):
-- KS gaps < 0.10 (age), < 0.20 (edu), < 0.15 (marital)
+- KS gaps are printed and compared against the disclosed release report; do not treat small dev batches as proof of the locked target
 - Consistency ≥ 99.5%
-- 0 self-collisions, 0 wikidata leaks, 0 malformed emails
+- self-collision and Wikidata Bloom coincidence counts are reported and stay below the release escalation threshold
+- 0 malformed emails
 
 ### 5.13 Multi-format export (Phase 6)
 ```bash
@@ -441,7 +449,8 @@ cat /tmp/pf_demo/dataset_card.md
 ```bash
 profilefoundry scale-smoke --sizes 1000,10000,100000
 ```
-**Expected**: ~1500 profiles/sec; 100K in under 75 seconds.
+**Expected**: elapsed seconds and profiles/sec for each size; 100K should
+complete in a few minutes on a laptop.
 
 ---
 
@@ -524,10 +533,10 @@ profilefoundry scale-smoke --sizes 1000,10000,100000
 |---|---|---|
 | `single` | 1 adult | own |
 | `couple_no_children` | 2 adults | spouse takes head's surname |
-| `couple_with_children` | 2 adults + 1–4 children | all share head's surname |
+| `couple_with_children` | 2 adults + 1–4 adult children | all share head's surname |
 | `cohabiting_no_children` | 2 adults | each keeps own |
-| `cohabiting_with_children` | 2 adults + 1–3 children | mixed |
-| `single_parent_with_children` | 1 adult + 1–3 children | all share parent's surname |
+| `cohabiting_with_children` | 2 adults + 1–3 adult children | mixed |
+| `single_parent_with_children` | 1 adult + 1–3 adult children | all share parent's surname |
 | `multigenerational` | 2–3 adults + 0–3 children + 0–2 grandparents | head's surname dominates |
 | `unrelated_adults` (roommates) | 2–4 adults | each keeps own; no family edges |
 
@@ -577,8 +586,10 @@ cat data/reference/names/IN_given.json | python3 -m json.tool | head -30
 
 ### 9.1 Same seed → same output
 ```bash
-profilefoundry person --locale US --seed 42 --profile-seq 1 | jq -c 'del(.generation.generated_at)' > /tmp/a.json
-profilefoundry person --locale US --seed 42 --profile-seq 1 | jq -c 'del(.generation.generated_at)' > /tmp/b.json
+profilefoundry export --out /tmp/a_pf --n-per-locale 1 --locales US --seed 42 --generation-date 2026-05-24 --exported-at 2026-05-24 --skip-hibp
+profilefoundry export --out /tmp/b_pf --n-per-locale 1 --locales US --seed 42 --generation-date 2026-05-24 --exported-at 2026-05-24 --skip-hibp
+jq -c . /tmp/a_pf/profiles.jsonl > /tmp/a.json
+jq -c . /tmp/b_pf/profiles.jsonl > /tmp/b.json
 diff /tmp/a.json /tmp/b.json && echo "DETERMINISTIC ✓"
 ```
 
@@ -651,12 +662,11 @@ PYTHONPATH=src python3 -m pytest tests/ -v
 | Limitation | Status |
 |---|---|
 | Auxiliary generated-content datasets | Out of scope |
-| `divorce` and `name_change` events | Not yet generated (schema supports them) |
 | Cross-household family edges (uncles, grandparents in separate household) | Deferred to v1.1 (DECISIONS Q15) |
-| HIBP live email k-anonymity ping | API stub only |
+| HIBP live email k-anonymity ping | Live with `HIBP_API_KEY`; syntax-only / skipped fallback for CI |
 | Full year × gender × locale name conditioning (non-IN) | Decade-bucketed for IN; Faker pools for others |
-| `addresses` list always length 1 (only current address) | Prior moves appear in `events`, not in `addresses` |
-| `employment` list always length 1 (only current employer) | Prior jobs appear in `events`, not in `employment` |
+| `addresses[0]` is the current address | Historical move addresses follow with `valid_to` populated |
+| `employment[0]` is the current employer | Historical jobs follow with `valid_to` populated |
 
 ---
 
@@ -677,7 +687,7 @@ profilefoundry household --locale IN > /dev/null
 profilefoundry scale --n 100 --locale UK --out /tmp/uk.jsonl
 profilefoundry scale-households --n 50 --locale CA --out /tmp/ca.jsonl
 profilefoundry validate --n 200
-profilefoundry export --out /tmp/pf_demo --n-per-locale 300
+profilefoundry export --out /tmp/pf_demo --n-per-locale 300 --generation-date 2026-05-24 --exported-at 2026-05-24 --skip-hibp
 profilefoundry scale-smoke --sizes 1000,5000
 
 # 4. Validation thresholds (look at output)

@@ -32,13 +32,11 @@ out = []
 for loc in ("US", "UK", "IN"):
     p = make_person(locale=loc, profile_seq=1, global_seed=4321, today=today)
     d = json.loads(p.model_dump_json())
-    d["generation"].pop("generated_at", None)
     out.append(d)
 for loc, n in [("US", 3), ("UK", 2), ("IN", 2)]:
     for b in iter_households(loc, n, 4321, today=today):
         for p in b.persons:
             d = json.loads(p.model_dump_json())
-            d["generation"].pop("generated_at", None)
             out.append(d)
 print(json.dumps(out, sort_keys=True))
 """

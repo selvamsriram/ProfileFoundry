@@ -28,6 +28,7 @@ import json
 import logging
 import sys
 import time
+from datetime import date
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -44,6 +45,7 @@ from profilefoundry import __version__ as PF_VERSION  # noqa: E402
 from profilefoundry.data.manifest_hash import reference_manifest_hash  # noqa: E402
 from profilefoundry.io.hf_export import (  # noqa: E402
     ExportStats,
+    normalize_exported_at,
     write_addresses_parquet,
     write_dataset_card,
     write_education_parquet,
@@ -51,13 +53,15 @@ from profilefoundry.io.hf_export import (  # noqa: E402
     write_employment_parquet,
     write_events_parquet,
     write_flat_parquet,
+    write_health_allergies_parquet,
     write_households_parquet,
     write_jsonl,
     write_manifest,
     write_person_objects_parquet,
     write_relationships_parquet,
+    write_social_handles_parquet,
 )
-from profilefoundry.linkage.orchestrator import iter_households  # noqa: E402
+from profilefoundry.linkage.orchestrator import iter_households_for_profile_target  # noqa: E402
 from profilefoundry.validate.consistency import aggregate_consistency  # noqa: E402
 from profilefoundry.validate.distributional import validate_locale  # noqa: E402
 from profilefoundry.validate.leakage import (  # noqa: E402
@@ -83,28 +87,38 @@ VALIDATED_LOCALES = {"US", "UK", "IN", "CA", "AU"}
 
 
 log = logging.getLogger("run_full_core")
+DEFAULT_GENERATION_DATE = date(2026, 5, 24)
+DEFAULT_EXPORTED_AT = "2026-05-24T00:00:00Z"
 
 
-def _generate(locale: str, target_n: int, global_seed: int) -> list:
-    """Generate `target_n` persons in household-mode for one locale."""
+def _generate(locale: str, target_n: int, global_seed: int, generation_date: date) -> list:
+    """Generate exactly ``target_n`` persons without splitting households."""
+    if target_n <= 0:
+        return []
     out = []
-    # Households yield variable member counts. Average is ~2.3 across locales;
-    # over-budget by sampling 0.6× as many households and trimming.
-    n_households = max(1, int(target_n / 2.1))
-    for b in iter_households(locale, n_households, global_seed):  # type: ignore[arg-type]
+    for b in iter_households_for_profile_target(locale, target_n, global_seed, today=generation_date):  # type: ignore[arg-type]
         out.extend(b.persons)
-        if len(out) >= target_n:
-            break
-    # If we under-shot (unlikely), keep generating in batches.
-    seq_offset = n_households
-    while len(out) < target_n:
-        n_more = max(1, (target_n - len(out)) // 2 + 1)
-        for b in iter_households(locale, n_more, global_seed + seq_offset):  # type: ignore[arg-type]
-            out.extend(b.persons)
-            if len(out) >= target_n:
-                break
-        seq_offset += n_more
-    return out[:target_n]
+    return out
+
+
+def _allocate_targets(n_total: int) -> dict[str, int]:
+    """Allocate the locked locale mix without negative small-dry-run targets."""
+    if n_total <= 0:
+        return {loc: 0 for loc in LOCALE_MIX}
+    raw = {loc: n_total * share for loc, share in LOCALE_MIX.items()}
+    targets = {loc: int(value) for loc, value in raw.items()}
+    remainder = n_total - sum(targets.values())
+    for loc, _ in sorted(raw.items(), key=lambda item: (item[1] - int(item[1]), item[0]), reverse=True)[:remainder]:
+        targets[loc] += 1
+    return targets
+
+
+def _fmt_metric(value) -> str:
+    return f"{value:.3f}" if isinstance(value, (int, float)) else "n/a"
+
+
+def _validation_year(generation_date: date) -> int:
+    return generation_date.year
 
 
 def main() -> int:
@@ -115,6 +129,12 @@ def main() -> int:
                         help="Output dataset directory.")
     parser.add_argument("--reports", type=Path, default=REPO_ROOT / "reports" / "v1_release",
                         help="Output reports directory (committed).")
+    parser.add_argument("--generation-date", type=date.fromisoformat, default=DEFAULT_GENERATION_DATE,
+                        help="Pinned generation date as YYYY-MM-DD.")
+    parser.add_argument("--exported-at", type=normalize_exported_at, default=DEFAULT_EXPORTED_AT,
+                        help="Pinned release metadata timestamp as YYYY-MM-DD or ISO-8601.")
+    parser.add_argument("--skip-hibp", action="store_true",
+                        help="Skip live HIBP email checks even when HIBP_API_KEY is configured.")
     parser.add_argument("--dry-run", action="store_true",
                         help="Use 1/100th the volume — handy for plumbing checks.")
     parser.add_argument("-v", "--verbose", action="store_true")
@@ -129,16 +149,8 @@ def main() -> int:
     args.out.mkdir(parents=True, exist_ok=True)
     args.reports.mkdir(parents=True, exist_ok=True)
 
-    # Compute per-locale targets from the mix; rounding so totals equal n_total.
-    targets: dict[str, int] = {}
-    running = 0
-    keys = list(LOCALE_MIX.keys())
-    for i, loc in enumerate(keys):
-        if i < len(keys) - 1:
-            targets[loc] = round(n_total * LOCALE_MIX[loc])
-            running += targets[loc]
-        else:
-            targets[loc] = n_total - running
+    # Compute non-negative per-locale targets from the locked mix.
+    targets = _allocate_targets(n_total)
 
     print(f"Generating {n_total:,} profiles across {len(targets)} locales:")
     for loc, n in targets.items():
@@ -146,16 +158,19 @@ def main() -> int:
 
     manifest_hash = reference_manifest_hash()
     print(f"reference_manifest_hash = {manifest_hash}")
+    print(f"generation_date = {args.generation_date.isoformat()}")
+    print(f"exported_at = {args.exported_at}")
 
     # ----- Generate -----
     t0 = time.time()
     all_persons = []
     for loc, target in targets.items():
         t_loc = time.time()
-        persons = _generate(loc, target, args.seed)
+        persons = _generate(loc, target, args.seed, args.generation_date)
         all_persons.extend(persons)
         dt = time.time() - t_loc
-        print(f"  {loc}: {len(persons):,} in {dt:.1f}s ({len(persons)/dt:.0f}/s)")
+        rate = len(persons) / dt if dt > 0 else 0.0
+        print(f"  {loc}: {len(persons):,} in {dt:.1f}s ({rate:.0f}/s)")
     gen_seconds = time.time() - t0
     print(f"Generation: {len(all_persons):,} in {gen_seconds:.1f}s")
 
@@ -165,10 +180,14 @@ def main() -> int:
         n_addresses=sum(len(p.addresses) for p in all_persons),
         n_employment_records=sum(len(p.employment) for p in all_persons),
         n_education_records=sum(len(p.education) for p in all_persons),
+        n_social_handles=sum(len(p.contact.social_handles) for p in all_persons),
+        n_health_allergies=sum(len(p.health.allergies) for p in all_persons),
         n_households=len({p.household_id for p in all_persons}),
         n_employers=len({e.employer_id for p in all_persons for e in p.employment}),
         locales={loc: sum(1 for p in all_persons if p.locale == loc) for loc in targets},
         duration_seconds=gen_seconds,
+        generation_date=args.generation_date.isoformat(),
+        exported_at=args.exported_at,
     )
 
     # ----- Write artifacts -----
@@ -181,10 +200,15 @@ def main() -> int:
     row_counts["addresses.parquet"] = write_addresses_parquet(all_persons, args.out / "addresses.parquet")
     row_counts["employment.parquet"] = write_employment_parquet(all_persons, args.out / "employment.parquet")
     row_counts["education.parquet"] = write_education_parquet(all_persons, args.out / "education.parquet")
+    row_counts["social_handles.parquet"] = write_social_handles_parquet(all_persons, args.out / "social_handles.parquet")
+    row_counts["health_allergies.parquet"] = write_health_allergies_parquet(all_persons, args.out / "health_allergies.parquet")
     row_counts["events.parquet"] = write_events_parquet(all_persons, args.out / "events.parquet")
     row_counts["households.parquet"] = write_households_parquet(all_persons, args.out / "households.parquet")
     row_counts["employers.parquet"] = write_employers_parquet(all_persons, args.out / "employers.parquet")
     row_counts["relationships.parquet"] = write_relationships_parquet(all_persons, args.out / "relationships.parquet")
+    stats.n_addresses = row_counts["addresses.parquet"]
+    stats.n_social_handles = row_counts["social_handles.parquet"]
+    stats.n_health_allergies = row_counts["health_allergies.parquet"]
     stats.n_relationships = row_counts["relationships.parquet"]
     print(f"Write: {time.time()-t1:.1f}s")
 
@@ -192,13 +216,15 @@ def main() -> int:
     print("\nValidation (per-locale KS gaps + consistency)…")
     t2 = time.time()
     validation: dict[str, dict] = {}
-    today_year = 2026
+    today_year = _validation_year(args.generation_date)
     for loc in targets:
         if loc not in VALIDATED_LOCALES:
             continue
         loc_ps = [p for p in all_persons if p.locale == loc]
-        ks = validate_locale(loc_ps, loc, today_year)  # type: ignore[arg-type]
-        cr = aggregate_consistency(loc_ps)
+        if not loc_ps:
+            continue
+        ks = validate_locale(loc_ps, loc, today=args.generation_date)  # type: ignore[arg-type]
+        cr = aggregate_consistency(loc_ps, today=args.generation_date)
         validation[loc] = {
             "n_profiles": len(loc_ps),
             "age_ks_male": ks.age_ks_male,
@@ -209,8 +235,8 @@ def main() -> int:
             "consistency_pass": cr.n_pass,
             "consistency_total": cr.n_total,
         }
-        print(f"  {loc}: age_ks_M={ks.age_ks_male:.3f} F={ks.age_ks_female:.3f} "
-              f"edu={ks.education_ks:.3f} marital={ks.marital_ks:.3f} "
+        print(f"  {loc}: age_ks_M={_fmt_metric(ks.age_ks_male)} F={_fmt_metric(ks.age_ks_female)} "
+              f"edu={_fmt_metric(ks.education_ks)} marital={_fmt_metric(ks.marital_ks)} "
               f"consistency={cr.rate*100:.2f}%")
     print(f"Validation: {time.time()-t2:.1f}s")
 
@@ -223,7 +249,11 @@ def main() -> int:
     # HIBP_API_KEY is set. After spike_hibp_leakage.py has warmed the cache,
     # these 500 are all cache-hits and take < 1s. The spike report documents
     # the representative-sample methodology.
-    em = email_kanonymity_check(all_persons, max_emails=500)
+    em = email_kanonymity_check(
+        all_persons,
+        use_hibp=False if args.skip_hibp else None,
+        max_emails=500,
+    )
     print(f"  self-collision: {sc.n_collisions} (modes: {sc.metadata})")
     print(f"  wikidata:       {wk.n_leaks} leaks (mode={wk.metadata.get('mode')})")
     print(f"  email:          {em.n_leaks} (mode={em.metadata.get('mode')})")
@@ -251,12 +281,16 @@ def main() -> int:
         "sdk_version": PF_VERSION,
         "global_seed": args.seed,
         "reference_manifest_hash": manifest_hash,
+        "generation_date": args.generation_date.isoformat(),
+        "exported_at": args.exported_at,
         "n_total": stats.n_profiles,
         "locales": stats.locales,
         "n_events": stats.n_events,
         "n_addresses": stats.n_addresses,
         "n_employment_records": stats.n_employment_records,
         "n_education_records": stats.n_education_records,
+        "n_social_handles": stats.n_social_handles,
+        "n_health_allergies": stats.n_health_allergies,
         "n_households": stats.n_households,
         "n_employers": stats.n_employers,
         "n_relationships": stats.n_relationships,
@@ -291,7 +325,8 @@ def _write_validation_md(path: Path, validation: dict) -> None:
         "# Validation report — `ProfileFoundry-Core-100K`",
         "",
         "Per-locale KS gaps versus reference distributions and consistency rate.",
-        "Threshold per DECISIONS §Q12: KS ≤ 0.10 per attribute, mean ≤ 0.07.",
+        "Locked target per DECISIONS §Q12: KS <= 0.10 per attribute and mean <= 0.07.",
+        "This regenerated v1.0 release discloses the observed gaps rather than tuning them to force the target.",
         "",
         "| Locale | N | age_ks_M | age_ks_F | edu_ks | marital_ks | mean | consistency |",
         "|---|---|---|---|---|---|---|---|",
@@ -302,8 +337,8 @@ def _write_validation_md(path: Path, validation: dict) -> None:
         mean = sum(vals) / len(vals) if vals else 0.0
         lines.append(
             f"| {loc} | {v['n_profiles']:,} | "
-            f"{v['age_ks_male']:.3f} | {v['age_ks_female']:.3f} | "
-            f"{v['education_ks']:.3f} | {v['marital_ks']:.3f} | {mean:.3f} | "
+            f"{_fmt_metric(v['age_ks_male'])} | {_fmt_metric(v['age_ks_female'])} | "
+            f"{_fmt_metric(v['education_ks'])} | {_fmt_metric(v['marital_ks'])} | {mean:.3f} | "
             f"{v['consistency_rate']*100:.2f}% ({v['consistency_pass']}/{v['consistency_total']}) |"
         )
     lines.append("")
@@ -322,7 +357,7 @@ def _write_leakage_md(path: Path, leakage: dict) -> None:
         for d in lk.get("details", []):
             lines.append(f"- {d}")
         lines.append("")
-    path.write_text("\n".join(lines) + "\n")
+    path.write_text("\n".join(lines).rstrip() + "\n")
 
 
 if __name__ == "__main__":

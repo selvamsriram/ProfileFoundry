@@ -13,7 +13,11 @@ import pytest
 from profilefoundry.generate.factory import make_person
 from profilefoundry.generate.identity import MIN_AGE
 
-TODAY = date(2026, 5, 23)
+TODAY = date(2026, 5, 24)
+
+
+def _age_on(dob: date, today: date) -> int:
+    return today.year - dob.year - ((today.month, today.day) < (dob.month, dob.day))
 
 
 @pytest.mark.parametrize("locale", ["US", "UK", "IN", "CA", "AU", "IE", "NZ", "PH"])
@@ -21,10 +25,8 @@ def test_all_profiles_are_adults(locale):
     """Generator must never produce a profile under MIN_AGE (18)."""
     for i in range(500):
         p = make_person(locale=locale, profile_seq=i + 1, global_seed=4321, today=TODAY)
-        age = TODAY.year - p.identity.dob.year
-        # Tolerate a 1-year off-by-one between calendar-year diff and
-        # actual age (birthday-not-yet-this-year).
-        assert age >= MIN_AGE - 1, (
+        age = _age_on(p.identity.dob, TODAY)
+        assert age >= MIN_AGE, (
             f"{p.profile_id} age={age} below MIN_AGE={MIN_AGE}"
         )
 
@@ -39,12 +41,15 @@ def test_addresses_valid_from_never_precedes_dob(locale):
             )
 
 
-def test_employment_valid_from_after_age_16():
-    """Employment may have started at age 16+ (pre-college job)."""
+def test_employment_valid_from_after_exact_age_18():
+    """Adult-core employment rows start no earlier than exact adulthood."""
     for i in range(500):
         p = make_person(locale="US", profile_seq=i, global_seed=4321, today=TODAY)
+        try:
+            earliest = p.identity.dob.replace(year=p.identity.dob.year + 18)
+        except ValueError:
+            earliest = p.identity.dob.replace(year=p.identity.dob.year + 18, day=28)
         for emp in p.employment:
-            age_at_job_start = emp.valid_from.year - p.identity.dob.year
-            assert age_at_job_start >= 16, (
-                f"{p.profile_id} job_start_age={age_at_job_start} < 16"
+            assert emp.valid_from >= earliest, (
+                f"{p.profile_id} valid_from={emp.valid_from} before adult floor={earliest}"
             )

@@ -25,10 +25,7 @@ def test_factory_produces_valid_person_for_each_locale(locale: Locale):
 def test_factory_is_deterministic_for_same_seed():
     p1 = make_person(locale="US", profile_seq=42, global_seed=4321)
     p2 = make_person(locale="US", profile_seq=42, global_seed=4321)
-    # generated_at is a wall clock — compare everything else
-    blob1 = p1.model_dump(mode="json", exclude={"generation": {"generated_at"}})
-    blob2 = p2.model_dump(mode="json", exclude={"generation": {"generated_at"}})
-    assert blob1 == blob2
+    assert p1.model_dump(mode="json") == p2.model_dump(mode="json")
 
 
 def test_factory_differs_for_different_seeds():

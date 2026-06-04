@@ -4,20 +4,20 @@
 
 - Mode: `exact`
 - Profiles checked: 100,000
-- Findings: 2318
-- 4 (given_name, family_name, dob) tuples appear in >1 profile
-- 835 (given_name, family_name, birth_city) tuples appear in >1 profile
-- 1479 personal_email values appear in >1 profile
+- Findings: 1045
+- 7 (given_name, family_name, dob) tuples appear in >1 profile
+- 1038 (given_name, family_name, birth_city) tuples appear in >1 profile
 
 ## wikidata
 
 - Mode: `bloom`
 - Profiles checked: 100,000
-- Findings: 356
-- 356/100000 profiles flagged (rate 0.356%; 232 year-hits, 126 city-hits)
+- Findings: 342
+- 342/100000 profiles flagged (rate 0.342%; 231 year-hits, 118 city-hits)
 
 ## email
 
-- Mode: `hibp_live` (representative 497-profile sample; full detail in `reports/hibp_audit.md`)
-- Unique emails checked: 500
-- Breached: **103** (20.6%; structural email-pattern coincidence, not identity leakage)
+- Mode: `syntax_only`
+- Profiles checked: 100,000
+- Findings: 0
+- No malformed emails; HIBP check skipped (set HIBP_API_KEY to enable).

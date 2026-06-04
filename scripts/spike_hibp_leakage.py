@@ -1,4 +1,4 @@
-"""HIBP k-anonymity email leakage audit at controlled scale.
+"""HIBP account-overlap diagnostic at controlled scale.
 
 Generates a sample of profiles, extracts unique emails, and queries the
 Have-I-Been-Pwned (HIBP) ``breachedaccount`` API for each. Writes a
@@ -233,7 +233,7 @@ def _write_report(
 ) -> None:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     lines: list[str] = []
-    lines.append("# HIBP email leakage audit")
+    lines.append("# HIBP account-overlap diagnostic")
     lines.append("")
     lines.append(f"- Mode: `{report['mode']}`")
     lines.append(f"- SDK version: `{PF_VERSION}`")
@@ -245,9 +245,9 @@ def _write_report(
                      f"({report['n_network_calls']} network, {report['n_cache_hits']} cached)")
         lines.append(f"- Rate: {report['rate_rpm']} RPM "
                      f"({report['wall_clock_seconds']/60:.1f} min wall-clock)")
-        lines.append(f"- **Breached emails:** {report['n_breached']:,}")
+        lines.append(f"- **Breached-account coincidences:** {report['n_breached']:,}")
         rate = report["n_breached"] / max(report["n_checked"], 1)
-        lines.append(f"- **Breach rate:** {rate*100:.3f}%")
+        lines.append(f"- **Coincidence rate:** {rate*100:.3f}%")
     else:
         lines.append("")
         lines.append("> Live HIBP check **skipped** (no `HIBP_API_KEY`). To enable, drop the key "
@@ -264,16 +264,16 @@ def _write_report(
 
     lines.append("## Interpretation")
     lines.append("")
-    lines.append("Faker-generated emails are randomly composed (`firstname.lastname###@provider`). "
-                 "A non-zero breach count would indicate that some randomly-composed addresses "
-                 "happen to coincide with real email accounts that appear in known breach corpora. "
-                 "This is not a privacy failure of ProfileFoundry — it cannot reveal anything about "
-                 "the synthetic person — but it is worth disclosing as part of the dataset's "
-                 "honest leakage audit.")
+    lines.append("This diagnostic is useful only when generated local-parts are evaluated under "
+                 "public email domains. The current ProfileFoundry release emits reserved "
+                 "`*.profilefoundry.example` addresses, so release email safety is measured by "
+                 "syntax and uniqueness. A non-zero HIBP result is an account-overlap "
+                 "coincidence for the tested address strings, not evidence about the synthetic "
+                 "person, and should not replace the reserved-domain release audit.")
     lines.append("")
 
     if findings:
-        lines.append("## Breached emails (hashed prefixes, not addresses)")
+        lines.append("## Breached-account coincidences (hashed prefixes, not addresses)")
         lines.append("")
         lines.append("Only the first 8 hex chars of the SHA-256 of the email are shown, plus the "
                      "list of breach corpora that contain it. The raw email is never written to disk.")

@@ -1,7 +1,9 @@
-"""Merge HIBP spike results into the v1_release leakage report.
+"""Merge current HIBP spike results into the v1_release leakage report.
 
 Run this after ``scripts/spike_hibp_leakage.py`` completes to update
 ``reports/v1_release/leakage.{md,json}`` with the live HIBP numbers.
+Reports explicitly marked as superseded prototype evidence are ignored so they
+cannot be merged back into the current reserved-domain release evidence.
 
 Also updates the Wikidata section if a rebuilt bloom stats file is present.
 
@@ -31,6 +33,8 @@ def parse_hibp_report(path: Path) -> dict | None:
         return None
     text = path.read_text()
     result: dict = {}
+    if "Superseded HIBP prototype audit" in text or "not part of the current" in text:
+        result["superseded"] = True
     m = re.search(r"Mode: `([^`]+)`", text)
     if m:
         result["mode"] = m.group(1)
@@ -43,14 +47,22 @@ def parse_hibp_report(path: Path) -> dict | None:
     m = re.search(r"Emails queried:\s*([\d,]+)", text)
     if m:
         result["n_checked"] = int(m.group(1).replace(",", ""))
-    m = re.search(r"\*\*Breached emails:\*\*\s*([\d,]+)", text)
+    m = re.search(r"\*\*Breached-account coincidences:\*\*\s*([\d,]+)", text)
     if m:
         result["n_breached"] = int(m.group(1).replace(",", ""))
     else:
-        m = re.search(r"Breached emails:\s*([\d,]+)", text)
+        m = re.search(r"\*\*Breached emails:\*\*\s*([\d,]+)", text)
         if m:
             result["n_breached"] = int(m.group(1).replace(",", ""))
+        else:
+            m = re.search(r"Breached emails:\s*([\d,]+)", text)
+            if m:
+                result["n_breached"] = int(m.group(1).replace(",", ""))
     return result
+
+
+def _fmt_count(value: object) -> str:
+    return f"{value:,}" if isinstance(value, int) else str(value)
 
 
 def main() -> int:
@@ -61,6 +73,9 @@ def main() -> int:
     hibp = parse_hibp_report(HIBP_REPORT)
     if not hibp:
         print(f"WARNING: {HIBP_REPORT} not found or unreadable. HIBP section not updated.")
+    elif hibp.get("superseded"):
+        print(f"WARNING: {HIBP_REPORT} is superseded prototype evidence. HIBP section not updated.")
+        hibp = None
     else:
         print(f"HIBP report: mode={hibp.get('mode')}, n_breached={hibp.get('n_breached', '?')}")
 
@@ -80,8 +95,9 @@ def main() -> int:
         new_email_section = f"""## email
 
 - Mode: `hibp_live` (representative {n_profiles}-profile sample; full detail in `reports/hibp_audit.md`)
-- Unique emails checked: {n_checked:,}
-- Breached: **{n_breached}** (expected 0 — synthetic addresses are not in breach corpora)
+- Unique emails checked: {_fmt_count(n_checked)}
+- Breached-account coincidences: **{_fmt_count(n_breached)}**
+- Note: live HIBP account lookup is an account-overlap diagnostic. The current release uses reserved ProfileFoundry domains, so syntax/uniqueness remains the release email-safety metric unless users explicitly substitute public domains and rerun this audit.
 """
         # Replace old email section.
         md = re.sub(
@@ -111,11 +127,22 @@ def main() -> int:
     if LEAKAGE_JSON.exists():
         leakage_data = json.loads(LEAKAGE_JSON.read_text())
         if hibp and hibp.get("mode") == "hibp_live":
-            leakage_data.setdefault("email", {})
-            leakage_data["email"]["mode"] = "hibp_live"
-            leakage_data["email"]["n_checked"] = hibp.get("n_checked", 0)
-            leakage_data["email"]["n_breached"] = hibp.get("n_breached", 0)
-            leakage_data["email"]["sample_profiles"] = hibp.get("n_profiles", 0)
+            n_breached = hibp.get("n_breached", 0)
+            leakage_data["email"] = {
+                "n_profiles": hibp.get("n_profiles", 0),
+                "n_leaks": n_breached,
+                "mode": "hibp_live",
+                "details": [
+                    f"HIBP breached-account coincidences: {n_breached}/"
+                    f"{hibp.get('n_checked', hibp.get('n_unique_emails', 0))} unique emails checked"
+                ],
+                "metadata": {
+                    "mode": "hibp_live",
+                    "n_checked": hibp.get("n_checked", 0),
+                    "n_breached_emails": n_breached,
+                    "sample_profiles": hibp.get("n_profiles", 0),
+                },
+            }
         if bloom_stats:
             leakage_data.setdefault("wikidata", {})
             leakage_data["wikidata"]["bloom_n_records"] = bloom_stats["n_records"]

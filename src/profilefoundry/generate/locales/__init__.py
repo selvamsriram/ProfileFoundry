@@ -116,18 +116,19 @@ def tier_damping(locale: Locale, tier: str) -> float:
     return TIER_SALARY_DAMPING.get(locale, {}).get(tier, 1.0)
 
 # Credit-reporting bureau / score scale per locale.
-# US/CA use FICO (300-850).
+# US uses FICO (300-850).
+# CA uses Equifax-style 300-900.
 # UK uses Experian UK (0-999).
 # IN uses CIBIL (300-900).
-# AU uses Equifax AU (0-1200) — collapsed to FICO range for v1 simplicity.
+# AU uses Equifax AU (0-1200).
 # IE uses ICB / Experian Ireland — using 0-999 like UK.
 # NZ uses Centrix (0-1000).
 # PH uses CIC / TransUnion PH — using 300-850 FICO-like range.
 CREDIT_SCALE_BY_LOCALE: dict[Locale, str] = {
     "US": "FICO-300-850",
-    "CA": "FICO-300-850",
+    "CA": "CA-Equifax-300-900",
     "UK": "UK-Experian-0-999",
-    "AU": "FICO-300-850",
+    "AU": "AU-Equifax-0-1200",
     "NZ": "Centrix-0-1000",
     "IE": "IE-Experian-0-999",
     "IN": "CIBIL-300-900",

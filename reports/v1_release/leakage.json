@@ -1,53 +1,44 @@
 {
   "self_collision": {
     "n_profiles": 100000,
-    "n_collisions": 2318,
+    "n_collisions": 1045,
     "mode": "exact",
     "details": [
-      "4 (given_name, family_name, dob) tuples appear in >1 profile",
-      "835 (given_name, family_name, birth_city) tuples appear in >1 profile",
-      "1479 personal_email values appear in >1 profile"
+      "7 (given_name, family_name, dob) tuples appear in >1 profile",
+      "1038 (given_name, family_name, birth_city) tuples appear in >1 profile"
     ],
     "metadata": {
-      "n_unique_name_dob": 99996,
-      "n_unique_name_city": 94083,
-      "n_unique_emails": 98298
+      "n_unique_name_dob": 99993,
+      "n_unique_name_city": 98906,
+      "n_unique_emails": 100000
     }
   },
   "wikidata": {
     "n_profiles": 100000,
-    "n_leaks": 356,
+    "n_leaks": 342,
     "mode": "bloom",
     "details": [
-      "356/100000 profiles flagged (rate 0.356%; 232 year-hits, 126 city-hits)"
+      "342/100000 profiles flagged (rate 0.342%; 231 year-hits, 118 city-hits)"
     ],
     "metadata": {
       "mode": "bloom",
       "bloom_path": "/Users/sriramselvam/Code/ProfileFoundry/data/reference/leakage/wikidata_persons.bloom",
-      "n_year_hits": 232,
-      "n_city_hits": 126,
-      "leakage_rate": 0.00356
-    },
-    "bloom_n_records": 683897,
-    "bloom_n_year_keys": 667179,
-    "bloom_n_city_keys": 631907
+      "n_year_hits": 231,
+      "n_city_hits": 118,
+      "leakage_rate": 0.00342
+    }
   },
   "email": {
     "n_profiles": 100000,
-    "n_leaks": 103,
-    "mode": "hibp_live",
+    "n_leaks": 0,
+    "mode": "syntax_only",
     "details": [
-      "HIBP: 103/500 unique emails appear in known breaches"
+      "No malformed emails; HIBP check skipped (set HIBP_API_KEY to enable)."
     ],
     "metadata": {
       "n_bad_syntax": 0,
-      "n_unique_emails": 159223,
-      "mode": "hibp",
-      "n_breached_emails": 103,
-      "n_checked_emails": 500
-    },
-    "n_checked": 500,
-    "n_breached": 103,
-    "sample_profiles": 497
+      "n_unique_emails": 161428,
+      "mode": "syntax_only"
+    }
   }
 }

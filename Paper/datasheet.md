@@ -45,15 +45,14 @@ Person Object carries:
 - *Identity* (given/family name, DOB, gender, marital status, nationality,
   race/ethnicity where reference data permits, birth city, birth country).
 - *Contact* (personal/work email, phones, social handles).
-- *Addresses* — current address record with `valid_from` / `valid_to`;
-  prior moves are represented in JSONL event payloads.
-- *Employment* — current employer reference with snapshot employer name,
-  job title, salary in local currency; prior jobs are represented in
-  JSONL event payloads.
+- *Addresses* — current and historical move address records with
+  `valid_from` / `valid_to`.
+- *Employment* — current and historical job records with snapshot employer
+  name, job title, salary in local currency, and validity intervals.
 - *Education* — institution, degree level, field of study, dates.
 - *Finance* — finance tier, annual income, net worth, credit score on an
-  explicit declared scale (FICO-style, CIBIL, UK/IE Experian, Centrix,
-  CIC-style; AU uses a simplified 300--850 scale in v1.0).
+  explicit declared scale (US FICO, CA Equifax-style, AU Equifax,
+  CIBIL, UK/IE Experian, Centrix, and CIC-style).
 - *Health snapshot* — blood type, allergies, optional disability status,
   emergency contact.
 - *Government IDs* — national ID, passport number, driver's license
@@ -123,9 +122,9 @@ reference resource. Downstream users should sample deterministically by
 - The generator is reference-grounded but not perfectly calibrated. The
   validation report (`reports/v1_release/validation.md`) publishes per-attribute
   KS-style marginal gaps against ACS / ONS / Census of India / StatCan / ABS
-  reference distributions. CA meets the documented mean threshold (gap ≤ 0.10
-  per attribute, mean ≤ 0.07 — DECISIONS.md §Q12); US, UK, IN, and AU are close
-  but above the mean target, and several individual gaps slightly exceed
+  reference distributions. Some full-validation locale means are above the
+  documented mean target (gap <= 0.10 per attribute, mean <= 0.07;
+  DECISIONS.md Q12), and a small number of individual gaps slightly exceed
   0.10. These gaps are disclosed rather than iteratively tuned away.
 - A small fraction of profiles have shared `(given_name, family_name,
   birth_city)` tuples by chance. See `reports/v1_release/leakage.md`.
@@ -252,9 +251,9 @@ future uses?**
 
 - The income, net-worth, and credit-score distributions are *generator-
   realized* statistical samples, not individual ground-truth values.
-- Address and employment parquet tables are current-state projections.
-  Historical moves and jobs are available through `profiles.jsonl` event
-  payloads, not through the normalized child tables alone.
+- `addresses.parquet` includes current and historical move addresses.
+  `employment.parquet` includes current and historical jobs; job transitions
+  are also exposed through typed `events.parquet` payload columns.
 - Cross-household family edges are absent. This is fine for within-household
   linkage research but limits cross-household record-linkage utility.
 - The dataset deliberately reflects locale-specific naming/spelling
@@ -280,17 +279,23 @@ future uses?**
 **Will the dataset be distributed to third parties outside of the entity
 on behalf of which the dataset was created?**
 
-Yes. The public Hugging Face release is named `ProfileFoundry-Core-100K`.
+Yes. The vetted release package is named `ProfileFoundry-Core-100K`. The
+Hugging Face-hosted artifact should be cited as current only after
+`scripts/verify_hf_release_current.py` successfully compares the remote
+`MANIFEST.json` to the local release manifest.
 
 **How will the dataset be distributed?**
 
-Via Hugging Face as `ProfileFoundry-Core-100K`. The artifact includes:
+The package is staged for Hugging Face as `ProfileFoundry-Core-100K`. The
+artifact includes:
 
 - Canonical JSONL (one Person Object per line).
 - A complete `person_objects.parquet` table for Hugging Face viewer use
   (one row per person, nested sections encoded as JSON strings).
-- A normalized parquet star schema (profiles, current addresses, current
-  employment, education, event index, households, employers, relationships).
+- A normalized parquet star schema (profiles, current and historical
+  addresses, current and historical employment, education, typed event payloads,
+  social handles, health allergies, households, employers with current/history
+  counts, relationships).
 - A flat snapshot parquet for one-row-per-profile use.
 - `MANIFEST.json` with SHA-256 hashes for every file.
 - `dataset_card.md` and this datasheet.
@@ -325,7 +330,7 @@ No.
 **Who will be supporting/hosting/maintaining the dataset?**
 
 The ProfileFoundry maintainers, via the public GitHub repository and
-Hugging Face dataset page.
+Hugging Face dataset page after the remote manifest-current check passes.
 
 **How can the owner / curator / manager of the dataset be contacted?**
 
@@ -355,7 +360,7 @@ Not applicable; the data is synthetic.
 **Will older versions of the dataset continue to be supported / hosted /
 maintained?**
 
-Older versions remain available on Hugging Face Hub indefinitely. Public
+Older versions may remain available on Hugging Face Hub indefinitely. Public
 cross-links from the parent PANORAMA-Plus dataset may be added as follow-up
 release maintenance.
 

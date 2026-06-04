@@ -216,3 +216,32 @@ def test_credit_score_bounds_enforced():
             credit_score=200,  # below 300
             credit_score_scale="FICO-300-850",
         )
+
+
+def test_locale_credit_score_scales_accept_declared_ranges():
+    ca = FinanceSnapshot(
+        finance_status="High",
+        annual_income=Money(amount=1.0, currency="CAD"),
+        net_worth=Money(amount=1.0, currency="CAD"),
+        credit_score=900,
+        credit_score_scale="CA-Equifax-300-900",
+    )
+    au = FinanceSnapshot(
+        finance_status="High",
+        annual_income=Money(amount=1.0, currency="AUD"),
+        net_worth=Money(amount=1.0, currency="AUD"),
+        credit_score=1200,
+        credit_score_scale="AU-Equifax-0-1200",
+    )
+
+    assert ca.credit_score == 900
+    assert au.credit_score == 1200
+
+    with pytest.raises(ValidationError):
+        FinanceSnapshot(
+            finance_status="High",
+            annual_income=Money(amount=1.0, currency="AUD"),
+            net_worth=Money(amount=1.0, currency="AUD"),
+            credit_score=1201,
+            credit_score_scale="AU-Equifax-0-1200",
+        )

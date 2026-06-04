@@ -110,6 +110,34 @@ EDU_INDEX: dict[EducationLevel, int] = {
     "Associate": 3, "Bachelor": 4, "Master": 5, "Doctorate": 6,
 }
 
+TITLE_MIN_EDU_OVERRIDES: dict[str, int] = {
+    "Carpenter": EDU_INDEX["Some College"],
+    "Electrician": EDU_INDEX["Some College"],
+    "Home Health Aide": EDU_INDEX["Some College"],
+    "HVAC Technician": EDU_INDEX["Some College"],
+    "IT Support Specialist": EDU_INDEX["Some College"],
+    "Machinist": EDU_INDEX["Some College"],
+    "Mechanic": EDU_INDEX["Some College"],
+    "Medical Assistant": EDU_INDEX["Some College"],
+    "Nursing Assistant": EDU_INDEX["Some College"],
+    "Paralegal": EDU_INDEX["Some College"],
+    "Pharmacy Technician": EDU_INDEX["Some College"],
+    "Plumber": EDU_INDEX["Some College"],
+    "Veterinary Technician": EDU_INDEX["Vocational"],
+    "Welder": EDU_INDEX["Some College"],
+}
+
+TITLE_SALARY_BANDS_USD: dict[str, tuple[int, int]] = {
+    # These titles live near management or professional workflows, but the
+    # broad Management/Executive band makes their release-scale salaries read
+    # like C-suite compensation.
+    "Executive Assistant": (45_000, 95_000),
+    "Event Planner": (38_000, 85_000),
+    "Farmer": (32_000, 90_000),
+    "Office Manager": (42_000, 95_000),
+    "Social Media Manager": (45_000, 95_000),
+}
+
 TITLE_TO_TIER: dict[str, JobTier] = {}
 for _tier_name, _meta in JOB_TIERS.items():
     for _title in _meta["titles"]:
@@ -130,13 +158,16 @@ def eligible_titles(age: int, edu: EducationLevel) -> list[tuple[str, float]]:
             tier_meta = JOB_TIERS[tier]
         if age < tier_meta["min_age"]:
             continue
-        if edu_idx < tier_meta["min_edu_index"]:
+        required_edu_index = TITLE_MIN_EDU_OVERRIDES.get(title, tier_meta["min_edu_index"])
+        if edu_idx < required_edu_index:
+            continue
+        if edu_idx >= EDU_INDEX["Master"] and tier == "Entry/Service":
             continue
         # over-qualified penalty: at least Bachelor's working a service tier is unusual.
         # Tightened in F1 (PF-044): Master/Doctorate holders almost never work
         # entry-tier. Legacy PANORAMA-DataGen used gap≥5 → 0.01; we adopt that
         # and tighten the mid-gap from 0.2 → 0.10.
-        gap = edu_idx - tier_meta["min_edu_index"]
+        gap = edu_idx - required_edu_index
         weight = base_w * (1.0 if gap < 3 else 0.10 if gap < 5 else 0.01)
         out.append((title, weight))
     return out
@@ -152,6 +183,14 @@ def sample_job_title(
         return "Administrative Assistant"
     titles, weights = zip(*candidates)
     return weighted_choice(rng, titles, weights)
+
+
+def salary_band_usd(job_title: str) -> tuple[int, int]:
+    if job_title in TITLE_SALARY_BANDS_USD:
+        return TITLE_SALARY_BANDS_USD[job_title]
+    tier = TITLE_TO_TIER.get(job_title, "Entry/Service")
+    meta = JOB_TIERS[tier]
+    return int(meta["min_usd"]), int(meta["max_usd"])
 
 
 def sample_annual_income_usd(
@@ -173,17 +212,15 @@ def sample_annual_income_usd(
     """
     del locale  # reserved for future locale-aware sampling
 
-    tier = TITLE_TO_TIER.get(job_title, "Entry/Service")
-    meta = JOB_TIERS[tier]
-    base_min, base_max = meta["min_usd"], meta["max_usd"]
+    base_min, base_max = salary_band_usd(job_title)
     # PF-061: experience-adjusted sampling, skewed toward the low end of the
     # band (real salary distributions are right-skewed lognormal — the
     # MEDIAN sits well below the band midpoint). We use a triangular
     # distribution with the mode at the lower third of the band.
-    exp_factor = 1.0 + min(0.5, max(0.0, (age - 22)) / 40.0)
+    experience_share = min(0.45, max(0.0, (age - 22)) / 50.0)
     mode = base_min + (base_max - base_min) * 0.30
-    base = rng.triangular(base_min, base_max, mode) * exp_factor
-    return base
+    base = rng.triangular(base_min, base_max, mode)
+    return min(base_max, base + (base_max - base) * experience_share)
 
 
 def salary_percentile(income_usd: float, job_title: str) -> float:
@@ -192,9 +229,7 @@ def salary_percentile(income_usd: float, job_title: str) -> float:
     Used by ``sample_finance`` to derive finance_status from salary position
     rather than absolute USD brackets. Adopted from legacy PANORAMA-DataGen.
     """
-    tier = TITLE_TO_TIER.get(job_title, "Entry/Service")
-    meta = JOB_TIERS[tier]
-    lo, hi = meta["min_usd"], meta["max_usd"]
+    lo, hi = salary_band_usd(job_title)
     span = max(1.0, hi - lo)
     return max(0.0, min(1.0, (income_usd - lo) / span))
 

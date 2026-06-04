@@ -39,7 +39,7 @@ MIN_MARRIAGE_AGE: dict[Locale, dict[Gender, int]] = {
 MIN_AGE_FOR_LEVEL: dict[EducationLevel, int] = {
     "None": 0,
     "Less than High School": 0,
-    "High School": 16,
+    "High School": 17,
     "Some College": 18,
     "Associate": 19,
     "Vocational": 18,
@@ -48,6 +48,20 @@ MIN_AGE_FOR_LEVEL: dict[EducationLevel, int] = {
     "Bachelor": 21,
     "Master": 22,
     "Doctorate": 25,
+}
+
+MIN_START_AGE_FOR_LEVEL: dict[EducationLevel, int] = {
+    "None": 0,
+    "Less than High School": 5,
+    "High School": 14,
+    "Some College": 15,
+    "Associate": 16,
+    "Vocational": 16,
+    "Diploma": 16,
+    "Professional Certificate": 16,
+    "Bachelor": 17,
+    "Master": 20,
+    "Doctorate": 21,
 }
 
 # Fallback weights when no reference table is available for a locale.
@@ -60,6 +74,38 @@ FALLBACK_EDUCATION_WEIGHTS: dict[EducationLevel, float] = {
     "Master": 0.10,
     "Doctorate": 0.05,
 }
+
+_LOCALE_EDUCATION_LEVEL_MAP: dict[Locale, dict[EducationLevel, EducationLevel]] = {
+    # Keep the schema enum stable while avoiding US-specific attainment labels
+    # in locales where the local vocabulary is closer to diploma/VET/certificate
+    # pathways (PF-077).
+    "UK": {"Some College": "Diploma", "Associate": "Diploma"},
+    "IE": {"Some College": "Diploma", "Associate": "Diploma"},
+    "AU": {"Some College": "Vocational", "Associate": "Diploma"},
+    "NZ": {"Some College": "Vocational", "Associate": "Diploma"},
+    "IN": {"Some College": "Diploma", "Associate": "Professional Certificate"},
+    "PH": {"Some College": "Diploma", "Associate": "Diploma"},
+}
+
+
+def _locale_adjusted_education_distribution(
+    locale: Locale,
+    levels: list[EducationLevel],
+    weights: list[float],
+) -> tuple[list[EducationLevel], list[float]]:
+    level_map = _LOCALE_EDUCATION_LEVEL_MAP.get(locale)
+    if not level_map:
+        return levels, weights
+
+    merged: dict[EducationLevel, float] = {}
+    ordered: list[EducationLevel] = []
+    for level, weight in zip(levels, weights):
+        adjusted = level_map.get(level, level)
+        if adjusted not in merged:
+            ordered.append(adjusted)
+            merged[adjusted] = 0.0
+        merged[adjusted] += float(weight)
+    return ordered, [merged[level] for level in ordered]
 
 
 def sample_education(
@@ -78,6 +124,7 @@ def sample_education(
     except loader.ReferenceDataMissing:
         levels = list(FALLBACK_EDUCATION_WEIGHTS.keys())
         weights = list(FALLBACK_EDUCATION_WEIGHTS.values())
+    levels, weights = _locale_adjusted_education_distribution(locale, levels, weights)
 
     # zero out levels that require an age beyond ours
     permitted_levels: list[EducationLevel] = []
@@ -132,6 +179,13 @@ def sample_marital_status(
     if age < 40 and "Widowed" in statuses:
         # Widowhood under 40 is extremely rare across all locales
         row[statuses.index("Widowed")] *= 0.05
+
+    # PF-234: a former-partner status needs enough adult timeline to
+    # represent both a prior marriage and its dissolution/loss coherently.
+    if age < 19:
+        for status in ("Divorced", "Separated", "Widowed"):
+            if status in statuses:
+                row[statuses.index(status)] = 0.0
 
     # PF-071: Cohabiting heavily concentrates 22-35 in real data (Pew 2019:
     # median age ~30). Force cohabiting weight to ~0 for 55+ regardless of

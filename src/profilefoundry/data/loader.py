@@ -15,9 +15,11 @@ import json
 from pathlib import Path
 from typing import Any
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
-BOOTSTRAP_ROOT = REPO_ROOT / "data" / "reference" / "bootstrap"
-DERIVED_ROOT = REPO_ROOT / "data" / "reference" / "derived"
+from profilefoundry.data.paths import reference_root
+
+REF_ROOT = reference_root()
+BOOTSTRAP_ROOT = REF_ROOT / "bootstrap"
+DERIVED_ROOT = REF_ROOT / "derived"
 
 LOCALE_CODES = ("US", "UK", "CA", "AU", "NZ", "IE", "IN", "PH")
 

@@ -1,4 +1,12 @@
-# HIBP email leakage audit
+# Superseded HIBP prototype audit
+
+This report is retained as historical debugging evidence for an earlier
+prototype that emitted plausible addresses on public email domains. It is not
+part of the current `ProfileFoundry-Core-100K` release evidence. The current
+release emits reserved ProfileFoundry domains and records email safety in
+`reports/v1_release/leakage.{json,md}` as a syntax/uniqueness audit.
+
+## Historical result
 
 - Mode: `hibp_live`
 - SDK version: `0.1.0.dev0`
@@ -7,8 +15,8 @@
 - Unique emails: 812
 - Emails queried: 500  (110 network, 390 cached)
 - Rate: 9 RPM (12.9 min wall-clock)
-- **Breached emails:** 103
-- **Breach rate:** 20.600%
+- **Breached-account coincidences:** 103
+- **Coincidence rate:** superseded prototype metric; see current release leakage report.
 
 ## Locale mix in the sample
 
@@ -22,9 +30,15 @@
 
 ## Interpretation
 
-Faker-generated emails are randomly composed (`firstname.lastname###@provider`). A non-zero breach count would indicate that some randomly-composed addresses happen to coincide with real email accounts that appear in known breach corpora. This is not a privacy failure of ProfileFoundry — it cannot reveal anything about the synthetic person — but it is worth disclosing as part of the dataset's honest leakage audit.
+This result applied to a prototype that emitted plausible local-parts on public
+email domains. It should not be used as current release evidence. The current
+release emits the same style of realistic local-parts under reserved
+ProfileFoundry domains, so its email-safety evidence is syntax and uniqueness
+over `*.profilefoundry.example` addresses. A live HIBP run is only meaningful
+after a downstream user intentionally substitutes public domains, and should be
+labeled as an account-overlap diagnostic rather than a release leakage metric.
 
-## Breached emails (hashed prefixes, not addresses)
+## Breached-account coincidences (hashed prefixes, not addresses)
 
 Only the first 8 hex chars of the SHA-256 of the email are shown, plus the list of breach corpora that contain it. The raw email is never written to disk.
 
@@ -133,4 +147,3 @@ Only the first 8 hex chars of the SHA-256 of the email are shown, plus the list 
 | `b949067d` | Dubsmash, bigbasket, AlienStealerLogs, SynthientCredentialStuffingThreatData | pf_in_0000251.personal_email |
 | `4159bb40` | Adobe, LinkedIn, RiverCityMedia, VINs, Yatra | pf_in_0000283.personal_email |
 | `0e035e2e` | MySpace, iMesh, Dropbox, Leet, SpecialKSpamList | pf_ca_0000060.personal_email |
-

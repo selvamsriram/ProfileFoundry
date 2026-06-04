@@ -45,14 +45,14 @@
 
 \begin{center}
 \small
-\textbf{Dataset:} \url{https://huggingface.co/datasets/srirxml/ProfileFoundry-Core-100K}
+\textbf{Dataset package target:} \url{https://huggingface.co/datasets/srirxml/ProfileFoundry-Core-100K}
 \quad
 \textbf{Code:} \url{https://github.com/selvamsriram/ProfileFoundry}
 \end{center}
 
 \begin{abstract}
 Research on record linkage, agent-based modeling, KYC tooling, and privacy evaluation repeatedly needs the same building block: realistic, internally-consistent, linkable, time-extended \emph{populations of people}. Existing open resources each cover only part of this problem: \texttt{Faker}-style libraries are field-local; \textsc{Synthea} is clinical-record oriented; long-standing linkage benchmarks such as \textsc{Febrl} are small by modern standards; persona-chat corpora are unstructured free text; and many commercial alternatives are proprietary or difficult to cite.
-We present \textsc{ProfileFoundry}, an open Person Object dataset and generator addressing this gap along four pillars: structured (a versioned Pydantic schema auto-exported to JSON Schema), internally consistent (a pytest-enforced invariant suite), linked (household, family, employer, and colleague edges resolved at generation time), and temporally coherent (a typed chronological event list checked against key snapshot fields). The reference release, \texttt{ProfileFoundry-Core-100K}, contains 100{,}000 adult profiles across eight English-language locales (US, UK, IN, CA, AU, IE, NZ, PH), with 668{,}601 events, 40{,}336 households, 1{,}748 employers, and 991{,}462 bidirectional relationship edges. Per-locale KS-style marginal gaps against authoritative reference statistics (ACS, ONS, Census of India, StatCan, ABS) are at or below 0.110 per attribute with mean 0.069--0.079 across five validated locales; several gaps slightly exceed the locked 0.10 / 0.07 targets and are disclosed rather than tuned away. All 100{,}000 profiles pass the release consistency suite. We publish a Wikidata-Bloom leakage audit (683{,}897-record filter, 0.356\% coincidence rate, below our 0.5\% escalation threshold) and a 500-address HIBP email breach sample whose 20.6\% finding we attribute structurally to data-broker mega-dumps rather than identity leakage. Deterministic regeneration is fixture-verified under a pinned generation date after omitting wall-clock \texttt{generated\_at}. The dataset is released under CC-BY-4.0 and the SDK under MIT.
+We present \textsc{ProfileFoundry}, an open Person Object dataset and generator addressing this gap along four pillars: structured (a versioned Pydantic schema auto-exported to JSON Schema), internally consistent (a pytest-enforced invariant suite), linked (household, family, employer, and colleague edges resolved at generation time), and temporally coherent (a typed chronological event list checked against key snapshot fields). The reference release package, \texttt{ProfileFoundry-Core-100K}, contains 100{,}000 adult profiles across eight English-language locales (US, UK, IN, CA, AU, IE, NZ, PH), with 709{,}802 events, 40{,}338 households, 52{,}485 employers, and 518{,}564 bidirectional relationship edges. Per-locale KS-style marginal gaps against authoritative reference statistics (ACS, ONS, Census of India, StatCan, ABS) are at or below 0.124 per attribute with mean 0.074--0.089 across five validated locales; only a few values still exceed the locked 0.10 / 0.07 targets and are disclosed rather than tuned away. All 100{,}000 profiles pass the release consistency suite. We ship a Wikidata-Bloom leakage audit (683{,}897-record filter, 0.342\% coincidence rate, below our 0.5\% escalation threshold) plus exact self-collision and email-syntax audits; release emails use reserved ProfileFoundry domains, so HIBP account-breach lookup is not part of the current evidence. Deterministic regeneration is fixture-verified under a pinned generation date. The dataset package is prepared under CC-BY-4.0 and the SDK under MIT.
 \end{abstract}
 
 % ===========================================================================
@@ -82,12 +82,12 @@ The available open resources each cover one slice of this need but no resource c
     \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash\bfseries}p{0.30\linewidth}>{\raggedright\arraybackslash}X@{}}
     Profile & \texttt{pf\_us\_0001050}; locale \texttt{US}; global seed \texttt{4321} \\
     Identity & Donna Bush; Female; Married; born \texttt{1982-05-08} \\
-    Contact & \texttt{donna\_bush@outlook.com}; work domain \texttt{morales-montoya.com} \\
-    Address & 3701 Daniel Shores Road, Boston, MA 02100; current from \texttt{2023-12-25} \\
-    Employment & Cleaner at Morales-Montoya; \texttt{emp\_us\_7410470}; current from \texttt{2022-12-01} \\
-    Finance & salary \(\$30{,}557.01\); net worth \(\$117{,}400.80\); credit 827 on \texttt{FICO-300-850} \\
-    Education & Some College; Schmidt Ltd University; completed \texttt{2001-05-19} \\
-    Provenance & \texttt{profile\_seed=85204749958506635}; reference hash \texttt{98acfeeb251450d2} \\
+    Contact & \path{donnabushdhicn@us.people.profilefoundry.example}; work domain \path{davis-webbpartners.us.employers.profilefoundry.example} \\
+    Address & 3701 Daniel Shore, Boston, MA 02101; current from \texttt{2023-12-25} \\
+    Employment & Loan Officer at Davis-Webb Partners; \texttt{emp\_us\_0000198}; current from \texttt{2019-03-15} \\
+    Finance & salary \(\$119{,}860.17\); net worth \(\$357{,}819.71\); credit 713 on \texttt{FICO-300-850} \\
+    Education & Bachelor in Finance; Paul University; completed \texttt{2005-06-12} \\
+    Provenance & \texttt{profile\_seed=85204749958506635}; reference hash \texttt{11d0cf58daf037b2} \\
     \end{tabularx}
     \end{minipage}}
   \end{minipage}\hfill
@@ -100,12 +100,12 @@ The available open resources each cover one slice of this need but no resource c
     {\scriptsize\color{PFMuted}The same profile joins to household, family, employer, and relationship views.}
     \vspace{2pt}
     \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash\bfseries}p{0.31\linewidth}>{\raggedright\arraybackslash}X@{}}
-    Household & \texttt{hh\_us\_0000105}; 5 members, 5 adults, 0 minors; derived label \texttt{multigenerational\_or\_shared} \\
+    Household & \texttt{hh\_us\_0000105}; 5 members, 5 adults, 0 minors; derived label \texttt{couple\_with\_children} \\
     Family edges & spouse Thomas Bush (\texttt{pf\_us\_0001051}); adult-child edges to Brandi (26), Benjamin (23), and Scott (21) \\
     Sibling edges & the three adult children carry mutual sibling links; parents are Donna and Thomas by \texttt{profile\_id} \\
-    Employer roster & \texttt{emp\_us\_7410470} resolves to Morales-Montoya; 208 released workers share this employer id \\
-    Relationship rows & family and household co-membership edges are explicit; colleague rows are sampled, with 12 colleague rows touching Donna \\
-    Storage boundary & JSONL is canonical for full event payloads; parquet event rows expose \texttt{profile\_id}, \texttt{event\_id}, type, and date \\
+    Employer roster & \texttt{emp\_us\_0000198} resolves to Davis-Webb Partners; 47 released workers share this employer id \\
+    Relationship rows & spouse, child, parent, sibling, household-member, and sampled colleague edges are typed; 18 directed rows touch Donna, including 10 colleague rows \\
+    Storage boundary & JSONL is canonical for full event payloads; \texttt{events.parquet} also exposes typed payload columns \\
     \end{tabularx}
     \end{minipage}}
   \end{minipage}
@@ -115,24 +115,18 @@ The available open resources each cover one slice of this need but no resource c
   \fcolorbox{PFGold}{PFLightGold}{%
     \begin{minipage}{0.955\textwidth}
     \raggedright
-    {\color{PFGold}\textbf{Deterministic event backfill for the same profile}}\hfill
-    {\scriptsize\color{PFMuted}12 UUID5 events; current job/address anchors shown in bold}\\[-1pt]
+    {\color{PFGold}\textbf{Deterministic non-credit event backfill for the same profile}}\hfill
+    {\scriptsize\color{PFMuted}8 non-credit UUID5 events; current job/address anchors shown in bold}\\[-1pt]
     \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.105\linewidth}>{\raggedright\arraybackslash}p{0.145\linewidth}>{\raggedright\arraybackslash}X@{}}
     \toprule
     \textbf{Date} & \textbf{Event type} & \textbf{Payload summary} \\
     \midrule
     1982-05-08 & birth & birth city Boston, birth country US \\
-    2000-02-01 & job\_change & prior job: Cook at \texttt{(prior employer 1)} \\
-    2001-05-19 & education & Some College at Schmidt Ltd University \\
-    2016-10-11 & credit\_event & credit score delta \(+20\) \\
-    2019-01-11 & credit\_event & credit score delta \(-5\) \\
-    2019-07-13 & move & prior move to Manchester, NH \\
-    2020-09-27 & marriage & spouse id \texttt{pf\_us\_0001051}; spouse name Thomas Bush \\
-    2021-09-11 & credit\_event & credit score delta \(-30\) \\
-    2022-12-01 & \textbf{job\_change} & \textbf{current job: Cleaner at Morales-Montoya, from prior Cook role} \\
-    2023-03-01 & credit\_event & credit score delta \(-30\) \\
-    2023-12-25 & \textbf{move} & \textbf{current address: Boston, MA, from Manchester, NH} \\
-    2024-09-13 & credit\_event & credit score delta \(+20\) \\
+    2000-07-24 & job\_change & prior job: Machinist at Morris-Nguyen LLC \\
+    2000-10-26 & marriage & spouse id \texttt{pf\_us\_0001051}; spouse name Thomas Bush \\
+    2005-06-12 & education & Bachelor in Finance at Paul University \\
+    2019-03-15 & \textbf{job\_change} & \textbf{current job: Loan Officer at Davis-Webb Partners, from prior Journalist role} \\
+    2023-12-25 & \textbf{move} & \textbf{current address: Boston, MA} \\
     \bottomrule
     \end{tabularx}
     \end{minipage}}
@@ -146,7 +140,7 @@ Our contributions are:
 \begin{itemize}
     \item \textbf{A schema standard.} Person Object v0.1, a Pydantic model with auto-exported JSON Schema, covering identity, contact, addresses, employment, education, finance, health, government IDs, household and family linkage, and a typed event timeline. The schema is the single source of truth; the parquet table layout, dataset card, and validation suite are kept aligned with it.
     \item \textbf{An open generator SDK.} The \texttt{profilefoundry} Python package (MIT-licensed, installable from source) produces conformant, internally-consistent, linkage-coherent Person Objects at scale via household-first construction, locale-conditioned sampling, and a deterministic Python event-backfill. Singleton factory fields use a stable \texttt{blake2b(global\_seed, profile\_id)} per-profile RNG; final linked release profiles are regenerated by rebuilding the deterministic household that contains the profile.
-    \item \textbf{A reference dataset.} \texttt{ProfileFoundry-Core-100K} ships 100{,}000 adult profiles across eight English-language locales with five-locale marginal-gap validation against authoritative reference statistics, a 683{,}897-record Wikidata Bloom leakage audit, a 500-address live HIBP email sample, and fixture-verified deterministic regeneration. The release is structured as a canonical JSONL file, a viewer-friendly complete \texttt{person\_objects.parquet} table, and a normalized parquet star schema (8 relational tables, all SHA-256-hashed in a manifest).
+    \item \textbf{A reference dataset.} \texttt{ProfileFoundry-Core-100K} ships 100{,}000 adult profiles across eight English-language locales with five-locale marginal-gap validation against authoritative reference statistics, a 683{,}897-record Wikidata Bloom leakage audit, reserved-domain email syntax/uniqueness checks, and fixture-verified deterministic regeneration. The release is structured as a canonical JSONL file, a viewer-friendly complete \texttt{person\_objects.parquet} table, and a normalized parquet star schema (10 relational tables, all SHA-256-hashed in a manifest).
 \end{itemize}
 
 The remainder of the paper is organised as follows. \S\ref{sec:related} surveys related work and positions the dataset against prior synthetic-person resources. \S\ref{sec:schema} specifies the Person Object schema. \S\ref{sec:pipeline} describes the generation pipeline and its reproducibility guarantees. \S\ref{sec:storage} documents the storage layout. \S\ref{sec:validation} reports per-locale distributional and invariant validation. \S\ref{sec:leakage} presents the leakage audits. \S\ref{sec:use} discusses intended uses, and \S\ref{sec:limits} states limitations and ethical considerations.
@@ -218,7 +212,7 @@ Three choices distinguish the Person Object from a flat tabular schema:
 
 \textbf{Linkage by foreign key, not embedding.} Persons reference \texttt{household\_id}, \texttt{family.parents[]}, \texttt{employment[].employer\_id}. The SDK resolves them lazily so per-profile JSON stays bounded; the normalized parquet star schema provides relational access for SQL-style queries.
 
-\textbf{Bi-temporal-lite schema support.} Address and employment records each carry \texttt{valid\_from / valid\_to}; education records carry \texttt{start\_date / completion\_date}. The v1.0 release uses this support conservatively: current address and current employment are stored in the child tables, while plausible prior moves and jobs are carried in the canonical JSONL event payloads. Queries over full history should therefore replay the JSONL timeline; the parquet child tables are optimized for current-state relational access.
+\textbf{Bi-temporal-lite schema support.} Address and employment records each carry \texttt{valid\_from / valid\_to}; education records carry \texttt{start\_date / completion\_date}. The v1.0 release stores current and historical move addresses in both canonical JSONL and \texttt{addresses.parquet}, and stores typed event payload columns in \texttt{events.parquet} for moves, job changes, education, marriage, birth, and credit events. The canonical JSONL remains the richest representation, while common timeline reconstruction no longer requires parsing nested Person JSON.
 
 % ===========================================================================
 \section{Generation Pipeline}
@@ -245,17 +239,17 @@ For each member slot, the factory samples attributes in a dependency order:
     \item \textbf{Marital status.} In the five full-validation locales, sampled from locale-specific marital marginals conditioned on age band and sex; light-validation locales use a calibrated fallback when a table is absent. The household composition pins marital status for head/spouse/grandparent roles; adult children in multigenerational or couple-with-children households are not hard-pinned to Single (a common error in earlier generations of this pipeline that produced a 0.24 marginal gap for India).
     \item \textbf{Education.} In the full-validation locales, sampled from locale-specific attainment marginals filtered by minimum-age-per-level (e.g.\ a Bachelor requires age $\geq$~21); IE/NZ/PH currently use fallback education weights under the same age gates.
     \item \textbf{Occupation and income.} Occupation is drawn from a five-tier title pool (entry/service, skilled trades, professional/analyst, high professional, management/executive) with age and education gates. Income is sampled within the tier's band and scaled by a locale damping factor (e.g.\ INR salaries are damped from USD-equivalent bands by an India-specific factor).
-    \item \textbf{Finance and credit.} Finance tier is conditioned on income percentile. Credit score is sampled on a declared scale per locale (FICO 300--850 for US/CA, CIBIL 300--900 for IN, Experian 0--999 for UK/IE, Centrix 0--1000 for NZ, CIC-like 300--850 for PH; AU uses a simplified 300--850 scale in v1.0); adults without a credit file have a null credit score.
+    \item \textbf{Finance and credit.} Finance tier is conditioned on income percentile. Credit score is sampled on a declared scale per locale (FICO 300--850 for US, Equifax-style 300--900 for CA, Equifax AU 0--1200 for AU, CIBIL 300--900 for IN, Experian 0--999 for UK/IE, Centrix 0--1000 for NZ, and CIC-like 300--850 for PH); adults without a credit file have a null credit score.
     \item \textbf{Identifiers, contact, health.} Locale-formatted identifiers (e.g.\ Aadhaar-shape for IN, NINO-shape for UK), Faker-derived emails and phone numbers, blood type and allergy lists.
 \end{enumerate}
 
 \subsection{Deterministic event backfill}
 
-Once a Person snapshot exists, a deterministic Python backfill emits a date-ordered event sequence consistent with the snapshot. The backfill emits \texttt{move}, \texttt{job\_change}, and \texttt{education} events for the stored snapshot records; samples plausible prior moves and prior employments for older profiles; emits \texttt{marriage} events for currently-married Persons; and adds credit events for credit-active adults. Prior move/job details live in the JSONL event payloads, not in the current-state parquet child tables. Event IDs are deterministic UUID5 values over \texttt{(profile\_id, event\_type, date, suffix)} so re-runs of the same seed and generation date produce byte-identical event lists.
+Once a Person snapshot exists, a deterministic Python backfill emits a date-ordered event sequence consistent with the snapshot. The backfill emits \texttt{move}, \texttt{job\_change}, and \texttt{education} events for the stored snapshot records; samples plausible prior moves and prior employments for older profiles; emits \texttt{marriage} and marriage-related \texttt{name\_change} events where applicable; and adds credit events for credit-active adults. Move history is projected into the canonical \texttt{addresses[]} list and \texttt{addresses.parquet}; event payload fields are projected into typed \texttt{events.parquet} columns and retained as compact JSON payloads. Event IDs are deterministic UUID5 values over \texttt{(profile\_id, event\_type, date, suffix)} so re-runs of the same seed and generation date produce byte-identical event lists.
 
 \subsection{Reproducibility}
 
-Public generation entry points take \texttt{seed: int}. Factory-level fields use a per-profile RNG derived from an 8-byte \texttt{blake2b} hash of \texttt{global\_seed::profile\_id}, interpreted as a 63-bit integer. Household-linked release profiles additionally depend on a deterministic per-household RNG because shared address, family graph, employer assignment, and spouse-aligned marriage dates are resolved at the household level. The dataset stamps every Person with a \texttt{reference\_manifest\_hash} derived from the SHA-256 of committed reference-data files used by the generator. A reproducibility script (\texttt{scripts/verify\_reproducibility.py}) pins the release generation date, regenerates a 70-profile reference set, drops the wall-clock \texttt{generated\_at} field, and compares the remaining JSON byte-for-byte to a committed fixture. This guards against per-process non-determinism such as set-iteration order in event backfill.
+Public generation entry points take \texttt{seed: int}. Factory-level fields use a per-profile RNG derived from an 8-byte \texttt{blake2b} hash of \texttt{global\_seed::profile\_id}, interpreted as a 63-bit integer. Household-linked release profiles additionally depend on a deterministic per-household RNG because shared address, family graph, employer assignment, and spouse-aligned marriage dates are resolved at the household level. The dataset stamps every Person with a \texttt{reference\_manifest\_hash} derived from the SHA-256 of committed reference-data files used by the generator. The release generation path and export CLI expose a pinned generation date, which controls age-gated fields, event dates, and \texttt{generation.generated\_at}. A reproducibility script (\texttt{scripts/verify\_reproducibility.py}) pins the release generation date, regenerates a 70-profile reference set, and compares JSON byte-for-byte to a committed fixture. This guards against per-process non-determinism such as set-iteration order in event backfill.
 
 Figure~\ref{fig:population-structure} summarizes the realized release distributions rather than the intended sampler weights. It is meant to make the artifact inspectable at a glance: the age mix varies by locale, household composition changes sharply between locales, event depth grows with age as the backfill accumulates moves / jobs / credit events, and finance-file tiers include a substantial ``no file'' mass rather than forcing every adult into a credit-bearing state.
 
@@ -277,15 +271,17 @@ The v1.0 release ships three complementary views. The JSONL is the complete cano
 
 \textbf{(2) Complete viewer table} --- \texttt{person\_objects.parquet} contains one row per person, with identity fields plus the complete Person Object and each major nested section encoded as JSON strings. This is the default Hugging Face viewer configuration and is intended for quick inspection without joins.
 
-\textbf{(3) Normalized parquet star schema} --- eight files backing the linkage and temporal claims with relational access:
+\textbf{(3) Normalized parquet star schema} --- ten files backing the linkage, health, contact, and temporal claims with relational access:
 
 \begin{itemize}
     \item \texttt{profiles.parquet} (1 row per profile, scalars only).
-    \item \texttt{addresses.parquet}, \texttt{employment.parquet}, \texttt{education.parquet} (1 row per stored snapshot record, FK \texttt{profile\_id}; in v1.0 address and employment rows are current-state projections).
-    \item \texttt{events.parquet} (long-format event index: \texttt{profile\_id}, \texttt{event\_id}, \texttt{event\_type}, date; full payloads remain in JSONL).
-    \item \texttt{households.parquet} (1 row per household, composition summary).
-    \item \texttt{employers.parquet} (1 row per unique \texttt{employer\_id}).
-    \item \texttt{relationships.parquet} (bidirectional graph edges across families, household co-members, and a capped set of shared-employer colleague edges; complete colleague rosters remain recoverable through \texttt{employment.parquet}).
+    \item \texttt{addresses.parquet}, \texttt{employment.parquet}, \texttt{education.parquet} (child tables keyed by \texttt{profile\_id}; address and employment tables include historical rows as well as current snapshot rows).
+    \item \texttt{social\_handles.parquet} (1 row per emitted social handle, keyed by \texttt{profile\_id} and platform).
+    \item \texttt{health\_allergies.parquet} (1 row per emitted allergy, keyed by \texttt{profile\_id}).
+    \item \texttt{events.parquet} (long-format event table keyed by \texttt{profile\_id} and \texttt{event\_id}, with typed payload columns plus compact \texttt{payload\_json}).
+    \item \texttt{households.parquet} (1 row per household, composition summary inferred from represented family edges, scalar address fields, and \texttt{member\_profile\_ids\_json}; v1 ``children'' are adult children).
+    \item \texttt{employers.parquet} (1 row per unique \texttt{employer\_id}, with pool or inferred industry/size metadata, distinct employee, current employee, and employment-record counts plus represented employee profile ID lists).
+    \item \texttt{relationships.parquet} (bidirectional graph edges across families, cohabiting partners, non-family household co-members, and a shared-employer colleague sample capped at five colleagues per profile; rows carry profile-side household context and colleague rows carry the shared \texttt{employer\_id}).
 \end{itemize}
 
 \textbf{(4) Flat snapshot} --- the same \texttt{profiles.parquet} as the star-schema view, intended for one-row-per-profile casual analysis of current scalar fields.
@@ -316,14 +312,14 @@ Figure~\ref{fig:grounding-main} and Table~\ref{tab:validation} show the per-loca
 \toprule
 \textbf{Locale} & \textbf{N} & \textbf{ageM} & \textbf{ageF} & \textbf{edu} & \textbf{mar.} & \textbf{mean} \\
 \midrule
-US & 35{,}000 & 0.105 & 0.094 & 0.003 & 0.105 & 0.077 \\
-UK & 20{,}000 & 0.109 & 0.099 & 0.004 & 0.104 & 0.079 \\
-IN & 20{,}000 & 0.091 & 0.090 & 0.004 & 0.103 & 0.072 \\
-CA &  8{,}000 & 0.097 & 0.088 & 0.003 & 0.088 & 0.069 \\
-AU &  7{,}000 & 0.110 & 0.092 & 0.007 & 0.088 & 0.074 \\
+US & 35{,}000 & 0.104 & 0.100 & 0.004 & 0.091 & 0.075 \\
+UK & 20{,}000 & 0.101 & 0.093 & 0.011 & 0.095 & 0.075 \\
+IN & 20{,}000 & 0.124 & 0.124 & 0.002 & 0.104 & 0.089 \\
+CA &  8{,}000 & 0.109 & 0.102 & 0.007 & 0.080 & 0.074 \\
+AU &  7{,}000 & 0.116 & 0.102 & 0.010 & 0.083 & 0.078 \\
 \bottomrule
 \end{tabular}
-\caption{Per-locale KS-style marginal gaps versus authoritative reference statistics on the v1.0 100K release. ``ageM'' / ``ageF'' = male / female age distributions; ``mar.'' = marital status. \emph{All five locales pass the structural and semantic invariant suite at 100\%} (see \S\ref{sec:invariants}). CA meets the 0.07 mean-gap target; US, UK, IN, and AU are close but above it (0.072--0.079), and several single-attribute gaps slightly exceed 0.10. Full report including IE/NZ/PH light validation in \texttt{reports/v1\_release/validation.md}.}
+\caption{Per-locale KS-style marginal gaps versus authoritative reference statistics on the regenerated v1.0 100K release. ``ageM'' / ``ageF'' = male / female age distributions; ``mar.'' = marital status. \emph{All five locales pass the structural and semantic invariant suite at 100\%} (see \S\ref{sec:invariants}). The release remains close to the aspirational 0.10 per-attribute / 0.07 mean-gap targets after exact-date validation; the largest disclosed gaps are IN female age (0.124), IN male age (0.124), and IN marital status (0.104). Full report including IE/NZ/PH light validation in \texttt{reports/v1\_release/validation.md}.}
 \label{tab:validation}
 \end{table}
 
@@ -334,7 +330,7 @@ Beyond the marginal gaps, every Person Object must pass a structural and semanti
 
 \begin{itemize}
     \item No event before \texttt{dob}; generated profiles are adults.
-    \item No employment before age 16.
+    \item No employment before exact age 18 in the adult-core release.
     \item Spouse references are mutual: \texttt{a.family.spouse == b.profile\_id} $\Leftrightarrow$ \texttt{b.family.spouse == a.profile\_id}.
     \item All household members share \texttt{household\_id}; the within-household family graph is closed.
     \item Replay validation checks that birth, move, employment, education, and marriage events agree with key snapshot fields.
@@ -354,14 +350,12 @@ A central concern when releasing realistic synthetic identities is whether the g
 
 We build a Bloom filter (capacity $2 \times 10^7$, target false-positive rate $10^{-4}$) over all humans in Wikidata with a known birth date and at least 5 Wikipedia sitelinks (``notable people''). The final filter covers all 166 birth-year strata from 1850--2015 and contains 683,897 records (667K year-keys, 632K city-keys). The filter stores, for each person, both \texttt{(full\_name\_lower, dob\_year)} and \texttt{(full\_name\_lower, birth\_city\_lower)} tuples. The ingest script (\texttt{scripts/ingest\_wikidata\_persons.py}) paginates SPARQL queries by birth-year date-range filter (which is index-friendly, unlike a \texttt{YEAR(?dob)} expression filter), with extended backoff against the WDQS rate-limiter.
 
-Every generated profile is then checked against the filter. A ``leak'' is a profile whose name $+$ dob-year or name $+$ birth-city tuple matches a real Wikidata person. Bloom-filter false-positive contributions are bounded above by $10^{-4}$; common-name coincidence (e.g.\ ``James Smith born in London'') contributes the remaining bulk of any non-zero rate. The measured rate of 0.356\% is below the project's 0.5\% escalation threshold and primarily reflects high-frequency name--city combinations (232 year-hits, 126 city-hits).
+Every generated profile is then checked against the filter. A ``leak'' is a profile whose name $+$ dob-year or name $+$ birth-city tuple matches a real Wikidata person. Bloom-filter false-positive contributions are bounded above by $10^{-4}$; common-name coincidence (e.g.\ ``James Smith born in London'') contributes the remaining bulk of any non-zero rate. The measured rate of 0.342\% is below the project's 0.5\% escalation threshold and primarily reflects high-frequency name--city combinations (231 year-hits, 118 city-hits).
 
-\subsection{HIBP email breach check}
+\subsection{Email safety audit}
 \label{sec:hibp}
 
-We audit synthetic emails with the Have I Been Pwned \texttt{breachedaccount} API \citep{hibp}, which returns the set of breach corpora in which an exact address has appeared. Results are cached on disk per email address hash, so reruns of the sampled addresses are free. Synthetic emails are constructed by compositing randomly-generated names with common provider domains (\texttt{gmail.com}, \texttt{yahoo.com}, etc.), so coincidental matches with real addresses are possible.
-
-On the 100K release we cap the live HIBP check at 500 unique email addresses (disk-cached; the cap reflects API rate limits). We find 103 addresses (20.6\%) present in at least one breach corpus. The most frequent corpora in the audit include large spam, credential-stuffing, and data-broker collections such as RiverCityMedia, VerificationsIO, OnlinerSpambot, SynthientCredentialStuffingThreatData, PDL, and NationalPublicData. The coincidence is structural, not semantic: the generator produces plausible first-name.last-name@provider patterns that fall within these corpora's broad coverage. No raw email is stored in the audit output; only an 8-hex-char SHA-256 prefix and breach-corpus list are logged. Downstream users should filter ProfileFoundry emails against HIBP before any external-service use.
+Early prototypes emitted plausible local-parts on public domains, which made Have I Been Pwned \texttt{breachedaccount} checks useful for diagnosing accidental overlap with real inboxes \citep{hibp}. The release generator now emits the same realistic local-parts only under reserved ProfileFoundry domains such as \texttt{*.profilefoundry.example}. The current 100K release therefore runs an email syntax and uniqueness audit rather than a live HIBP account lookup: all 161{,}428 emitted personal/work email values are syntactically valid, and all 100{,}000 personal-email values are unique. Users who substitute real domains downstream should re-run their own HIBP screening.
 
 \subsection{Self-collision and quasi-identifier audit}
 
@@ -374,23 +368,24 @@ Table~\ref{tab:leakage} shows the reported counts for the v1.0 100{,}000-profile
 \begin{table}[t]
 \centering
 \small
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{l r r}
 \toprule
 \textbf{Audit} & \textbf{Findings} & \textbf{Rate} \\
 \midrule
-Wikidata Bloom    & 356 / 100,000     & 0.356\% \\
-\quad\textit{year-key}  & 232               &         \\
-\quad\textit{city-key}  & 126               &         \\
-HIBP email        & 103 / 500         & 20.6\%  \\
-Self-collision (name, dob)   & 4 / 100,000   & 0.004\% \\
-Self-collision (name, city)  & 835 / 100,000 & 0.835\% \\
-Self-collision (email)       & 1{,}479 / 100,000 & 1.479\% \\
+Wikidata Bloom    & 342 / 100{,}000     & 0.342\% \\
+\quad\textit{year-key}  & 231               &         \\
+\quad\textit{city-key}  & 140               &         \\
+Email syntax      & 0 / 161{,}428       & 0.000\% \\
+Self-collision (name, dob)   & 7 / 100{,}000   & 0.007\% \\
+Self-collision (name, city)  & 1038 / 100{,}000 & 1.038\% \\
+Self-collision (personal email) & 0 / 100{,}000 & 0.000\% \\
 \bottomrule
 \end{tabular}
 \caption{Leakage-audit headline numbers for the v1.0 100K release.
-\emph{Wikidata Bloom}: 683,897-entry filter covering all 1850--2015 birth-year strata at sitelinks~$\geq~5$; 0.356\% rate is below the project's 0.5\% escalation threshold and dominated by common-name coincidences.
-\emph{HIBP email}: 500-address capped live sample with disk-cached results; the 20.6\% coincidence rate reflects broad breach-corpus coverage, not semantic identity leakage (\S\ref{sec:hibp}).
-\emph{Self-collision}: duplicate-tuple counts at birthday-paradox scale across the 100K profiles. Full per-finding detail in \texttt{reports/v1\_release/leakage.md}.}
+\emph{Wikidata Bloom}: 683{,}897-entry filter covering all 1850--2015 birth-year strata at sitelinks~$\geq~5$; 0.342\% rate is below the project's 0.5\% escalation threshold and dominated by common-name coincidences.
+\emph{Email syntax}: release addresses use reserved ProfileFoundry domains, so live HIBP account lookup is no longer a meaningful release-leakage metric (\S\ref{sec:hibp}).
+\emph{Self-collision}: duplicate-tuple counts at birthday-paradox scale across the 100K profiles; full per-finding detail is shipped in the release leakage report.}
 \label{tab:leakage}
 \end{table}
 
@@ -420,7 +415,7 @@ The release is intentionally limited to \texttt{ProfileFoundry-Core-100K}. The n
 % ===========================================================================
 
 \paragraph{Distributional drift.}
-Generated marginals approach but do not uniformly meet the project's validation targets. Four validated locales slightly exceed the 0.07 mean target (US 0.077, UK 0.079, IN 0.072, AU 0.074), while CA meets it (0.069). The largest single-attribute gaps are male age (peaking at AU 0.110) and IN marital status (0.103). We publish these gaps rather than tune iteratively to the reference.
+Generated marginals approach but do not uniformly meet the project's validation targets. All five full-validation locales sit close to the 0.07 mean target after exact-date validation (US 0.075, UK 0.075, IN 0.089, CA 0.074, AU 0.078). The largest single-attribute gaps are IN female age 0.124, IN male age 0.124, and IN marital status 0.104. We publish these gaps rather than tune iteratively to the reference.
 
 \paragraph{Light-validation locales.}
 IE, NZ, and PH (10\% of generation volume) receive only light validation because authoritative public reference tables for those locales are less detailed than ACS / ONS equivalents. They are generated by the same pipeline but are not held to the full per-attribute gap threshold in v1.0.
@@ -429,7 +424,7 @@ IE, NZ, and PH (10\% of generation volume) receive only light validation because
 The schema reserves a \texttt{documents[]} field for compatibility, but the release ships no document content.
 
 \paragraph{Current-state parquet history.}
-The Person Object schema supports address and employment validity intervals, and the JSONL timeline includes prior move/job payloads. The v1.0 normalized parquet export, however, stores address and employment child rows as current-state projections. Users who need historical address or job reconstruction should consume \texttt{profiles.jsonl} and replay \texttt{events[]} rather than relying on \texttt{addresses.parquet} or \texttt{employment.parquet} alone.
+The Person Object schema supports address and employment validity intervals, and the normalized parquet export exposes common temporal payloads directly. Canonical \texttt{addresses[]} keeps the current address first and historical move addresses after it with \texttt{valid\_to} populated; \texttt{addresses.parquet} mirrors those histories and links rows to source event IDs. \texttt{events.parquet} carries typed columns for move addresses, employment transitions, education details, marriage/name-change metadata, and credit deltas. The JSONL Person Object remains canonical for full-fidelity replay.
 
 \paragraph{No cross-household family edges.}
 Within-household family graphs are constructed; cross-household family edges (e.g.\ siblings in different households, grandparents in a separate household) are deferred to v1.1. This is a known limitation for cross-household record-linkage research, although the within-household graph is the headline contribution.
@@ -437,23 +432,23 @@ Within-household family graphs are constructed; cross-household family edges (e.
 \paragraph{Wikidata Bloom false positives.}
 The leakage audit uses a Bloom filter at FP rate $10^{-4}$. Any reported leakage rate is therefore an upper bound that also includes common-name coincidences (e.g.\ a synthetic ``James Smith born in London'' will match a real Wikidata person of that name and birth-city without identifying anyone). Hand-review of a sample of flagged profiles is included in the leakage report.
 
-\paragraph{HIBP email coincidence rate.}
-The HIBP audit finds 20.6\% (103/500) of sampled synthetic email addresses present in at least one breach corpus. This high coincidence rate is structural rather than semantic: large spam, credential-stuffing, and data-broker corpora cover many plausible first-name.last-name@common-provider address patterns. No raw email addresses are stored in the audit. Downstream users who query external services with ProfileFoundry emails should filter against HIBP first.
+\paragraph{Reserved email domains.}
+The release emits syntactically plausible email local-parts under reserved ProfileFoundry domains. This prevents accidental publication of plausible real inboxes, but it also means HIBP account-breach coincidence is not a meaningful metric for the released addresses. Downstream users who substitute real domains should run their own account-overlap filtering.
 
 \paragraph{Simplified credit scales.}
-Credit scores carry an explicit \texttt{credit\_score\_scale} and are range-checked against it. Some v1.0 mappings remain simplified: AU uses the same 300--850 range as US/CA rather than a full local bureau scale. The scale label should be treated as a generator contract, not as a legal or regulatory representation of a national credit bureau.
+Credit scores carry an explicit \texttt{credit\_score\_scale} and are range-checked against it. The v1.0 release uses locale-specific declared ranges for all eight locales (including \texttt{AU-Equifax-0-1200} and \texttt{CA-Equifax-300-900}), but these are still generator contracts rather than legal or regulatory representations of national credit-bureau products.
 
 \paragraph{Statistical realizations, not ground truth.}
 Income, net worth, and credit scores are generator-realized statistical samples conditioned on locale, occupation tier, age, and education. They should not be used as proxies for real-population estimates or to inform decisions about specific real people.
 
 \paragraph{Ethical use.}
-All profiles are fully synthetic by construction. The leakage audit is intended to make this verifiable rather than asserted. As with PANORAMA-Plus, the dataset's realistic surface could in principle be misused for deceptive account creation or phishing-style simulations; the release accordingly carries a CC-BY-4.0 license, a data card, and a datasheet (Appendix~\ref{app:datasheet}) that document acceptable-use language.
+All profiles are fully synthetic by construction. The leakage audit is intended to make this verifiable rather than asserted. As with PANORAMA-Plus, the dataset's realistic surface could in principle be misused for deceptive account creation or phishing-style simulations; the release package accordingly carries a CC-BY-4.0 license, a data card, and a datasheet (Appendix~\ref{app:datasheet}) that document acceptable-use language.
 
 % ===========================================================================
 \section{Conclusion}
 % ===========================================================================
 
-We introduced \textsc{ProfileFoundry} as an open, citable foundation for synthetic populations of people. The v1.0 release of \texttt{ProfileFoundry-Core-100K} delivers 100{,}000 adult Person Objects across eight locales --- 668{,}601 events, 40{,}336 households, 1{,}748 employers, and 991{,}462 relationship edges --- generated in $\approx 90$ seconds on a laptop, with deterministic regeneration verified on a pinned 70-profile fixture after dropping wall-clock metadata. Its four pillars are backed by concrete evidence: an auto-exported schema, 100\% release-consistency pass rate, referentially checked parquet star schema, deterministic event backfill, five-locale marginal validation with near-threshold gaps disclosed, and leakage audits whose non-zero findings are quantified rather than waved away.
+We introduced \textsc{ProfileFoundry} as an open, citable foundation for synthetic populations of people. The v1.0 release package for \texttt{ProfileFoundry-Core-100K} delivers 100{,}000 adult Person Objects across eight locales --- 709{,}802 events, 40{,}338 households, 52{,}485 employers, and 518{,}564 relationship edges --- generated in $\approx 4.5$ minutes on a laptop, with deterministic regeneration verified on a pinned 70-profile fixture. Its four pillars are backed by concrete evidence: an auto-exported schema, 100\% release-consistency pass rate, referentially checked parquet star schema, deterministic event backfill, five-locale marginal validation with disclosed gaps, and leakage audits whose non-zero findings are quantified rather than waved away.
 
 The release is intentionally narrower than the original proposal. It focuses on the structured core: schema, deterministic generation, linkage, temporal coherence, validation, and leakage audits. Shipping a smaller artifact with these claims defended end-to-end gives downstream work on record linkage, agent-based modeling, KYC / AML testing, PII extraction, and privacy research a stable substrate to build on.
 
@@ -476,8 +471,8 @@ A Datasheet for Datasets \citep{gebru2021datasheets} is shipped alongside the re
     \item License: CC-BY-4.0 (dataset), MIT (SDK).
     \item Seed: \texttt{global\_seed = 4321}; singleton factory fields use an 8-byte \texttt{blake2b} hash of \texttt{global\_seed::profile\_id}, while linked release profiles also depend on the deterministic household RNG.
     \item Reference-data manifest hash: stamped into every profile's \texttt{generation.reference\_manifest\_hash}; recorded in \texttt{reports/v1\_release/stats.json}.
-    \item Re-run: \texttt{python scripts/run\_full\_core.py} regenerates the release distribution on a laptop in $\approx 90$\,s. Exact byte-level reproduction additionally requires the pinned generation date used by the fixture; exposing that pin on the full-release CLI is a v1.1 gap.
-    \item Verify: \texttt{python scripts/verify\_reproducibility.py} pins the release date, round-trips a 70-profile fixture, drops \texttt{generated\_at}, and asserts byte-equality.
+    \item Re-run: \texttt{python scripts/run\_full\_core.py --generation-date 2026-05-24 --exported-at 2026-05-24} regenerates the release distribution on a laptop in a few minutes using the same pinned profile date and release metadata timestamp as the fixture; the current report records the measured generation-phase runtime.
+    \item Verify: \texttt{python scripts/verify\_reproducibility.py} pins the release date, round-trips a 70-profile fixture, and asserts byte-equality.
 \end{itemize}
 
 \section{Artifact Usage Guide}
@@ -501,7 +496,7 @@ This appendix is intentionally single-column so artifact users can copy commands
 profilefoundry person --locale UK --seed 4321 --profile-seq 7
 \end{verbatim}
 
-This prints one complete Person Object as pretty JSON. The tuple \texttt{(locale, seed, profile-seq)} determines the profile identifier and the per-profile \texttt{blake2b(global\_seed::profile\_id)} RNG. The field \texttt{generation.generated\_at} is wall-clock metadata; the reproducibility script removes it before byte comparison.
+This prints one complete Person Object as pretty JSON. The tuple \texttt{(locale, seed, profile-seq)} determines the profile identifier and the per-profile \texttt{blake2b(global\_seed::profile\_id)} RNG. The field \texttt{generation.generated\_at} is the pinned generation-date timestamp when a date is provided; otherwise it follows the command's current date.
 
 \subsection{Generate linked households}
 
@@ -520,6 +515,9 @@ profilefoundry export \
   --n-per-locale 2000 \
   --locales US,UK,IN \
   --seed 4321 \
+  --generation-date 2026-05-24 \
+  --exported-at 2026-05-24 \
+  --skip-hibp \
   --household-mode
 \end{verbatim}
 
@@ -528,10 +526,12 @@ The export directory contains:
     \item \texttt{profiles.jsonl}: the complete canonical Person Objects.
     \item \texttt{person\_objects.parquet}: one row per complete Person Object, with nested sections encoded as JSON strings for Hugging Face viewer use.
     \item \texttt{profiles.parquet}: one-row-per-profile scalar snapshot.
-    \item \texttt{addresses.parquet}, \texttt{employment.parquet}, \texttt{education.parquet}: child tables keyed by \texttt{profile\_id}. In v1.0, address and employment rows are current-state projections; prior moves and jobs live in JSONL event payloads.
-    \item \texttt{events.parquet}: event index keyed by \texttt{profile\_id} and \texttt{event\_id}. Use JSONL when full event payloads are required.
-    \item \texttt{households.parquet}, \texttt{employers.parquet}: derived dimension tables.
-    \item \texttt{relationships.parquet}: bidirectional family, household, and capped colleague edges.
+    \item \texttt{addresses.parquet}, \texttt{employment.parquet}, \texttt{education.parquet}: child tables keyed by \texttt{profile\_id}. Address and employment rows mirror current and historical canonical records, with \texttt{source\_event\_ids} for move-derived address rows.
+    \item \texttt{social\_handles.parquet}: one row per emitted social platform handle.
+    \item \texttt{health\_allergies.parquet}: one row per emitted health allergy.
+    \item \texttt{events.parquet}: event table keyed by \texttt{profile\_id} and \texttt{event\_id}, with typed payload columns and \texttt{payload\_json}.
+    \item \texttt{households.parquet}, \texttt{employers.parquet}: derived dimension tables with member / employee profile ID lists and employer pool-or-inferred industry/size metadata.
+    \item \texttt{relationships.parquet}: bidirectional family, cohabiting-partner, household, and capped colleague edges; rows carry endpoint household context, and colleague rows carry the shared \texttt{employer\_id}.
     \item \texttt{MANIFEST.json}: byte sizes, row counts, SHA-256 hashes, SDK version, and export timestamp.
     \item \texttt{dataset\_card.md}: generated release card with validation and leakage summaries.
 \end{itemize}
@@ -548,7 +548,7 @@ relationships = pd.read_parquet(f"{root}/relationships.parquet")
 
 print(profiles.groupby("locale").size())
 print(employment[["profile_id", "employer_id", "job_title"]].head())
-print(relationships[relationships["kind"] == "spouse"].head())
+print(relationships[relationships["kind"].isin(["spouse", "partner"])].head())
 PY
 \end{verbatim}
 
@@ -557,10 +557,14 @@ For complete nested records, stream \texttt{profiles.jsonl} line-by-line and val
 \subsection{Regenerate the v1.0 core release}
 
 \begin{verbatim}
-python scripts/run_full_core.py --n-total 100000 --seed 4321 -v
+python scripts/run_full_core.py \
+  --n-total 100000 --seed 4321 \
+  --generation-date 2026-05-24 \
+  --exported-at 2026-05-24 \
+  --skip-hibp -v
 \end{verbatim}
 
-The script uses the locked locale mix in \texttt{DECISIONS.md} \S Q4: 35\% US, 20\% UK, 20\% IN, 8\% CA, 7\% AU, 4\% IE, 3\% NZ, and 3\% PH. It writes the dataset under \texttt{data/raw/profilefoundry-core-v1/} by default and report JSON / Markdown under \texttt{reports/v1\_release/}. Because the output data directory is gitignored, the committed reproducibility fixture and report files are the compact audit artifacts. The script currently uses the wall-clock date for a full run; use the pinned fixture script for byte-level determinism checks.
+The script uses the locked locale mix in \texttt{DECISIONS.md} \S Q4: 35\% US, 20\% UK, 20\% IN, 8\% CA, 7\% AU, 4\% IE, 3\% NZ, and 3\% PH. It writes the dataset under \texttt{data/raw/profilefoundry-core-v1/} by default and report JSON / Markdown under \texttt{reports/v1\_release/}. Because the output data directory is gitignored, the committed reproducibility fixture and report files are the compact audit artifacts. The default \texttt{--generation-date} is the release fixture date, \texttt{2026-05-24}, and the default \texttt{--exported-at} is \texttt{2026-05-24T00:00:00Z}; pass another ISO value only when intentionally creating a new dated realization.
 
 \subsection{Run validation and leakage checks}
 
@@ -570,7 +574,7 @@ python scripts/spike_wikidata_leakage.py --locales US,UK,IN --n-per-locale 10000
 python scripts/spike_hibp_leakage.py --max-emails 500
 \end{verbatim}
 
-\texttt{validate} reports KS-style marginal gaps, consistency, self-collisions, Wikidata leakage mode, and email syntax / HIBP mode. The Wikidata audit uses the Bloom filter at \texttt{data/reference/leakage/wikidata\_persons.bloom} when present; otherwise it falls back to a small demo list and labels the mode accordingly. The HIBP audit requires \texttt{HIBP\_API\_KEY} for live breached-account checks and caches only hashed email findings.
+\texttt{validate} reports KS-style marginal gaps, consistency, self-collisions, Wikidata leakage mode, and an email syntax audit by default. The Wikidata audit uses the Bloom filter at \texttt{data/reference/leakage/wikidata\_persons.bloom} when present; otherwise it falls back to a small demo list and labels the mode accordingly. Pass \texttt{--hibp} only for an explicit bounded live breached-account check; HIBP mode requires \texttt{HIBP\_API\_KEY} and caches only hashed email findings.
 
 \subsection{Refresh reference artifacts}
 
@@ -587,9 +591,10 @@ Schema refreshes should be avoided unless the Pydantic model intentionally chang
 \begin{verbatim}
 python scripts/push_to_hf.py --dry-run
 python scripts/push_to_hf.py --repo srirxml/ProfileFoundry-Core-100K
+python scripts/verify_hf_release_current.py
 \end{verbatim}
 
-The dry run confirms which files would be uploaded. The public release lives at \url{https://huggingface.co/datasets/srirxml/ProfileFoundry-Core-100K}.
+The dry run confirms which files would be uploaded. After uploading, \texttt{verify\_hf\_release\_current.py} compares the Hugging Face manifest with the vetted local \texttt{MANIFEST.json}. Treat the hosted artifact at \url{https://huggingface.co/datasets/srirxml/ProfileFoundry-Core-100K} as current only after that check passes.
 
 \section{Additional Visual Diagnostics}
 
@@ -598,21 +603,21 @@ The main paper includes the canonical Person Object example (Figure~\ref{fig:her
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{figures/release_composition.pdf}
-  \caption{Release composition and validation dashboard: locale mix, row counts for normalized tables, five-locale validation gaps, and leakage / coincidence rates. The HIBP bar is intentionally interpreted as structural email-pattern coincidence rather than identity leakage.}
+  \caption{Release composition and validation dashboard: locale mix, row counts for normalized tables, five-locale validation gaps, and leakage / coincidence rates. Email safety is reported as a reserved-domain syntax audit rather than a live account-breach lookup.}
   \label{fig:release-composition}
 \end{figure}
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{figures/star_schema.pdf}
-  \caption{Normalized parquet star schema. The central profile table is linked to addresses, employment, education, events, households, employers, and bidirectional relationships.}
+  \caption{Normalized parquet star schema. The central profile table is linked to addresses, employment, education, social handles, health allergies, events, households, employers, and bidirectional relationships.}
   \label{fig:star-schema}
 \end{figure}
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{figures/leakage_audit_flow.pdf}
-  \caption{Leakage audit flow. Self-collisions are expected at population scale; Wikidata Bloom hits are below the escalation threshold; HIBP hits are treated as email-pattern coincidence and logged without raw email addresses.}
+  \caption{Leakage audit flow. Self-collisions are expected at population scale; Wikidata Bloom hits are below the escalation threshold; release emails use reserved domains and are checked for syntax and uniqueness.}
   \label{fig:leakage-flow}
 \end{figure}
 
@@ -633,7 +638,7 @@ The main paper includes the canonical Person Object example (Figure~\ref{fig:her
 \section{Command-Line Reference}
 \label{app:commands}
 
-The artifact exposes two operational layers: the installed \texttt{profilefoundry} CLI for generation / inspection, and repository scripts for schema export, release generation, leakage spikes, and publication. Outputs are deterministic for a fixed seed and generation date after dropping wall-clock metadata; the public CLI fixes the seed but does not yet expose a \texttt{--today} flag for every command.
+The artifact exposes two operational layers: the installed \texttt{profilefoundry} CLI for generation / inspection, and repository scripts for schema export, release generation, leakage spikes, and publication. Outputs are deterministic for a fixed seed and generation date; byte-stable dataset builds also pin release metadata with \texttt{--exported-at}.
 
 \subsection{Global CLI}
 
@@ -687,7 +692,7 @@ Generates one Person Object and prints pretty JSON to stdout.
 Generates one household bundle and prints JSON containing \texttt{household\_id}, composition type, and member Person Objects.
 \textbf{Options:} \texttt{--locale} (default \texttt{US}); \texttt{--seed} (default \texttt{4321}); \texttt{--seq} (default \texttt{1}).
 \textbf{Example:} \texttt{profilefoundry household --locale CA --seq 3}.
-\textbf{Use when:} checking spouse, parent, child, sibling, and shared-address linkage.
+\textbf{Use when:} checking spouse/partner, parent, child, sibling, and shared-address linkage.
 
 \paragraph{\texttt{scale}.}
 Generates \texttt{--n} independent profiles for one locale as JSONL.
@@ -702,15 +707,15 @@ Generates \texttt{--n} household bundles and writes every member Person as JSONL
 \textbf{Output:} one Person per line, with shared \texttt{household\_id} and family edges.
 
 \paragraph{\texttt{validate}.}
-Runs the Phase 5 validation snapshot: age / education / marital marginal gaps, consistency, self-collisions, Wikidata leakage scan, and email syntax / HIBP mode depending on available keys.
-\textbf{Options:} \texttt{--n} (default \texttt{500} per locale); \texttt{--seed} (default \texttt{4321}); \texttt{--locales TEXT} (default \texttt{US,UK,IN,CA,AU}).
+Runs the Phase 5 validation snapshot: age / education / marital marginal gaps, consistency, self-collisions, Wikidata leakage scan, and an email syntax audit by default. Live HIBP breached-account checks are explicit and bounded.
+\textbf{Options:} \texttt{--n} (default \texttt{500} per locale); \texttt{--seed} (default \texttt{4321}); \texttt{--locales TEXT} (default \texttt{US,UK,IN,CA,AU}); \texttt{--hibp/--skip-hibp} (default \texttt{--skip-hibp}); \texttt{--hibp-max-emails} (default \texttt{100}).
 \textbf{Example:} \texttt{profilefoundry validate --n 1000 --locales US,UK,IN}.
 \textbf{Use when:} checking whether a local change moves distributional or invariant metrics.
 
 \paragraph{\texttt{export}.}
 Exports a multi-locale dataset directory with canonical JSONL, parquet tables, dataset card, and manifest.
-\textbf{Options:} \texttt{--out DIR} (required); \texttt{--n-per-locale} (default \texttt{1000}); \texttt{--seed} (default \texttt{4321}); \texttt{--locales TEXT} (default \texttt{US,UK,IN,CA,AU}); \texttt{--household-mode/--profile-mode} (default household mode).
-\textbf{Example:} \texttt{profilefoundry export --out /tmp/pf --n-per-locale 2000 --locales US,UK --household-mode}.
+\textbf{Options:} \texttt{--out DIR} (required); \texttt{--n-per-locale} (default \texttt{1000}); \texttt{--seed} (default \texttt{4321}); \texttt{--locales TEXT} (default \texttt{US,UK,IN,CA,AU}); \texttt{--generation-date YYYY-MM-DD}; \texttt{--exported-at ISO}; \texttt{--skip-hibp}; \texttt{--household-mode/--profile-mode} (default household mode).
+\textbf{Example:} \texttt{profilefoundry export --out /tmp/pf --n-per-locale 2000 --locales US,UK --generation-date 2026-05-24 --exported-at 2026-05-24 --skip-hibp --household-mode}.
 \textbf{Output:} \texttt{profiles.jsonl}, \texttt{person\_objects.parquet}, \texttt{profiles.parquet}, child parquet tables, \texttt{MANIFEST.json}, and \texttt{dataset\_card.md}.
 
 \paragraph{\texttt{scale-smoke}.}
@@ -723,8 +728,8 @@ Times generation throughput at one or more scale points.
 
 \paragraph{\texttt{scripts/run\_full\_core.py}.}
 Builds the v1.0 release using the locked locale mix and writes reports.
-\textbf{Options:} \texttt{--n-total} (default \texttt{100000}); \texttt{--seed} (default \texttt{4321}); \texttt{--out DIR} (default \texttt{data/raw/profilefoundry-core-v1}); \texttt{--reports DIR} (default \texttt{reports/v1\_release}); \texttt{--dry-run} (1/100 volume); \texttt{-v/--verbose}.
-\textbf{Example:} \texttt{python scripts/run\_full\_core.py --n-total 100000 --seed 4321 -v}.
+\textbf{Options:} \texttt{--n-total} (default \texttt{100000}); \texttt{--seed} (default \texttt{4321}); \texttt{--generation-date}; \texttt{--exported-at}; \texttt{--skip-hibp}; \texttt{--out DIR}; \texttt{--reports DIR}; \texttt{--dry-run} (1/100 volume); \texttt{-v/--verbose}.
+\textbf{Example:} \texttt{python scripts/run\_full\_core.py --generation-date 2026-05-24 --exported-at 2026-05-24 --skip-hibp -v}.
 \textbf{Use when:} regenerating the full dataset and report bundle.
 
 \paragraph{\texttt{scripts/verify\_reproducibility.py}.}
@@ -774,5 +779,11 @@ Publishes the dataset bundle to Hugging Face after the release directory exists.
 \textbf{Options:} \texttt{--repo REPO} (defaults to \texttt{ProfileFoundry-Core-100K} under the authenticated HF namespace); \texttt{--private}; \texttt{--dry-run}.
 \textbf{Examples:} \texttt{python scripts/push\_to\_hf.py --dry-run}; \texttt{python scripts/push\_to\_hf.py --repo srirxml/ProfileFoundry-Core-100K}.
 \textbf{Use when:} uploading JSONL, parquet tables, manifest, dataset card, and datasheet to a review or public dataset repository.
+
+\paragraph{\texttt{scripts/verify\_hf\_release\_current.py}.}
+Compares the public Hugging Face \texttt{MANIFEST.json} with the local release manifest.
+\textbf{Options:} \texttt{--repo REPO} (default \texttt{srirxml/ProfileFoundry-Core-100K}); \texttt{--revision}; \texttt{--dataset-dir}.
+\textbf{Example:} \texttt{python scripts/verify\_hf\_release\_current.py}.
+\textbf{Use when:} confirming the public dataset repository has been updated after a regenerated release.
 
 \end{document}

@@ -42,21 +42,32 @@ Everything in this plan exists to satisfy those four. Anything that doesn't is c
 - If collision rate > 0.5%: STOP and escalate. The generator needs surname/given-name pool changes, not a Band-Aid filter.
 - If collision rate ≤ 0.1%: proceed. Document the rate and continue.
 
-### Day 2 (parallel with Wikidata): Real HIBP k-anonymity
+### Day 2 (parallel with Wikidata): Email safety audit
 
-**Goal:** replace the email-syntax stub with a real HTTPS check against `https://api.pwnedpasswords.com/range/<prefix>` semantics — but for emails, against the HIBP emails endpoint. (Note: HIBP email lookups require a paid API key; budget $3.95/mo.)
+**Goal:** keep the release email surface safe by default. The current release
+uses realistic local-parts under reserved `*.profilefoundry.example` domains;
+therefore release evidence is a syntax/uniqueness audit, not live HIBP account
+lookup. Live HIBP checks are useful only as a downstream account-overlap
+diagnostic after a user intentionally substitutes public domains.
 
 **Deliverables:**
 - `src/profilefoundry/validate/leakage.py::email_kanonymity_check()` rewritten to:
   - Keep current email-syntax check as a first pass.
-  - When `HIBP_API_KEY` is in env, SHA1-hash each unique email, send 5-char hash prefix to the range endpoint, check suffixes locally.
-  - Cache responses by prefix in `data/reference/cache/hibp/` so reruns are free.
+  - Emit `syntax_only` release evidence when emails use reserved domains.
+  - When `HIBP_API_KEY` is in env and a caller explicitly requests it, query
+    the HIBP breached-account endpoint and cache by full-account hash under
+    `data/reference/cache/hibp/`.
   - When the key is absent, fall back to syntax-only and note in the report.
-- Rate-limit to 1 req / 1.5s (HIBP free tier limit). Use `tqdm` for progress.
-- `reports/hibp_audit.md`: per-locale email pwned rate (expected: 0%, because we generate synthetic addresses).
+- Rate-limit live HIBP checks according to the subscription tier. Use `tqdm`
+  for progress in spike scripts.
+- `reports/hibp_audit.md`: retained only as superseded prototype evidence; do
+  not merge it into `reports/v1_release/leakage.{json,md}`.
 
 **Acceptance:**
-- 1K-profile run completes against live HIBP and reports a number (even 0).
+- Current release reports `email.mode=syntax_only`, `email.n_leaks=0`, and
+  unique reserved-domain personal emails.
+- Live HIBP checks, when run, are labeled as account-overlap diagnostics and
+  never as the default release email-safety metric.
 - Cache directory persists. Re-running is instant.
 
 ### Day 3: Normalized parquet star schema
@@ -67,18 +78,20 @@ Today `io/hf_export.py` writes `profiles.parquet` and `events.parquet`. Need to 
 - `addresses.parquet` (FK profile_id)
 - `employment.parquet` (FK profile_id, FK employer_id, snapshot employer_name)
 - `education.parquet` (FK profile_id)
-- `households.parquet` (one row per household: id, composition_type, locale, address_line1, postcode, member_count)
-- `employers.parquet` (one row per unique employer_id: id, name, industry, locale, region, size_bucket, employee_count_in_dataset)
-- `relationships.parquet` (profile_id, related_profile_id, kind ∈ {spouse, parent, child, sibling, household_member, colleague}); both directions of every edge.
+- `social_handles.parquet` (FK profile_id, one row per emitted social platform handle)
+- `health_allergies.parquet` (FK profile_id, one row per emitted health allergy)
+- `households.parquet` (one row per household: id, inferred composition_type, locale, scalar address fields, member_count, represented child/spouse counts, member_profile_ids_json)
+- `employers.parquet` (one row per unique employer_id: id, name, locale, pool or inferred industry/size metadata, distinct employee count, current employee count, employment record count, all/current employee profile ID lists)
+- `relationships.parquet` (profile_id, related_profile_id, kind ∈ {spouse, partner, parent, child, sibling, household_member, colleague}, endpoint household context, same_household, optional colleague employer_id); both directions of every edge.
 
 **Deliverables:**
-- Extend `src/profilefoundry/io/hf_export.py` with `write_addresses_parquet`, `write_employment_parquet`, `write_education_parquet`, `write_households_parquet`, `write_employers_parquet`, `write_relationships_parquet`.
+- Extend `src/profilefoundry/io/hf_export.py` with `write_addresses_parquet`, `write_employment_parquet`, `write_education_parquet`, `write_social_handles_parquet`, `write_health_allergies_parquet`, `write_households_parquet`, `write_employers_parquet`, `write_relationships_parquet`.
 - `profilefoundry export` CLI command writes all of the above plus a `MANIFEST.json` enumerating files + row counts + file SHAs.
 - Update `_dataset_card_body()` to mention the normalized views.
 - Test: `tests/test_export_normalized.py` — round-trips 50 profiles, asserts referential integrity (every employment FK resolves to an employers row, every relationships profile_id is in profiles, etc.).
 
 **Acceptance:**
-- `profilefoundry export --n-per-locale 100 --out /tmp/exp1` produces 8 parquet files + MANIFEST.
+- `profilefoundry export --n-per-locale 100 --out /tmp/exp1` produces 12 parquet files + MANIFEST.
 - Referential integrity tests pass.
 
 ### Day 4: Reference-data shoring + full 100K core run
@@ -90,7 +103,7 @@ Today `io/hf_export.py` writes `profiles.parquet` and `events.parquet`. Need to 
 - `data/reference/bootstrap/{in,ca,au}/marital.json` — by age × sex bucket.
 - `data/reference/bootstrap/{in,ca,au}/income.json` — household income deciles.
 - Hand-curated from MANIFEST sources. Each file has a `source_url`, `retrieved_on`, `notes` header (see `us/education.json` for the format).
-- Re-run `profilefoundry validate` and confirm KS gaps still ≤ 0.10 per attribute, mean ≤ 0.07 (DECISIONS §Q12).
+- Re-run `profilefoundry validate`, publish the realized KS gaps, and explicitly mark any misses against the locked KS <= 0.10 per-attribute / mean <= 0.07 target (DECISIONS §Q12).
 
 **Afternoon — the run:**
 - `scripts/run_full_core.py` — orchestrates the full 100K generation using the locked locale mix in DECISIONS §Q4:
@@ -166,7 +179,7 @@ These are recorded so a future agent doesn't re-litigate. All cuts are restated 
 | libpostal address normalization | §6.3 | Internal-quality, not paper-visible. |
 | rapidfuzz employer dedup | §6.3 | We pool-assign employers, no natural-name dedup needed. |
 | Per-locale provider refactor | §6.6 | Internal-quality. |
-| Sharded parallel pipeline | §7.2 | 100K runs in 67s single-threaded. |
+| Sharded parallel pipeline | §7.2 | Current 100K release runs in roughly 4-5 minutes end-to-end on a laptop; sharding remains useful for future larger releases. |
 | Cross-household family edges | §6.3 | Already deferred per DECISIONS §Q15. |
 
 ---
@@ -205,11 +218,13 @@ _Updated by the agent at each merge._
     Demo-set fallback when bloom is absent.
   - Real HIBP k-anonymity email check with disk cache; gated on
     `HIBP_API_KEY` env var.
-  - Normalized parquet star schema (8 files + MANIFEST.json with SHAs).
+  - Normalized parquet star schema (10 relational parquet files + MANIFEST.json with SHAs).
     Referential-integrity tests in `tests/test_export_normalized.py`.
   - `scripts/run_full_core.py` orchestrates the locked-locale-mix 100K
-    run; takes ~88s end-to-end on a laptop (generation 80s + export 5s +
-    validation 0.6s + leakage 0.5s).
+    run. Earlier F10 builds took ~88s end-to-end on a laptop; the current
+    richer release with historical address/employment projection and typed
+    normalized payloads is documented in `reports/v1_release/stats.json`
+    and currently runs in roughly 4-5 minutes end-to-end.
   - Reproducibility: `scripts/verify_reproducibility.py` +
     `tests/test_reproducibility.py` + committed fixture under
     `tests/fixtures/repro/`. Caught and fixed a real non-determinism
@@ -246,31 +261,33 @@ _Updated by the agent at each merge._
     deps), supports configurable `--rate-rpm` per subscription tier,
     runs syntax-only when the key is absent. Writes
     `reports/hibp_audit.md`. Wired the same `.env` loading into the
-    `profilefoundry` CLI and `scripts/run_full_core.py` so the
-    headline dataset card picks up the live HIBP number on the next
-    full run.
+    `profilefoundry` CLI and `scripts/run_full_core.py`; current release
+    evidence remains reserved-domain syntax/uniqueness unless a caller
+    explicitly requests a live account-overlap diagnostic.
   - `.env.example` documents the required keys.
-- **2026-05-24 (evening):** HIBP live audit completed (commit `f171a26`):
+- **2026-05-24 (evening):** Superseded HIBP prototype audit completed (commit `f171a26`):
   - Live HIBP `breachedaccount` run on 500-email sample: **103/500 (20.6%)**
     coincidence rate. Root cause: VerificationsIO (763M), PDL (622M), and
     NationalPublicData together cover essentially the entire namespace of
     plausible first-name.last-name@provider patterns. Structural coincidence,
     not semantic identity leakage. Raw emails never written to disk.
   - `reports/hibp_audit.md` committed with full per-finding hash prefixes.
-  - Paper §7.2 rewritten; Table 3 updated with actual number; §9 Limitations
-    adds HIBP coincidence-rate paragraph. Compiled cleanly (128 KB, 8 pages).
+  - Later F10 contact fixes moved release emails onto reserved
+    `*.profilefoundry.example` domains, so this live HIBP number is retained
+    only as prototype evidence in `reports/hibp_audit.md`.
   - `scripts/push_to_hf.py` — one-shot HF dataset upload helper.
-  - `scripts/update_leakage_report.py` — merge spike results into v1_release.
+  - `scripts/update_leakage_report.py` — merge only current, non-superseded
+    live account-overlap diagnostics into v1_release.
   - `scripts/run_full_core.py` — cap `email_kanonymity_check` at 500 emails.
 - **2026-05-24 (night):** Full Wikidata bloom + final 100K run completed:
   - Bloom: **683,897 records** across all 166 birth-year strata (1850–2015,
     sitelinks ≥ 5). Year 1952 was retried and fetched separately.
-  - Full 100K run with complete bloom: Wikidata **356/100K (0.356%)** —
-    below the 0.5% escalation threshold; 232 year-hits, 126 city-hits.
-    HIBP: 103/500 (20.6%) via cached results. Consistency: 100% all locales.
-  - Paper Table 3 and §7.1 updated with final numbers. PDF recompiled (130 KB).
+  - Superseded by the regenerated F10 release reports after contact/export
+    fixes. Current release evidence lives in `reports/v1_release/`.
   - `reports/v1_release/leakage.{md,json}` updated with bloom stats.
-- **2026-05-31:** Published the dataset to Hugging Face at
-  `srirxml/ProfileFoundry-Core-100K` using `scripts/push_to_hf.py`.
+- **2026-05-31:** Initial Hugging Face upload target recorded as
+  `srirxml/ProfileFoundry-Core-100K`; the current vetted local release must be
+  re-uploaded and verified with `scripts/verify_hf_release_current.py` before
+  public announcement or paper submission.
   Remaining release hygiene: banner update on PANORAMA-Plus pointing to
   ProfileFoundry, then tag `v1.0.0`.

@@ -105,6 +105,14 @@ def _child_age_band(rng: random.Random, parent_min_age: int) -> tuple[int, int]:
     return (18, 28)
 
 
+def _minimum_parent_age_for_adult_children(child_count: int) -> int:
+    """Minimum parent age that leaves room for spaced adult-child slots."""
+    if child_count <= 0:
+        return 0
+    oldest_child_age = 18 + 3 * max(0, child_count - 1)
+    return oldest_child_age + 23
+
+
 def sample_household(
     rng: random.Random,
     locale: Locale,
@@ -120,6 +128,7 @@ def sample_household(
 
     adult_count = _pick_count(rng, comp.get("adult_count") or comp.get("adult_count_dist", 1))
     child_count = _pick_count(rng, comp.get("child_count") if "child_count" in comp else comp.get("child_count_dist", 0))
+    parent_min_for_children = _minimum_parent_age_for_adult_children(child_count)
 
     members: list[MemberSlot] = []
 
@@ -140,8 +149,8 @@ def sample_household(
         # room for 2-year sibling spacing within the (head-18) age cap.
         head_sex = "Male" if rng.random() < 0.50 else "Female"
         spouse_sex = "Female" if head_sex == "Male" else "Male"
-        members.append(MemberSlot(role="head", sex_hint=head_sex, min_age=42, max_age=72))
-        members.append(MemberSlot(role="spouse", sex_hint=spouse_sex, min_age=40, max_age=72, take_head_surname=True))
+        members.append(MemberSlot(role="head", sex_hint=head_sex, min_age=max(44, parent_min_for_children), max_age=72))
+        members.append(MemberSlot(role="spouse", sex_hint=spouse_sex, min_age=max(42, parent_min_for_children), max_age=72, take_head_surname=True))
     elif chosen_type == "cohabiting_no_children":
         # PF-071: Cohabiting concentrates in 22-35 (Pew 2019); narrow band.
         head_sex = "Male" if rng.random() < 0.50 else "Female"
@@ -153,19 +162,21 @@ def sample_household(
         # cohabiting age band (PF-071).
         head_sex = "Male" if rng.random() < 0.50 else "Female"
         partner_sex = "Female" if head_sex == "Male" else "Male"
-        members.append(MemberSlot(role="head", sex_hint=head_sex, min_age=38, max_age=52))
-        members.append(MemberSlot(role="spouse", sex_hint=partner_sex, min_age=36, max_age=52, take_head_surname=False))
+        members.append(MemberSlot(role="head", sex_hint=head_sex, min_age=max(42, parent_min_for_children), max_age=58))
+        members.append(MemberSlot(role="spouse", sex_hint=partner_sex, min_age=max(42, parent_min_for_children), max_age=58, take_head_surname=False))
     elif chosen_type == "single_parent_with_children":
         # Single parent with adult children (18+). Often female-headed (~80%).
         head_sex = "Female" if rng.random() < 0.80 else "Male"
-        members.append(MemberSlot(role="head", sex_hint=head_sex, min_age=38, max_age=65))
+        members.append(MemberSlot(role="head", sex_hint=head_sex, min_age=max(42, parent_min_for_children), max_age=65))
     elif chosen_type == "multigenerational":
-        # Heads + (optional spouse) + grandparents
+        # Heads + (optional spouse) + grandparents, sometimes with adult
+        # children. Adult child slots require parent ages high enough that
+        # represented parent-child edges are not dominated by teen births.
         head_sex = "Male" if rng.random() < 0.50 else "Female"
         spouse_sex = "Female" if head_sex == "Male" else "Male"
-        members.append(MemberSlot(role="head", sex_hint=head_sex, min_age=30, max_age=60))
+        members.append(MemberSlot(role="head", sex_hint=head_sex, min_age=max(42, parent_min_for_children), max_age=56))
         if adult_count >= 2:
-            members.append(MemberSlot(role="spouse", sex_hint=spouse_sex, min_age=28, max_age=60, take_head_surname=True))
+            members.append(MemberSlot(role="spouse", sex_hint=spouse_sex, min_age=max(42, parent_min_for_children), max_age=56, take_head_surname=True))
         # remaining adults are grandparents (paternal line by convention → share head's surname)
         n_gp = max(0, adult_count - 2)
         for i in range(n_gp):

@@ -124,9 +124,6 @@
         "event_type": {
           "const": "birth",
           "default": "birth",
-          "enum": [
-            "birth"
-          ],
           "title": "Event Type",
           "type": "string"
         }
@@ -230,9 +227,6 @@
         "event_type": {
           "const": "credit_event",
           "default": "credit_event",
-          "enum": [
-            "credit_event"
-          ],
           "title": "Event Type",
           "type": "string"
         },
@@ -272,9 +266,6 @@
         "event_type": {
           "const": "divorce",
           "default": "divorce",
-          "enum": [
-            "divorce"
-          ],
           "title": "Event Type",
           "type": "string"
         },
@@ -371,9 +362,6 @@
         "event_type": {
           "const": "education",
           "default": "education",
-          "enum": [
-            "education"
-          ],
           "title": "Event Type",
           "type": "string"
         },
@@ -583,6 +571,8 @@
               "enum": [
                 "FICO-300-850",
                 "VantageScore-300-850",
+                "CA-Equifax-300-900",
+                "AU-Equifax-0-1200",
                 "CIBIL-300-900",
                 "UK-Experian-0-999",
                 "IE-Experian-0-999",
@@ -928,9 +918,6 @@
         "event_type": {
           "const": "job_change",
           "default": "job_change",
-          "enum": [
-            "job_change"
-          ],
           "title": "Event Type",
           "type": "string"
         },
@@ -972,9 +959,6 @@
         "event_type": {
           "const": "marriage",
           "default": "marriage",
-          "enum": [
-            "marriage"
-          ],
           "title": "Event Type",
           "type": "string"
         },
@@ -1051,9 +1035,6 @@
         "event_type": {
           "const": "move",
           "default": "move",
-          "enum": [
-            "move"
-          ],
           "title": "Event Type",
           "type": "string"
         },
@@ -1095,9 +1076,6 @@
         "event_type": {
           "const": "name_change",
           "default": "name_change",
-          "enum": [
-            "name_change"
-          ],
           "title": "Event Type",
           "type": "string"
         },
@@ -1262,9 +1240,6 @@
     "schema_version": {
       "const": "0.1",
       "default": "0.1",
-      "enum": [
-        "0.1"
-      ],
       "title": "Schema Version",
       "type": "string"
     }

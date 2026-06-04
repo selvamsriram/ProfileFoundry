@@ -12,8 +12,9 @@ import functools
 import hashlib
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
-REF_ROOT = REPO_ROOT / "data" / "reference"
+from profilefoundry.data.paths import reference_root
+
+REF_ROOT = reference_root()
 
 
 # Subtrees that influence generation output. Audit-only artifacts (leakage

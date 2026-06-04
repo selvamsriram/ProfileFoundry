@@ -17,6 +17,7 @@ from __future__ import annotations
 
 from collections import Counter
 from dataclasses import dataclass, field
+from datetime import date
 from typing import Optional
 
 from profilefoundry.data import loader
@@ -62,7 +63,20 @@ def _age_bucket_for(age: int, buckets: list[str]) -> Optional[str]:
     return None
 
 
-def validate_age_sex(persons: list[Person], locale: Locale, today_year: int) -> tuple[Optional[float], Optional[float]]:
+def _snapshot_date(today_year: int | None = None, today: date | None = None) -> date:
+    return today or (date(today_year, 12, 31) if today_year is not None else date.today())
+
+
+def _age_on(dob: date, today: date) -> int:
+    return today.year - dob.year - ((today.month, today.day) < (dob.month, dob.day))
+
+
+def validate_age_sex(
+    persons: list[Person],
+    locale: Locale,
+    today_year: int | None = None,
+    today: date | None = None,
+) -> tuple[Optional[float], Optional[float]]:
     """Return (KS_male, KS_female) against the locale's age_sex table."""
     try:
         data = loader.load_table(locale, "age_sex")
@@ -85,8 +99,9 @@ def validate_age_sex(persons: list[Person], locale: Locale, today_year: int) -> 
 
     obs_m: Counter[str] = Counter()
     obs_f: Counter[str] = Counter()
+    snapshot_date = _snapshot_date(today_year, today)
     for p in persons:
-        age = today_year - p.identity.dob.year
+        age = _age_on(p.identity.dob, snapshot_date)
         bucket = _age_bucket_for(age, kept)
         if bucket is None:
             continue
@@ -98,7 +113,12 @@ def validate_age_sex(persons: list[Person], locale: Locale, today_year: int) -> 
     return _ks_distance(_normalize(obs_m), norm_m), _ks_distance(_normalize(obs_f), norm_f)
 
 
-def validate_education(persons: list[Person], locale: Locale, today_year: int) -> Optional[float]:
+def validate_education(
+    persons: list[Person],
+    locale: Locale,
+    today_year: int | None = None,
+    today: date | None = None,
+) -> Optional[float]:
     """KS distance against the locale's education table (25+ adults only).
 
     Profiles with no education record are bucketed as "lower" (representing
@@ -112,6 +132,8 @@ def validate_education(persons: list[Person], locale: Locale, today_year: int) -
         return None
     levels = data["levels"]
     shares = data["shares"]
+    from profilefoundry.generate.education_status import _locale_adjusted_education_distribution
+    levels, shares = _locale_adjusted_education_distribution(locale, levels, shares)
 
     LOWER_BUCKET = "lower"
 
@@ -124,8 +146,9 @@ def validate_education(persons: list[Person], locale: Locale, today_year: int) -
         expected[key] = expected.get(key, 0.0) + float(w)
 
     obs: Counter[str] = Counter()
+    snapshot_date = _snapshot_date(today_year, today)
     for p in persons:
-        age = today_year - p.identity.dob.year
+        age = _age_on(p.identity.dob, snapshot_date)
         if age < 25:
             continue
         if p.education:
@@ -136,7 +159,12 @@ def validate_education(persons: list[Person], locale: Locale, today_year: int) -
     return _ks_distance(_normalize(obs), expected)
 
 
-def validate_marital(persons: list[Person], locale: Locale, today_year: int) -> Optional[float]:
+def validate_marital(
+    persons: list[Person],
+    locale: Locale,
+    today_year: int | None = None,
+    today: date | None = None,
+) -> Optional[float]:
     """KS distance against the locale's marital table (18+ adults)."""
     try:
         data = loader.load_table(locale, "marital")
@@ -159,8 +187,9 @@ def validate_marital(persons: list[Person], locale: Locale, today_year: int) -> 
         expected = {k: v / n_rows for k, v in expected.items()}
 
     obs: Counter[str] = Counter()
+    snapshot_date = _snapshot_date(today_year, today)
     for p in persons:
-        age = today_year - p.identity.dob.year
+        age = _age_on(p.identity.dob, snapshot_date)
         if age < 18:
             continue
         obs[p.identity.marital_status] += 1
@@ -168,13 +197,18 @@ def validate_marital(persons: list[Person], locale: Locale, today_year: int) -> 
     return _ks_distance(_normalize(obs), expected)
 
 
-def validate_locale(persons: list[Person], locale: Locale, today_year: int) -> KSReport:
+def validate_locale(
+    persons: list[Person],
+    locale: Locale,
+    today_year: int | None = None,
+    today: date | None = None,
+) -> KSReport:
     """Run all KS validations for one locale and return a single report."""
     report = KSReport(locale=locale, n_profiles=len(persons))
     if not persons:
         report.notes.append("empty batch")
         return report
-    report.age_ks_male, report.age_ks_female = validate_age_sex(persons, locale, today_year)
-    report.education_ks = validate_education(persons, locale, today_year)
-    report.marital_ks = validate_marital(persons, locale, today_year)
+    report.age_ks_male, report.age_ks_female = validate_age_sex(persons, locale, today_year, today)
+    report.education_ks = validate_education(persons, locale, today_year, today)
+    report.marital_ks = validate_marital(persons, locale, today_year, today)
     return report

@@ -68,6 +68,23 @@ package-dir = { "" = "src" }
 where = ["src"]
 include = ["profilefoundry*"]
 
+[tool.setuptools.data-files]
+"data/reference" = ["data/reference/MANIFEST.md"]
+"data/reference/bootstrap" = [
+    "data/reference/bootstrap/INDEX.json",
+    "data/reference/bootstrap/SCHEMA.md",
+]
+"data/reference/bootstrap/au" = ["data/reference/bootstrap/au/*.json"]
+"data/reference/bootstrap/ca" = ["data/reference/bootstrap/ca/*.json"]
+"data/reference/bootstrap/ie" = ["data/reference/bootstrap/ie/*.json"]
+"data/reference/bootstrap/in" = ["data/reference/bootstrap/in/*.json"]
+"data/reference/bootstrap/nz" = ["data/reference/bootstrap/nz/*.json"]
+"data/reference/bootstrap/ph" = ["data/reference/bootstrap/ph/*.json"]
+"data/reference/bootstrap/uk" = ["data/reference/bootstrap/uk/*.json"]
+"data/reference/bootstrap/us" = ["data/reference/bootstrap/us/*.json"]
+"data/reference/geo" = ["data/reference/geo/*.json"]
+"data/reference/names" = ["data/reference/names/*.json"]
+
 [tool.ruff]
 line-length = 100
 target-version = "py310"

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
+from datetime import date
 from typing import Iterable
 
 from profilefoundry.schema import Person
@@ -33,13 +34,16 @@ class ConsistencyReport:
         return self.n_pass / self.n_total if self.n_total else 0.0
 
 
-def _check_one(p: Person) -> list[str]:
+def _age_on(dob: date, today: date) -> int:
+    return today.year - dob.year - ((today.month, today.day) < (dob.month, dob.day))
+
+
+def _check_one(p: Person, today: date) -> list[str]:
     """Return list of failing invariant names (empty = perfect)."""
     fails: list[str] = []
 
     # --- age gating ---
-    today_year = 2026
-    age = today_year - p.identity.dob.year
+    age = _age_on(p.identity.dob, today)
     if age < 18:
         if p.employment:
             fails.append("minor_has_employment")
@@ -81,12 +85,18 @@ def _check_one(p: Person) -> list[str]:
     return fails
 
 
-def aggregate_consistency(persons: Iterable[Person]) -> ConsistencyReport:
+def aggregate_consistency(
+    persons: Iterable[Person],
+    today_year: int | None = None,
+    today: date | None = None,
+) -> ConsistencyReport:
     """Run consistency invariants across all profiles."""
     persons = list(persons)
+    if today is None:
+        today = date(today_year, 12, 31) if today_year is not None else date.today()
     report = ConsistencyReport(n_total=len(persons))
     for p in persons:
-        fails = _check_one(p)
+        fails = _check_one(p, today)
         if not fails:
             report.n_pass += 1
         else:

@@ -170,6 +170,8 @@ class FinanceSnapshot(BaseModel):
         Literal[
             "FICO-300-850",
             "VantageScore-300-850",
+            "CA-Equifax-300-900",
+            "AU-Equifax-0-1200",
             "CIBIL-300-900",
             "UK-Experian-0-999",
             "IE-Experian-0-999",
@@ -186,6 +188,8 @@ class FinanceSnapshot(BaseModel):
             ranges = {
                 "FICO-300-850": (300, 850),
                 "VantageScore-300-850": (300, 850),
+                "CA-Equifax-300-900": (300, 900),
+                "AU-Equifax-0-1200": (0, 1200),
                 "CIBIL-300-900": (300, 900),
                 "UK-Experian-0-999": (0, 999),
                 "IE-Experian-0-999": (0, 999),

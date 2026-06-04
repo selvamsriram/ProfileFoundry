@@ -18,14 +18,14 @@ from __future__ import annotations
 
 import random
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 from typing import Optional
 
 from faker import Faker
 
 from profilefoundry.generate import address as address_mod
 from profilefoundry.generate import identity as identity_mod
-from profilefoundry.generate.backfill import backfill_events
+from profilefoundry.generate.backfill import attach_temporal_history, backfill_events
 from profilefoundry.generate.factory import HouseholdHint, make_person, _new_household_id
 from profilefoundry.generate.locales import faker_code
 from profilefoundry.generate.seeding import profile_rng, stable_int_hash
@@ -52,6 +52,88 @@ def _profile_id_for(household_id: str, member_index: int) -> str:
     locale = household_id.split("_")[1]  # "hh_us_0000001" → "us"
     base_seq = int(household_id.split("_")[2])
     return f"pf_{locale}_{base_seq:06d}{member_index:01d}"
+
+
+def _age_on(dob: date, today: date) -> int:
+    return today.year - dob.year - ((today.month, today.day) < (dob.month, dob.day))
+
+
+def _date_at_age(dob: date, age: int) -> date:
+    try:
+        return dob.replace(year=dob.year + age)
+    except ValueError:
+        return dob.replace(year=dob.year + age, day=28)
+
+
+def _sample_date_between(rng: random.Random, earliest: date, latest: date) -> date:
+    if latest <= earliest:
+        return earliest
+    return earliest + timedelta(days=rng.randint(0, (latest - earliest).days))
+
+
+def _full_name_key(person: Person) -> tuple[str, str]:
+    return (
+        person.identity.given_name.strip().casefold(),
+        person.identity.family_name.strip().casefold(),
+    )
+
+
+def _child_race_ethnicity_from_parents(person: Person, by_id: dict[str, Person]) -> str | None:
+    """Derive a coherent US child race/ethnicity value from represented parents."""
+
+    if person.locale != "US" or not person.family.parents:
+        return None
+    parent_values = [
+        parent.identity.race_ethnicity
+        for parent_id in person.family.parents
+        if (parent := by_id.get(parent_id)) is not None and parent.identity.race_ethnicity
+    ]
+    if not parent_values:
+        return None
+    unique = set(parent_values)
+    if len(unique) == 1:
+        return parent_values[0]
+    if "Hispanic or Latino" in unique:
+        return "Hispanic or Latino"
+    return "Two or more races (non-Hispanic)"
+
+
+def _patch_us_child_race_ethnicity(persons: list[Person]) -> list[Person]:
+    """Keep represented US child race/ethnicity coherent with parent links."""
+
+    current = persons
+    for _ in range(max(1, len(persons))):
+        by_id = {person.profile_id: person for person in current}
+        changed = False
+        updated: list[Person] = []
+        for person in current:
+            race_ethnicity = _child_race_ethnicity_from_parents(person, by_id)
+            if race_ethnicity and person.identity.race_ethnicity != race_ethnicity:
+                updated.append(person.model_copy(update={
+                    "identity": person.identity.model_copy(update={"race_ethnicity": race_ethnicity}),
+                }))
+                changed = True
+            else:
+                updated.append(person)
+        current = updated
+        if not changed:
+            break
+    return current
+
+
+def _patch_shared_home_phone(persons: list[Person]) -> list[Person]:
+    """Treat ``phone_home`` as a household line for co-resident members."""
+    if len(persons) < 2:
+        return persons
+    shared_home = next((person.contact.phone_home for person in persons if person.contact.phone_home), None)
+    if shared_home is None:
+        return persons
+    return [
+        person.model_copy(update={
+            "contact": person.contact.model_copy(update={"phone_home": shared_home}),
+        })
+        for person in persons
+    ]
 
 
 def build_household(
@@ -89,11 +171,14 @@ def build_household(
     head_actual_age: Optional[int] = None
     head_given_name: Optional[str] = None
     spouse_profile_id: Optional[str] = None
+    spouse_actual_age: Optional[int] = None
     spouse_surname_seed: Optional[str] = None
     spouse_birth_surname_seed: Optional[str] = None
-    # PF-065: track each child's actual age so successive children get a
-    # realistic 1.5-4 year spacing (real twin rate ~3%, not 37%).
+    name_change_lookup: dict[str, tuple[str, str]] = {}
+    # Track each child's actual age so successive adult-child slots do not
+    # collapse into a same-age / one-year sibling distribution.
     prior_child_ages: list[int] = []
+    used_full_names: set[tuple[str, tuple[str, ...], str]] = set()
 
     for member_idx, slot in enumerate(spec.members):
         # Bound child ages by what we know of the head (no child older than head_indicative_year + 17)
@@ -101,35 +186,49 @@ def build_household(
         eff_max = slot.max_age
         head_age_now = head_actual_age if head_actual_age is not None else (today.year - head_indicative_year)
         if slot.role == "child":
-            # Adult child (18+) living with parents. Cap age at head_age - 18
-            # (parental biology constraint: parent must be ≥ 18 older).
-            child_max = max(18, head_age_now - 18)
+            # Adult child (18+) living with parents. Cap by the youngest
+            # current parent, with a one-year DOB buffer so every listed
+            # parent is typically >=22 at birth even when birthday ordering
+            # is adverse (PF-252).
+            youngest_parent_age = head_age_now
+            if spouse_actual_age is not None:
+                youngest_parent_age = min(youngest_parent_age, spouse_actual_age)
+            child_max = youngest_parent_age - 23
             eff_max = min(eff_max, child_max)
             if eff_max < eff_min:
                 eff_min = 18
-                eff_max = max(18, child_max)
-            # PF-065: enforce sibling spacing — each successive child must be
-            # at least 2 years younger or older than every prior child (real
-            # twin rate ~3%; allow 3% chance of close-spacing).
-            if prior_child_ages and hh_rng.random() > 0.03:
-                # Find an age in [eff_min, eff_max] that's >=2y from all priors
-                tries = 0
-                candidate = hh_rng.randint(eff_min, eff_max)
-                while tries < 12 and any(abs(candidate - pa) < 2 for pa in prior_child_ages):
-                    candidate = hh_rng.randint(eff_min, eff_max)
-                    tries += 1
+                eff_max = 18
+            # PF-253: enforce a 3-year current-age gap. A 2-year current-age
+            # gap can still be only ~1 year apart after exact DOB sampling.
+            if prior_child_ages:
+                possible = [
+                    age
+                    for age in range(eff_min, eff_max + 1)
+                    if all(abs(age - prior) >= 3 for prior in prior_child_ages)
+                ]
+                if possible:
+                    candidate = hh_rng.choice(possible)
+                else:
+                    candidates = list(range(eff_min, eff_max + 1))
+                    candidate = max(
+                        candidates,
+                        key=lambda age: min(abs(age - prior) for prior in prior_child_ages),
+                    )
                 eff_min = candidate
                 eff_max = candidate
         elif slot.role == "grandparent":
-            # grandparents must be at least 18 years older than head
-            eff_min = max(eff_min, head_age_now + 18)
+            # Grandparent slots are represented as parents of the household
+            # head. Keep that edge away from visibly teenage-parent ages.
+            eff_min = max(eff_min, head_age_now + 23)
         elif slot.role == "spouse":
             # Spouse must be within ±11 years of head. PF-055: use a
             # triangular distribution centred at head_age (real couples
             # cluster heavily at 0-3 year gaps) instead of uniform within
             # the wide band.
-            band_lo = max(18, head_age_now - 11)
-            band_hi = head_age_now + 11
+            band_lo = max(slot.min_age, head_age_now - 11)
+            band_hi = min(slot.max_age, head_age_now + 11)
+            if band_hi < band_lo:
+                band_hi = band_lo
             # Triangular sample peaked at head_age_now (mode), bounded by band.
             sampled_age = int(round(hh_rng.triangular(band_lo, band_hi, head_age_now)))
             sampled_age = max(band_lo, min(band_hi, sampled_age))
@@ -159,8 +258,17 @@ def build_household(
             marital_pin = "Widowed" if hh_rng.random() < 0.55 else "Married"
 
         shared_surname: Optional[str]
+        birth_surname: Optional[str] = None
         if slot.take_head_surname:
             shared_surname = head_surname
+            if slot.role == "spouse" and slot.sex_hint == "Female":
+                for _ in range(8):
+                    candidate = identity_mod.sample_family_name(hh_fake, locale=locale, rng=hh_rng)
+                    if candidate != head_surname:
+                        birth_surname = candidate
+                        break
+                if birth_surname is None:
+                    birth_surname = f"{head_surname}-Birth"
         elif slot.role == "head":
             shared_surname = head_surname
         elif slot.role == "spouse" and not slot.take_head_surname:
@@ -185,8 +293,9 @@ def build_household(
             household_id=household_id,
             shared_address=shared_address,
             shared_surname=shared_surname,
+            birth_surname=birth_surname,
             spouse_profile_id=head_profile_id if slot.role == "spouse" else None,
-            spouse_birth_surname=head_surname if (slot.role == "spouse" and slot.sex_hint == "Female") else None,
+            spouse_birth_surname=head_surname if (slot.role == "spouse" and slot.sex_hint == "Female" and not shared_surname) else None,
             sex_pin=slot.sex_hint,
             age_min=eff_min,
             age_max=eff_max,
@@ -194,6 +303,7 @@ def build_household(
             role=slot.role,
             father_given_name=father_given_for_hint,
             mother_maiden_surname=mother_maiden_for_hint,
+            avoid_full_names=tuple(used_full_names),
         )
 
         # Build the person
@@ -222,30 +332,34 @@ def build_household(
 
         if slot.role == "head":
             head_profile_id = person.profile_id
-            head_actual_age = today.year - person.identity.dob.year
+            head_actual_age = _age_on(person.identity.dob, today)
             head_given_name = person.identity.given_name
         elif slot.role == "child":
-            prior_child_ages.append(today.year - person.identity.dob.year)
+            prior_child_ages.append(_age_on(person.identity.dob, today))
         elif slot.role == "spouse":
             spouse_profile_id = person.profile_id
+            spouse_actual_age = _age_on(person.identity.dob, today)
             spouse_surname_seed = person.identity.family_name
             # The female spouse's BIRTH surname (which she may have replaced
             # on marriage). For PH children's middle-name convention.
             if slot.sex_hint == "Female":
-                # Female spouse who took head's surname → her birth surname is
-                # the spouse_birth_surname from the hint we built (head_surname
-                # was passed as both, so birth surname differs only when the
-                # underlying mechanism produced an alternate). For v1 we use
-                # the spouse's CURRENT family_name as a stand-in.
-                spouse_birth_surname_seed = person.identity.family_name
+                spouse_birth_surname_seed = birth_surname or person.identity.family_name
+                if birth_surname and birth_surname != person.identity.family_name:
+                    name_change_lookup[person.profile_id] = (
+                        f"{person.identity.given_name} {birth_surname}",
+                        f"{person.identity.given_name} {person.identity.family_name}",
+                    )
 
         persons.append(person)
+        used_full_names.add(_full_name_key(person))
 
     # Phase 3b: assign shared employers to working adults (in-place).
     persons = assign_employer(persons, hh_rng, locale)
+    persons = _patch_shared_home_phone(persons)
 
     # Phase 3c: populate the family graph for this household.
     persons = build_family_graph(persons, spec)
+    persons = _patch_us_child_race_ethnicity(persons)
 
     # Phase 4 re-backfill: after employer + family edges are rewritten,
     # the cached events list points at stale data. Re-derive events from
@@ -268,25 +382,37 @@ def build_household(
             if key in seen_pairs:
                 continue
             seen_pairs.add(key)
-            # Each spouse's earliest-marriageable-year (dob + 18). Marriage
+            # Each spouse's earliest marriageable date (dob + 18). Marriage
             # must be on or after the LATER of the two floors.
             spouse = next((s for s in persons if s.profile_id == p.family.spouse), None)
             if spouse is None:
                 continue
-            floor_year = max(p.identity.dob.year + 18, spouse.identity.dob.year + 18)
-            ceil_year = today.year
-            # Marriage 1-25 years ago, clamped to >= floor_year
-            years_back = hh_rng.randint(1, 25)
-            m_year = max(floor_year, today.year - years_back)
-            m_year = min(m_year, ceil_year)
-            m_month = hh_rng.randint(1, 12)
-            m_day = hh_rng.randint(1, 28)
-            try:
-                m_date = date(m_year, m_month, m_day)
-            except ValueError:
-                m_date = date(m_year, m_month, 28)
-            if m_date > today:
-                m_date = today.replace(day=min(28, today.day))
+            earliest = max(_date_at_age(p.identity.dob, 18), _date_at_age(spouse.identity.dob, 18))
+            latest = today
+            child_dobs = [
+                child.identity.dob
+                for parent in (p, spouse)
+                for child_id in parent.family.children
+                for child in persons
+                if child.profile_id == child_id
+            ]
+            if child_dobs:
+                # PF-104: when both listed spouses are represented as parents,
+                # their marriage event should not occur after a represented
+                # child's birth. The schema does not model step-parentage.
+                latest = min(latest, min(child_dobs))
+                m_date = _sample_date_between(hh_rng, earliest, latest)
+            else:
+                # Preserve the historical no-child-couple sampler: marriage
+                # 1-25 years ago, clamped to each spouse being at least 18.
+                years_back = hh_rng.randint(1, 25)
+                m_year = max(earliest.year, today.year - years_back)
+                m_year = min(m_year, today.year)
+                m_date = date(m_year, hh_rng.randint(1, 12), hh_rng.randint(1, 28))
+                if m_date < earliest:
+                    m_date = earliest
+                if m_date > today:
+                    m_date = today.replace(day=min(28, today.day))
             marriage_date_lookup[key] = m_date
 
     refreshed: list[Person] = []
@@ -295,8 +421,11 @@ def build_household(
             p, today=today, rng=hh_rng,
             spouse_lookup=spouse_lookup,
             marriage_date_lookup=marriage_date_lookup,
+            name_change_from=name_change_lookup.get(p.profile_id, (None, None))[0],
+            name_change_to=name_change_lookup.get(p.profile_id, (None, None))[1],
+            external_partner_avoid_names=set(spouse_lookup.values()),
         )
-        refreshed.append(p.model_copy(update={"events": evts}))
+        refreshed.append(attach_temporal_history(p.model_copy(update={"events": evts})))
     persons = refreshed
 
     return HouseholdBundle(spec=spec, persons=persons)
@@ -311,3 +440,41 @@ def iter_households(
     """Yield HouseholdBundle objects deterministically."""
     for seq in range(1, n_households + 1):
         yield build_household(locale, seq, global_seed, today=today)
+
+
+def iter_households_for_profile_target(
+    locale: Locale,
+    target_n: int,
+    global_seed: int,
+    today: Optional[date] = None,
+):
+    """Yield complete households until exactly ``target_n`` profiles are selected.
+
+    Household sizes are variable, so release/export callers must not trim a
+    flat profile list after generation: that can orphan spouse/parent/child
+    references. This selector keeps only whole households and skips a household
+    when it would exceed the remaining profile budget.
+    """
+    if target_n <= 0:
+        return
+
+    selected = 0
+    seq = 1
+    # The household sampler has singleton households in every supported locale.
+    # This guard catches accidental distribution changes without risking an
+    # infinite loop for tiny target counts.
+    max_households_examined = max(10_000, target_n * 50)
+    while selected < target_n and seq <= max_households_examined:
+        bundle = build_household(locale, seq, global_seed, today=today)
+        size = len(bundle.persons)
+        remaining = target_n - selected
+        if size <= remaining:
+            selected += size
+            yield bundle
+        seq += 1
+
+    if selected != target_n:
+        raise RuntimeError(
+            f"could not select complete {locale} households for target_n={target_n}; "
+            f"selected={selected} after {max_households_examined} households"
+        )

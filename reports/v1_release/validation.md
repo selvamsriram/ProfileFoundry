@@ -1,14 +1,15 @@
 # Validation report — `ProfileFoundry-Core-100K`
 
 Per-locale KS gaps versus reference distributions and consistency rate.
-Threshold per DECISIONS §Q12: KS ≤ 0.10 per attribute, mean ≤ 0.07.
+Locked target per DECISIONS §Q12: KS <= 0.10 per attribute and mean <= 0.07.
+This regenerated v1.0 release discloses the observed gaps rather than tuning them to force the target.
 
 | Locale | N | age_ks_M | age_ks_F | edu_ks | marital_ks | mean | consistency |
 |---|---|---|---|---|---|---|---|
-| US | 35,000 | 0.105 | 0.094 | 0.003 | 0.105 | 0.077 | 100.00% (35000/35000) |
-| UK | 20,000 | 0.109 | 0.099 | 0.004 | 0.104 | 0.079 | 100.00% (20000/20000) |
-| IN | 20,000 | 0.091 | 0.090 | 0.004 | 0.103 | 0.072 | 100.00% (20000/20000) |
-| CA | 8,000 | 0.097 | 0.088 | 0.003 | 0.088 | 0.069 | 100.00% (8000/8000) |
-| AU | 7,000 | 0.110 | 0.092 | 0.007 | 0.088 | 0.074 | 100.00% (7000/7000) |
+| US | 35,000 | 0.104 | 0.100 | 0.004 | 0.091 | 0.075 | 100.00% (35000/35000) |
+| UK | 20,000 | 0.101 | 0.093 | 0.011 | 0.095 | 0.075 | 100.00% (20000/20000) |
+| IN | 20,000 | 0.124 | 0.124 | 0.002 | 0.104 | 0.089 | 100.00% (20000/20000) |
+| CA | 8,000 | 0.109 | 0.102 | 0.007 | 0.080 | 0.074 | 100.00% (8000/8000) |
+| AU | 7,000 | 0.116 | 0.102 | 0.010 | 0.083 | 0.078 | 100.00% (7000/7000) |
 
 IE / NZ / PH receive light validation only (DECISIONS §Q3).
