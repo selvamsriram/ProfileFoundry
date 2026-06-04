@@ -41,6 +41,22 @@ def test_prior_move_events_do_not_use_placeholder_addresses(sample_people: list[
         assert "prior address" not in address.line1.lower()
 
 
+def test_no_event_is_dated_after_the_snapshot(sample_people: list[Person]) -> None:
+    """No backfilled event may postdate the pinned generation/snapshot date.
+
+    Regression guard for the credit-event off-by-bound that emitted events up to
+    ~30 days after ``TODAY`` for profiles that had only just reached the
+    credit-active age (see notes/BUGS.tsv PF-266).
+    """
+    offenders = [
+        (p.profile_id, event.event_type, event.date)
+        for p in sample_people
+        for event in p.events
+        if event.date > TODAY
+    ]
+    assert not offenders, f"{len(offenders)} events postdate {TODAY}: {offenders[:5]}"
+
+
 def test_canonical_addresses_include_move_history(sample_people: list[Person]) -> None:
     checked = 0
     for person in sample_people:

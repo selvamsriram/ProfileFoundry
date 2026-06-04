@@ -56,8 +56,15 @@ def _check_people(people: list[Person]) -> list[str]:
     canonical_address_history_count = 0
     prior_address_cities: Counter[str] = Counter()
     prior_employer_names: Counter[str] = Counter()
+    future_event_count = 0
 
     for p in people:
+        for event in p.events:
+            if event.date > TODAY:
+                future_event_count += 1
+                errors.append(
+                    f"{p.profile_id} has event '{event.event_type}' dated {event.date} after snapshot {TODAY}"
+                )
         current_address = p.addresses[0] if p.addresses else None
         current_employer_id = p.employment[0].employer_id if p.employment else None
         moves = sorted(
@@ -144,6 +151,7 @@ def _check_people(people: list[Person]) -> list[str]:
     print(f"prior_address_city_top10 = {dict(prior_address_cities.most_common(10))}")
     print(f"prior_employer_payloads = {prior_employer_count}")
     print(f"prior_employer_top10    = {dict(prior_employer_names.most_common(10))}")
+    print(f"future_dated_events     = {future_event_count}")
 
     if prior_address_count <= 100:
         errors.append(f"too few prior address payloads for a robust check: {prior_address_count}")

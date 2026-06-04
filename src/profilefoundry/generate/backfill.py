@@ -105,17 +105,24 @@ def _event_id(profile_id: str, event_type: str, when: date, suffix: str = "") ->
 
 
 def _credit_event_dates(rng: random.Random, dob: date, today: date, min_credit_age: int = 21) -> list[date]:
-    """Sample a few credit events spread across the credit-active years."""
+    """Sample a few credit events spread across the credit-active years.
+
+    Events are always dated within ``[first + 30 days, today]`` and never after
+    ``today``: a profile that became credit-active within the last month has no
+    credit history yet. (Previously the upper bound was ``max(31, span_days)``,
+    which let the offset exceed ``span_days`` and push events past the snapshot
+    date for profiles that had only just reached ``min_credit_age``.)
+    """
     first = date(dob.year + min_credit_age, dob.month, min(dob.day, 28))
-    if first >= today:
-        return []
     span_days = (today - first).days
+    if span_days < 30:
+        return []
     n = rng.randint(0, 5)
     if n == 0:
         return []
     out: list[date] = []
     for _ in range(n):
-        offset = rng.randint(30, max(31, span_days))
+        offset = rng.randint(30, span_days)
         out.append(first + timedelta(days=offset))
     out.sort()
     return out

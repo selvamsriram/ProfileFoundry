@@ -90,7 +90,7 @@ def _box(ax, xy, wh, text, *, fc="#FFFFFF", ec=None, lw=1.2, fs=10, weight="norm
     return patch
 
 
-def _arrow(ax, start, end, *, color=None, rad=0.0, lw=1.5):
+def _arrow(ax, start, end, *, color=None, rad=0.0, lw=1.5, shrinkA=0.0, shrinkB=0.0):
     ax.add_patch(
         FancyArrowPatch(
             start,
@@ -100,6 +100,8 @@ def _arrow(ax, start, end, *, color=None, rad=0.0, lw=1.5):
             linewidth=lw,
             color=color or COLORS["line"],
             connectionstyle=f"arc3,rad={rad}",
+            shrinkA=shrinkA,
+            shrinkB=shrinkB,
         )
     )
 
@@ -538,36 +540,58 @@ def star_schema() -> None:
     stats = _load_json("reports/v1_release/stats.json")
     rows = stats["row_counts"]
 
-    fig, ax = plt.subplots(figsize=(13.5, 7.2))
+    fig, ax = plt.subplots(figsize=(13.5, 8.2))
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1)
     _clean_axes(ax)
 
-    center = (0.40, 0.43, 0.20, 0.13)
-    _box(ax, center[:2], center[2:], f"profiles.parquet\n{rows['profiles.parquet']:,} rows\nprofile_id", fc="#FFFFFF", ec=COLORS["navy"], fs=10, weight="bold")
-    boxes = {
-        "addresses": (0.04, 0.74, "addresses.parquet", rows["addresses.parquet"], "profile_id"),
-        "employment": (0.04, 0.56, "employment.parquet", rows["employment.parquet"], "profile_id, employer_id"),
-        "education": (0.04, 0.38, "education.parquet", rows["education.parquet"], "profile_id"),
-        "social_handles": (0.04, 0.20, "social_handles.parquet", rows["social_handles.parquet"], "profile_id, platform"),
-        "health_allergies": (0.40, 0.08, "health_allergies.parquet", rows["health_allergies.parquet"], "profile_id"),
-        "events": (0.76, 0.74, "events.parquet", rows["events.parquet"], "profile_id, event_id"),
-        "households": (0.76, 0.56, "households.parquet", rows["households.parquet"], "household_id"),
-        "relationships": (0.76, 0.38, "relationships.parquet", rows["relationships.parquet"], "profile_id_a/b"),
-        "employers": (0.76, 0.20, "employers.parquet", rows["employers.parquet"], "employer_id"),
-    }
-    for _, (x, y, name, n, key) in boxes.items():
-        _box(ax, (x, y), (0.20, 0.11), f"{name}\n{n:,} rows\n{key}", fc="#F8FAFC", ec=COLORS["teal"], fs=9)
+    # Central fact table.
+    cw, ch = 0.20, 0.15
+    cx, cy = 0.40, 0.40
+    ccx, ccy = cx + cw / 2, cy + ch / 2
+    _box(ax, (cx, cy), (cw, ch),
+         f"profiles.parquet\n{rows['profiles.parquet']:,} rows\nPK: profile_id",
+         fc="#FFFFFF", ec=COLORS["navy"], fs=11, weight="bold")
 
-    c_left = (center[0], center[1] + center[3] / 2)
-    c_right = (center[0] + center[2], center[1] + center[3] / 2)
-    for x, y, *_ in [boxes["addresses"], boxes["employment"], boxes["education"], boxes["social_handles"]]:
-        _arrow(ax, (x + 0.20, y + 0.055), c_left, color=COLORS["line"])
-    for x, y, *_ in [boxes["events"], boxes["households"], boxes["relationships"], boxes["employers"]]:
-        _arrow(ax, (x, y + 0.055), c_right, color=COLORS["line"])
-    _arrow(ax, (0.50, 0.19), (0.50, 0.43), color=COLORS["line"])
+    # Satellite tables. Wider boxes + an "FK:" key line that fits at fs 8.5.
+    bw, bh = 0.24, 0.13
+    col_y = [0.73, 0.525, 0.32, 0.115]          # four rows per side (top clears the banner)
+    left_x, right_x = 0.02, 0.74
+    left = [
+        ("addresses.parquet", rows["addresses.parquet"], "FK: profile_id"),
+        ("employment.parquet", rows["employment.parquet"], "FK: profile_id, employer_id"),
+        ("education.parquet", rows["education.parquet"], "FK: profile_id"),
+        ("social_handles.parquet", rows["social_handles.parquet"], "FK: profile_id, platform"),
+    ]
+    right = [
+        ("events.parquet", rows["events.parquet"], "FK: profile_id, event_id"),
+        ("households.parquet", rows["households.parquet"], "FK: household_id"),
+        ("relationships.parquet", rows["relationships.parquet"], "FK: profile_id_a/b"),
+        ("employers.parquet", rows["employers.parquet"], "FK: employer_id"),
+    ]
+    for (name, n, key), y in zip(left, col_y):
+        _box(ax, (left_x, y), (bw, bh), f"{name}\n{n:,} rows\n{key}", fc="#F8FAFC", ec=COLORS["teal"], fs=8.5)
+    for (name, n, key), y in zip(right, col_y):
+        _box(ax, (right_x, y), (bw, bh), f"{name}\n{n:,} rows\n{key}", fc="#F8FAFC", ec=COLORS["teal"], fs=8.5)
 
-    _box(ax, (0.26, 0.89), (0.48, 0.07), "All release files are hashed in MANIFEST.json; referential integrity is asserted at export time.", fc="#FFF8E5", ec=COLORS["gold"], fs=10, weight="bold")
+    # Bottom satellite, vertically below the fact table.
+    hb_x, hb_y = cx, 0.05
+    _box(ax, (hb_x, hb_y), (cw, 0.12),
+         f"health_allergies.parquet\n{rows['health_allergies.parquet']:,} rows\nFK: profile_id",
+         fc="#F8FAFC", ec=COLORS["teal"], fs=8.5)
+
+    # Edges land on distinct points along the fact-table border so the heads
+    # never pile up; shrink keeps each head just outside the boxes.
+    edge_y = [ccy + 0.052, ccy + 0.018, ccy - 0.018, ccy - 0.052]
+    for y_src, y_tgt in zip(col_y, edge_y):
+        _arrow(ax, (left_x + bw, y_src + bh / 2), (cx, y_tgt), color=COLORS["line"], shrinkA=3, shrinkB=3)
+    for y_src, y_tgt in zip(col_y, edge_y):
+        _arrow(ax, (right_x, y_src + bh / 2), (cx + cw, y_tgt), color=COLORS["line"], shrinkA=3, shrinkB=3)
+    _arrow(ax, (ccx, hb_y + 0.12), (ccx, cy), color=COLORS["line"], shrinkA=3, shrinkB=3)
+
+    _box(ax, (0.26, 0.90), (0.48, 0.07),
+         "All release files are hashed in MANIFEST.json; referential integrity is asserted at export time.",
+         fc="#FFF8E5", ec=COLORS["gold"], fs=10, weight="bold")
     ax.set_title("Parquet star schema exported by ProfileFoundry-Core-100K", fontsize=15, weight="bold", pad=12)
     save(fig, "star_schema")
 

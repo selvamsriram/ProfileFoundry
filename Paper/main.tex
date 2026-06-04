@@ -52,7 +52,7 @@
 
 \begin{abstract}
 Research on record linkage, agent-based modeling, KYC tooling, and privacy evaluation repeatedly needs the same building block: realistic, internally-consistent, linkable, time-extended \emph{populations of people}. Existing open resources each cover only part of this problem: \texttt{Faker}-style libraries are field-local; \textsc{Synthea} is clinical-record oriented; long-standing linkage benchmarks such as \textsc{Febrl} are small by modern standards; persona-chat corpora are unstructured free text; and many commercial alternatives are proprietary or difficult to cite.
-We present \textsc{ProfileFoundry}, an open Person Object dataset and generator addressing this gap along four pillars: structured (a versioned Pydantic schema auto-exported to JSON Schema), internally consistent (a pytest-enforced invariant suite), linked (household, family, employer, and colleague edges resolved at generation time), and temporally coherent (a typed chronological event list checked against key snapshot fields). The reference release package, \texttt{ProfileFoundry-Core-100K}, contains 100{,}000 adult profiles across eight English-language locales (US, UK, IN, CA, AU, IE, NZ, PH), with 709{,}802 events, 40{,}338 households, 52{,}485 employers, and 518{,}564 bidirectional relationship edges. Per-locale KS-style marginal gaps against authoritative reference statistics (ACS, ONS, Census of India, StatCan, ABS) are at or below 0.124 per attribute with mean 0.074--0.089 across five validated locales; only a few values still exceed the locked 0.10 / 0.07 targets and are disclosed rather than tuned away. All 100{,}000 profiles pass the release consistency suite. We ship a Wikidata-Bloom leakage audit (683{,}897-record filter, 0.342\% coincidence rate, below our 0.5\% escalation threshold) plus exact self-collision and email-syntax audits; release emails use reserved ProfileFoundry domains, so HIBP account-breach lookup is not part of the current evidence. Deterministic regeneration is fixture-verified under a pinned generation date. The dataset package is prepared under CC-BY-4.0 and the SDK under MIT.
+We present \textsc{ProfileFoundry}, an open Person Object dataset and generator addressing this gap along four pillars: structured (a versioned Pydantic schema auto-exported to JSON Schema), internally consistent (a pytest-enforced invariant suite), linked (household, family, employer, and colleague edges resolved at generation time), and temporally coherent (a typed chronological event list checked against key snapshot fields). The reference release package, \texttt{ProfileFoundry-Core-100K}, contains 100{,}000 adult profiles across eight English-language locales (US, UK, IN, CA, AU, IE, NZ, PH), with 709{,}228 events, 40{,}338 households, 52{,}491 employers, and 518{,}564 bidirectional relationship edges. Per-locale KS-style marginal gaps against authoritative reference statistics (ACS, ONS, Census of India, StatCan, ABS) are at or below 0.124 per attribute with mean 0.074--0.089 across five validated locales; only a few values still exceed the locked 0.10 / 0.07 targets and are disclosed rather than tuned away. All 100{,}000 profiles pass the release consistency suite. We ship a Wikidata-Bloom leakage audit (683{,}897-record filter, 0.342\% coincidence rate, below our 0.5\% escalation threshold) plus exact self-collision and email-syntax audits; release emails use reserved ProfileFoundry domains, so HIBP account-breach lookup is not part of the current evidence. Deterministic regeneration is fixture-verified under a pinned generation date. The dataset package is prepared under CC-BY-4.0 and the SDK under MIT.
 \end{abstract}
 
 % ===========================================================================
@@ -228,7 +228,7 @@ Three choices distinguish the Person Object from a flat tabular schema:
 
 \subsection{Linkage-first household construction}
 
-Figure~\ref{fig:architecture} summarizes the generator and audit flow. Generation is household-first: the sampler first draws a household composition from the per-locale household table (e.g.\ Census of India 2011 for IN, ACS 2023 Table B11016 for US), then fills member slots (head, spouse, adult child, grandparent, roommate) with Persons whose age, sex, and surname patterns are constrained by the slot role. Within-household linkage is therefore correct by construction rather than retrofitted. Cross-household family edges are deferred to v1.1.
+Figure~\ref{fig:architecture} summarizes the generator and audit flow. Generation is household-first: the sampler first draws a household composition from the per-locale household table (e.g.\ Census of India 2011 for IN, ACS 2023 Table B11016 for US), then fills member slots (head, spouse, adult child, grandparent, roommate) with Persons whose age, sex, and surname patterns are constrained by the slot role. Within-household linkage is therefore established at generation time rather than retrofitted, and is reciprocal and closed over the edges it materializes. Spouse edges are materialized for the head--spouse pair; non-head married slots carry an external-spouse sentinel (Appendix~\ref{app:realism}). Cross-household family edges are deferred to v1.1.
 
 \subsection{Locale-conditioned attribute sampling}
 
@@ -331,9 +331,9 @@ Beyond the marginal gaps, every Person Object must pass a structural and semanti
 \begin{itemize}
     \item No event before \texttt{dob}; generated profiles are adults.
     \item No employment before exact age 18 in the adult-core release.
-    \item Spouse references are mutual: \texttt{a.family.spouse == b.profile\_id} $\Leftrightarrow$ \texttt{b.family.spouse == a.profile\_id}.
-    \item All household members share \texttt{household\_id}; the within-household family graph is closed.
-    \item Replay validation checks that birth, move, employment, education, and marriage events agree with key snapshot fields.
+    \item Materialized spouse references are mutual: \texttt{a.family.spouse == b.profile\_id} $\Leftrightarrow$ \texttt{b.family.spouse == a.profile\_id} (non-head married slots may instead carry an external-spouse sentinel; Appendix~\ref{app:realism}).
+    \item All household members share \texttt{household\_id}; the within-household family graph is closed over its materialized edges.
+    \item Replay validation checks that birth, move, employment, education, and marriage events agree with key snapshot fields, and that no event is dated after the pinned generation date.
     \item Credit score and \texttt{credit\_score\_scale} are either both set or both null; when set, the score lies within the declared scale's range.
 \end{itemize}
 
@@ -426,8 +426,8 @@ The schema reserves a \texttt{documents[]} field for compatibility, but the rele
 \paragraph{Current-state parquet history.}
 The Person Object schema supports address and employment validity intervals, and the normalized parquet export exposes common temporal payloads directly. Canonical \texttt{addresses[]} keeps the current address first and historical move addresses after it with \texttt{valid\_to} populated; \texttt{addresses.parquet} mirrors those histories and links rows to source event IDs. \texttt{events.parquet} carries typed columns for move addresses, employment transitions, education details, marriage/name-change metadata, and credit deltas. The JSONL Person Object remains canonical for full-fidelity replay.
 
-\paragraph{No cross-household family edges.}
-Within-household family graphs are constructed; cross-household family edges (e.g.\ siblings in different households, grandparents in a separate household) are deferred to v1.1. This is a known limitation for cross-household record-linkage research, although the within-household graph is the headline contribution.
+\paragraph{No cross-household family edges; partial spouse materialization.}
+Within-household family graphs are constructed; cross-household family edges (e.g.\ siblings in different households, grandparents in a separate household) are deferred to v1.1. Relatedly, spouse edges are materialized only for the head--spouse slot pair, so a married non-head member (adult child, grandparent, roommate) carries an external-spouse sentinel rather than a co-resident partner. This is a known limitation for cross-household record-linkage research, although the within-household graph is the headline contribution. A fuller manual-audit inventory of realism boundaries (occupation/income mix, native-born population, finance-tier gating, and others) is given in Appendix~\ref{app:realism}.
 
 \paragraph{Wikidata Bloom false positives.}
 The leakage audit uses a Bloom filter at FP rate $10^{-4}$. Any reported leakage rate is therefore an upper bound that also includes common-name coincidences (e.g.\ a synthetic ``James Smith born in London'' will match a real Wikidata person of that name and birth-city without identifying anyone). Hand-review of a sample of flagged profiles is included in the leakage report.
@@ -448,7 +448,7 @@ All profiles are fully synthetic by construction. The leakage audit is intended 
 \section{Conclusion}
 % ===========================================================================
 
-We introduced \textsc{ProfileFoundry} as an open, citable foundation for synthetic populations of people. The v1.0 release package for \texttt{ProfileFoundry-Core-100K} delivers 100{,}000 adult Person Objects across eight locales --- 709{,}802 events, 40{,}338 households, 52{,}485 employers, and 518{,}564 relationship edges --- generated in $\approx 4.5$ minutes on a laptop, with deterministic regeneration verified on a pinned 70-profile fixture. Its four pillars are backed by concrete evidence: an auto-exported schema, 100\% release-consistency pass rate, referentially checked parquet star schema, deterministic event backfill, five-locale marginal validation with disclosed gaps, and leakage audits whose non-zero findings are quantified rather than waved away.
+We introduced \textsc{ProfileFoundry} as an open, citable foundation for synthetic populations of people. The v1.0 release package for \texttt{ProfileFoundry-Core-100K} delivers 100{,}000 adult Person Objects across eight locales --- 709{,}228 events, 40{,}338 households, 52{,}491 employers, and 518{,}564 relationship edges --- generated in $\approx 4.5$ minutes on a laptop, with deterministic regeneration verified on a pinned 70-profile fixture. Its four pillars are backed by concrete evidence: an auto-exported schema, 100\% release-consistency pass rate, referentially checked parquet star schema, deterministic event backfill, five-locale marginal validation with disclosed gaps, and leakage audits whose non-zero findings are quantified rather than waved away.
 
 The release is intentionally narrower than the original proposal. It focuses on the structured core: schema, deterministic generation, linkage, temporal coherence, validation, and leakage audits. Shipping a smaller artifact with these claims defended end-to-end gives downstream work on record linkage, agent-based modeling, KYC / AML testing, PII extraction, and privacy research a stable substrate to build on.
 
@@ -634,6 +634,35 @@ The main paper includes the canonical Person Object example (Figure~\ref{fig:her
   \caption{Distributional validation diagnostic for the five full-validation locales. Dashed lines mark the locked per-attribute and mean-gap targets.}
   \label{fig:ks-audit}
 \end{figure}
+
+\section{Extended Realism Limitations}
+\label{app:realism}
+
+The main-text limitations (\S\ref{sec:limits}) focus on the properties most visible in the validation and leakage reports. A deeper manual audit of the full 100{,}000-profile release surfaced additional realism boundaries. We enumerate them here in the same disclose-rather-than-tune spirit: each is a documented modeling choice or a bounded artifact, not a silent defect. Figures are measured on the released v1.0 artifact.
+
+\paragraph{Occupation mix skews to service/entry work.}
+Occupation titles are drawn from a five-tier pool (\S\ref{sec:pipeline}) whose sampling weights and education gates favor entry/service roles. In the release, only \(\approx 6.4\%\) of employed profiles hold a professional, specialized, or managerial title; the most frequent current titles are Retail Sales Associate, Cashier, Administrative Assistant, Waiter/Waitress, and Cook. National labor statistics place professional/managerial/technical employment far higher (e.g.\ \(\sim 35\text{--}40\%\) in the US/UK). Downstream users modeling the occupational structure of a labor force should treat the high-skill tail as under-represented.
+
+\paragraph{Earned income runs below official medians, and income is not KS-validated.}
+Because income is sampled within each occupation tier's band, the service-heavy occupation mix pulls median earned income below authoritative figures: median earner income is \(\approx\)\$32.7K (US), \pounds24.8K (UK), \$45.8K (AU), and EUR~29.6K (IE), each roughly 30--40\% below the corresponding national median. Income and occupation are deliberately \emph{not} part of the per-attribute KS validation in \S\ref{sec:validation} (which covers age, education, and marital status), so this gap is disclosed here rather than measured against a reference table. IN/PH income magnitudes are plausible for their local wage structures.
+
+\paragraph{Partial spouse materialization.}
+Within-household linkage materializes a reciprocal spouse edge only for the head--spouse slot pair. Any other adult slot (adult child, grandparent, roommate) that is independently sampled as \texttt{Married} or \texttt{Cohabiting} receives the sentinel \texttt{spouse = "external"} rather than a generated co-resident partner. In the release this affects \(\approx 18.8\%\) of married/cohabiting profiles overall and is concentrated in multigenerational locales (IN 39.1\%, PH 24.6\%). Two consequences follow: (i) a married adult child can co-reside with parents while their spouse is external, and (ii) the two grandparents in a household are linked downward to the head but not to each other, so 216 of 249 elderly co-resident opposite-sex pairs read as two unlinked ``married-to-external'' individuals rather than a couple. The within-household family graph is therefore reciprocal and closed \emph{over materialized edges only}; full spouse materialization across non-head slots is deferred alongside the cross-household edges of \S\ref{sec:limits}.
+
+\paragraph{Finance tier is gated on earned income.}
+\texttt{finance\_status} is derived from earned-income percentile, so the \(\approx 28\%\) of profiles with zero earned income (students, homemakers, and other non-earners; \(\approx 29\%\) of working-age adults carry no employment record) have a null finance tier even when net worth and credit score are populated. Net worth and credit score are sampled independently and remain present for many zero-income profiles. Users keying on \texttt{finance\_status} should treat null as ``no independent earned income,'' not ``no financial standing.''
+
+\paragraph{Native-born population only.}
+Every profile's \texttt{birth\_country} and \texttt{nationality} equal its locale; birth \emph{city} varies within the locale but no profile is foreign-born. This understates the foreign-born share of immigration-heavy locales (e.g.\ \(\sim\)14--30\% in the US/UK/CA/AU) and should be considered before using the release for migration or naturalization scenarios.
+
+\paragraph{Over-credentialing in the high-professional tier.}
+The high-professional occupation tier is gated to a doctorate-level education index. This keeps doctors and lawyers coherent but forces a doctorate onto roles where a bachelor's or master's is typical (architects, civil/mechanical/electrical engineers, chefs, pilots). The affected populations are small (tens of profiles each) but their education level is systematically too high.
+
+\paragraph{Adult age bounds and single-record education.}
+The release is adult-only and additionally capped at age 79, so the 80+ cohort present in reference age tables is absent (this contributes to the conservative age-gap diagnostics of \S\ref{sec:validation}). Each profile carries at most one (terminal) education record, so a profile's full education ladder (e.g.\ a prior bachelor's behind a master's) is not represented.
+
+\paragraph{Locale-invariant secondary attributes.}
+Some low-salience attributes use a single global distribution rather than a locale-conditioned one; blood type is the clearest example (one ABO/Rh distribution across all eight locales, which understates, e.g., the higher B+ share in India). These attributes are not claimed as reference-grounded.
 
 \section{Command-Line Reference}
 \label{app:commands}
