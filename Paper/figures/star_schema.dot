@@ -1,0 +1,32 @@
+graph star_schema {
+  layout=twopi;
+  root=profiles;
+  ranksep=2.6;
+  bgcolor="white";
+  labelloc="t";
+  label=<<b>Parquet star schema exported by ProfileFoundry-Core-100K</b><br/><br/><font point-size="11">All release files are hashed in MANIFEST.json; referential integrity is asserted at export time</font>>;
+  fontname="Helvetica";
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=10,
+        margin="0.16,0.10", fillcolor="#E8F7F4", color="#1F9E8A"];
+  edge [color="#6B7280", penwidth=1.4];
+  profiles [label="profiles.parquet\n100,000 rows\nPK: profile_id",
+            fillcolor="white", color="#17324D", penwidth=2.2, fontsize=12];
+  addresses [label="addresses.parquet\n167,089 rows\nFK: profile_id"];
+  employment [label="employment.parquet\n111,955 rows\nFK: profile_id, employer_id"];
+  education [label="education.parquet\n74,738 rows\nFK: profile_id"];
+  social_handles [label="social_handles.parquet\n135,103 rows\nFK: profile_id, platform"];
+  health_allergies [label="health_allergies.parquet\n36,792 rows\nFK: profile_id"];
+  events [label="events.parquet\n709,228 rows\nFK: profile_id, event_id"];
+  households [label="households.parquet\n40,338 rows\nFK: household_id"];
+  relationships [label="relationships.parquet\n518,564 rows\nFK: profile_id_a/b"];
+  employers [label="employers.parquet\n52,491 rows\nFK: employer_id"];
+  profiles -- addresses;
+  profiles -- employment;
+  profiles -- education;
+  profiles -- social_handles;
+  profiles -- health_allergies;
+  profiles -- events;
+  profiles -- households;
+  profiles -- relationships;
+  profiles -- employers;
+}

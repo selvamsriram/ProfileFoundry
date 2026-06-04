@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import math
 import re
+import subprocess
 import sys
 from datetime import date
 from pathlib import Path
@@ -113,61 +114,74 @@ def save(fig, name: str) -> None:
     plt.close(fig)
 
 
-def architecture_overview() -> None:
-    fig, ax = plt.subplots(figsize=(13.5, 6.6))
-    ax.set_xlim(0, 1)
-    ax.set_ylim(0, 1)
-    _clean_axes(ax)
+def render_dot(name: str, dot_source: str) -> None:
+    """Render a Graphviz DOT diagram to a vector PDF and a preview PNG.
 
-    columns = [
-        ("Reference grounding", 0.05, COLORS["blue"], [
-            "ACS / ONS / Census\nStatCan / ABS",
-            "Name, geo, household\nand occupation pools",
-            "Wikidata Bloom\nreserved email domains",
+    Schematic (box-and-arrow) figures use a deterministic Graphviz layout engine
+    instead of hand-placed matplotlib boxes, which avoids overlap and overflow.
+    The .dot source is committed alongside the rendered artifacts.
+    """
+    dot_path = FIG_DIR / f"{name}.dot"
+    dot_path.write_text(dot_source, encoding="utf-8")
+    subprocess.run(["dot", "-Tpdf", str(dot_path), "-o", str(FIG_DIR / f"{name}.pdf")], check=True)
+    subprocess.run(["dot", "-Tpng", "-Gdpi=200", str(dot_path), "-o", str(FIG_DIR / f"{name}.png")], check=True)
+
+
+def _html_stack(title: str, color: str, items: list[str]) -> str:
+    """A Graphviz HTML-like node label: a colored header over stacked item rows."""
+    rows = "".join(f'<tr><td align="left">{it}</td></tr>' for it in items)
+    return (
+        f'<<table border="0" cellborder="1" cellspacing="0" cellpadding="9" '
+        f'color="{color}" bgcolor="white">'
+        f'<tr><td bgcolor="{color}"><font color="white"><b>{title}</b></font></td></tr>'
+        f'{rows}</table>>'
+    )
+
+
+def architecture_overview() -> None:
+    stages = [
+        ("ref", "Reference grounding", COLORS["blue"], [
+            "ACS / ONS / Census<br/>StatCan / ABS",
+            "Name, geo, household<br/>and occupation pools",
+            "Wikidata Bloom<br/>reserved email domains",
         ]),
-        ("Deterministic generation", 0.30, COLORS["teal"], [
-            "Household-first\ncomposition sampler",
-            "Person factory\nfield dependency order",
-            "Employer and family\nedge resolver",
-            "Event backfill\nUUID5 event ids",
+        ("gen", "Deterministic generation", COLORS["teal"], [
+            "Household-first<br/>composition sampler",
+            "Person factory<br/>field dependency order",
+            "Employer and family<br/>edge resolver",
+            "Event backfill<br/>UUID5 event ids",
         ]),
-        ("Validation gates", 0.56, COLORS["gold"], [
-            "Pydantic schema\nand JSON Schema",
-            "Semantic invariants\n+ replay checks",
-            "KS distributional\naudit",
-            "Leakage and collision\naudit",
+        ("val", "Validation gates", COLORS["gold"], [
+            "Pydantic schema<br/>and JSON Schema",
+            "Semantic invariants<br/>+ replay checks",
+            "KS distributional<br/>audit",
+            "Leakage and collision<br/>audit",
         ]),
-        ("Release views", 0.81, COLORS["green"], [
+        ("rel", "Release views", COLORS["green"], [
             "Canonical JSONL",
-            "10-table parquet\nstar schema",
-            "MANIFEST hashes\n+ datasheet",
+            "10-table parquet<br/>star schema",
+            "MANIFEST hashes<br/>+ datasheet",
         ]),
     ]
-
-    for title, x, color, items in columns:
-        _box(ax, (x, 0.89), (0.17, 0.07), title, fc=color, ec=color, fs=11, weight="bold")
-        y = 0.73
-        for item in items:
-            _box(ax, (x, y), (0.17, 0.095), item, fc="#FFFFFF", ec=color, fs=9)
-            y -= 0.15
-
-    for x0, x1 in [(0.22, 0.30), (0.47, 0.56), (0.73, 0.81)]:
-        _arrow(ax, (x0, 0.54), (x1, 0.54), lw=2.0)
-
-    _box(
-        ax,
-        (0.30, 0.05),
-        (0.42, 0.10),
-        "Global seed + household/profile RNGs + reference manifest hash\n"
-        "+ pinned generation date make validation reports auditable",
-        fc="#F8FAFC",
-        ec=COLORS["navy"],
-        fs=10,
-        weight="bold",
+    nodes = "\n".join(f'  {nid} [label={_html_stack(t, c, items)}];' for nid, t, c, items in stages)
+    label = (
+        '<<b>End-to-end architecture of ProfileFoundry v1.0</b><br/><br/>'
+        '<font point-size="11">Global seed + household / profile RNGs + reference manifest hash '
+        '+ pinned generation date make validation reports auditable</font>>'
     )
-    _arrow(ax, (0.51, 0.15), (0.51, 0.25), color=COLORS["navy"], lw=1.8)
-    ax.set_title("ProfileFoundry v1.0 generation and audit architecture", fontsize=15, weight="bold", pad=12)
-    save(fig, "architecture_overview")
+    dot = f"""digraph architecture {{
+  rankdir=LR;
+  bgcolor="white";
+  labelloc="t";
+  label={label};
+  fontname="Helvetica";
+  node [shape=plaintext, fontname="Helvetica", fontsize=11];
+  edge [color="{COLORS['line']}", penwidth=2.0, arrowsize=1.0];
+{nodes}
+  ref -> gen -> val -> rel;
+}}
+"""
+    render_dot("architecture_overview", dot)
 
 
 def release_composition() -> None:
@@ -540,60 +554,45 @@ def star_schema() -> None:
     stats = _load_json("reports/v1_release/stats.json")
     rows = stats["row_counts"]
 
-    fig, ax = plt.subplots(figsize=(13.5, 8.2))
-    ax.set_xlim(0, 1)
-    ax.set_ylim(0, 1)
-    _clean_axes(ax)
-
-    # Central fact table.
-    cw, ch = 0.20, 0.15
-    cx, cy = 0.40, 0.40
-    ccx, ccy = cx + cw / 2, cy + ch / 2
-    _box(ax, (cx, cy), (cw, ch),
-         f"profiles.parquet\n{rows['profiles.parquet']:,} rows\nPK: profile_id",
-         fc="#FFFFFF", ec=COLORS["navy"], fs=11, weight="bold")
-
-    # Satellite tables. Wider boxes + an "FK:" key line that fits at fs 8.5.
-    bw, bh = 0.24, 0.13
-    col_y = [0.73, 0.525, 0.32, 0.115]          # four rows per side (top clears the banner)
-    left_x, right_x = 0.02, 0.74
-    left = [
-        ("addresses.parquet", rows["addresses.parquet"], "FK: profile_id"),
-        ("employment.parquet", rows["employment.parquet"], "FK: profile_id, employer_id"),
-        ("education.parquet", rows["education.parquet"], "FK: profile_id"),
-        ("social_handles.parquet", rows["social_handles.parquet"], "FK: profile_id, platform"),
+    satellites = [
+        ("addresses", "addresses.parquet", rows["addresses.parquet"], "profile_id"),
+        ("employment", "employment.parquet", rows["employment.parquet"], "profile_id, employer_id"),
+        ("education", "education.parquet", rows["education.parquet"], "profile_id"),
+        ("social_handles", "social_handles.parquet", rows["social_handles.parquet"], "profile_id, platform"),
+        ("health_allergies", "health_allergies.parquet", rows["health_allergies.parquet"], "profile_id"),
+        ("events", "events.parquet", rows["events.parquet"], "profile_id, event_id"),
+        ("households", "households.parquet", rows["households.parquet"], "household_id"),
+        ("relationships", "relationships.parquet", rows["relationships.parquet"], "profile_id_a/b"),
+        ("employers", "employers.parquet", rows["employers.parquet"], "employer_id"),
     ]
-    right = [
-        ("events.parquet", rows["events.parquet"], "FK: profile_id, event_id"),
-        ("households.parquet", rows["households.parquet"], "FK: household_id"),
-        ("relationships.parquet", rows["relationships.parquet"], "FK: profile_id_a/b"),
-        ("employers.parquet", rows["employers.parquet"], "FK: employer_id"),
-    ]
-    for (name, n, key), y in zip(left, col_y):
-        _box(ax, (left_x, y), (bw, bh), f"{name}\n{n:,} rows\n{key}", fc="#F8FAFC", ec=COLORS["teal"], fs=8.5)
-    for (name, n, key), y in zip(right, col_y):
-        _box(ax, (right_x, y), (bw, bh), f"{name}\n{n:,} rows\n{key}", fc="#F8FAFC", ec=COLORS["teal"], fs=8.5)
-
-    # Bottom satellite, vertically below the fact table.
-    hb_x, hb_y = cx, 0.05
-    _box(ax, (hb_x, hb_y), (cw, 0.12),
-         f"health_allergies.parquet\n{rows['health_allergies.parquet']:,} rows\nFK: profile_id",
-         fc="#F8FAFC", ec=COLORS["teal"], fs=8.5)
-
-    # Edges land on distinct points along the fact-table border so the heads
-    # never pile up; shrink keeps each head just outside the boxes.
-    edge_y = [ccy + 0.052, ccy + 0.018, ccy - 0.018, ccy - 0.052]
-    for y_src, y_tgt in zip(col_y, edge_y):
-        _arrow(ax, (left_x + bw, y_src + bh / 2), (cx, y_tgt), color=COLORS["line"], shrinkA=3, shrinkB=3)
-    for y_src, y_tgt in zip(col_y, edge_y):
-        _arrow(ax, (right_x, y_src + bh / 2), (cx + cw, y_tgt), color=COLORS["line"], shrinkA=3, shrinkB=3)
-    _arrow(ax, (ccx, hb_y + 0.12), (ccx, cy), color=COLORS["line"], shrinkA=3, shrinkB=3)
-
-    _box(ax, (0.26, 0.90), (0.48, 0.07),
-         "All release files are hashed in MANIFEST.json; referential integrity is asserted at export time.",
-         fc="#FFF8E5", ec=COLORS["gold"], fs=10, weight="bold")
-    ax.set_title("Parquet star schema exported by ProfileFoundry-Core-100K", fontsize=15, weight="bold", pad=12)
-    save(fig, "star_schema")
+    sat_nodes = "\n".join(
+        f'  {nid} [label="{name}\\n{n:,} rows\\nFK: {key}"];'
+        for nid, name, n, key in satellites
+    )
+    edges = "\n".join(f"  profiles -- {nid};" for nid, *_ in satellites)
+    label = (
+        '<<b>Parquet star schema exported by ProfileFoundry-Core-100K</b><br/><br/>'
+        '<font point-size="11">All release files are hashed in MANIFEST.json; '
+        'referential integrity is asserted at export time</font>>'
+    )
+    dot = f"""graph star_schema {{
+  layout=twopi;
+  root=profiles;
+  ranksep=2.6;
+  bgcolor="white";
+  labelloc="t";
+  label={label};
+  fontname="Helvetica";
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=10,
+        margin="0.16,0.10", fillcolor="{COLORS['pale_teal']}", color="{COLORS['teal']}"];
+  edge [color="{COLORS['line']}", penwidth=1.4];
+  profiles [label="profiles.parquet\\n{rows['profiles.parquet']:,} rows\\nPK: profile_id",
+            fillcolor="white", color="{COLORS['navy']}", penwidth=2.2, fontsize=12];
+{sat_nodes}
+{edges}
+}}
+"""
+    render_dot("star_schema", dot)
 
 
 def leakage_flow() -> None:
@@ -610,85 +609,97 @@ def leakage_flow() -> None:
     self_details = "\n".join(self_collision.get("details", []))
     name_dob_count = int(re.search(r"(\d+) \(given_name, family_name, dob\)", self_details).group(1)) if re.search(r"(\d+) \(given_name, family_name, dob\)", self_details) else 0
     name_city_count = int(re.search(r"(\d+) \(given_name, family_name, birth_city\)", self_details).group(1)) if re.search(r"(\d+) \(given_name, family_name, birth_city\)", self_details) else 0
-    fig, ax = plt.subplots(figsize=(13.5, 6.4))
-    ax.set_xlim(0, 1)
-    ax.set_ylim(0, 1)
-    _clean_axes(ax)
-
-    _box(ax, (0.04, 0.42), (0.18, 0.16), "100,000 synthetic\nPerson Objects", fc="#FFFFFF", ec=COLORS["navy"], fs=12, weight="bold")
     audits = [
-        (
-            (0.36, 0.70),
-            COLORS["green"],
-            "Self-collision audit",
-            f"name+dob: {name_dob_count:,}\n"
-            f"name+city: {name_city_count:,}\n"
-            "personal email: 0",
-        ),
-        (
-            (0.36, 0.42),
-            COLORS["blue"],
-            "Wikidata Bloom scan",
-            f"683,897 records\n{wikidata['n_leaks']:,} flagged\n{wikidata_rate:.3f}% < 0.5%",
-        ),
-        (
-            (0.36, 0.14),
-            COLORS["gold"],
-            "Email release audit",
-            f"{email_total:,} emails\n{email['n_leaks']} syntax findings\nmode: {email_mode}",
-        ),
+        ("self", COLORS["green"], "Self-collision audit",
+         f"name+dob: {name_dob_count:,}\\nname+city: {name_city_count:,}\\npersonal email: 0",
+         "self_i", "Expected duplicates\\nat population scale\\nreported, not filtered"),
+        ("wiki", COLORS["blue"], "Wikidata Bloom scan",
+         f"683,897 records\\n{wikidata['n_leaks']:,} flagged\\n{wikidata_rate:.3f}% < 0.5%",
+         "wiki_i", "Below escalation\\nthreshold; dominated by\\ncommon-name coincidence"),
+        ("mail", COLORS["gold"], "Email release audit",
+         f"{email_total:,} emails\\n{email['n_leaks']} syntax findings\\nmode: {email_mode}",
+         "mail_i", "Reserved domains;\\nsubstitute real domains\\nonly with filtering"),
     ]
-    for (x, y), color, title, body in audits:
-        _arrow(ax, (0.22, 0.50), (x, y + 0.08), color=COLORS["line"])
-        _box(ax, (x, y), (0.23, 0.16), f"{title}\n{body}", fc="#FFFFFF", ec=color, fs=10, weight="bold")
-
-    _box(ax, (0.72, 0.70), (0.22, 0.16), "Expected duplicates\nat population scale\nreported, not filtered", fc="#F8FAFC", ec=COLORS["green"], fs=10)
-    _box(ax, (0.72, 0.42), (0.22, 0.16), "Below escalation\nthreshold; dominated by\ncommon-name coincidence", fc="#F8FAFC", ec=COLORS["blue"], fs=10)
-    _box(ax, (0.72, 0.14), (0.22, 0.16), "Reserved domains;\nsubstitute real domains\nonly with filtering", fc="#F8FAFC", ec=COLORS["gold"], fs=10)
-    for y in [0.78, 0.50, 0.22]:
-        _arrow(ax, (0.59, y), (0.72, y), color=COLORS["line"])
-
-    ax.text(0.36, 0.04, f"Email mode: {email_mode}; Wikidata leak count {wikidata['n_leaks']}", fontsize=9, color=COLORS["line"])
-    ax.set_title("Leakage audit flow and interpretation", fontsize=15, weight="bold", pad=12)
-    save(fig, "leakage_audit_flow")
+    audit_nodes = "\n".join(
+        f'  {aid} [label="{title}\\n{body}", color="{color}", fillcolor="white", penwidth=1.8];\n'
+        f'  {iid} [label="{interp}", color="{color}", fillcolor="{COLORS["gray"]}"];'
+        for aid, color, title, body, iid, interp in audits
+    )
+    flow = "\n".join(f"  src -> {aid} -> {iid};" for aid, _, _, _, iid, _ in audits)
+    label = (
+        '<<b>Leakage audit flow and interpretation</b><br/><br/>'
+        f'<font point-size="11">Email mode: {email_mode}; Wikidata leak count {wikidata["n_leaks"]:,}</font>>'
+    )
+    dot = f"""digraph leakage {{
+  rankdir=LR;
+  bgcolor="white";
+  labelloc="t";
+  label={label};
+  fontname="Helvetica";
+  nodesep=0.45;
+  ranksep=1.5;
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=10, margin="0.16,0.11"];
+  edge [color="{COLORS['line']}", penwidth=1.6, arrowsize=0.9];
+  src [label="100,000 synthetic\\nPerson Objects", fillcolor="white", color="{COLORS['navy']}", penwidth=2.2, fontsize=12];
+{audit_nodes}
+{flow}
+}}
+"""
+    render_dot("leakage_audit_flow", dot)
 
 
 def cli_surface() -> None:
     groups = [
-        ("Inspect", COLORS["blue"], [
+        ("inspect", "Inspect", COLORS["blue"], [
             ("verify", "one profile per locale smoke test"),
             ("person", "single Person JSON"),
             ("household", "linked household JSON"),
         ]),
-        ("Generate", COLORS["teal"], [
+        ("generate", "Generate", COLORS["teal"], [
             ("scale", "n profile JSONL"),
             ("scale-households", "n households as Person JSONL"),
             ("export", "JSONL + 12 parquet files + card"),
         ]),
-        ("Audit", COLORS["gold"], [
+        ("audit", "Audit", COLORS["gold"], [
             ("validate", "KS, consistency, leakage snapshot"),
             ("scale-smoke", "throughput timing"),
         ]),
-        ("Release scripts", COLORS["green"], [
+        ("release", "Release scripts", COLORS["green"], [
             ("run_full_core.py", "100K artifact + reports"),
             ("verify_reproducibility.py", "fixture byte check"),
             ("ingest_wikidata_persons.py", "Bloom leakage filter"),
             ("push_to_hf.py", "publish dataset bundle"),
         ]),
     ]
-    fig, ax = plt.subplots(figsize=(13.5, 6.4))
-    ax.set_xlim(0, 1)
-    ax.set_ylim(0, 1)
-    _clean_axes(ax)
-    for i, (title, color, items) in enumerate(groups):
-        x = 0.04 + i * 0.24
-        _box(ax, (x, 0.84), (0.20, 0.08), title, fc=color, ec=color, fs=12, weight="bold")
-        y = 0.68
-        for cmd, desc in items:
-            _box(ax, (x, y), (0.20, 0.105), f"{cmd}\n{desc}", fc="#FFFFFF", ec=color, fs=9)
-            y -= 0.14
-    ax.set_title("Command surface: from inspection to release", fontsize=15, weight="bold", pad=12)
-    save(fig, "cli_surface")
+
+    def _cmd_table(title: str, color: str, items: list[tuple[str, str]]) -> str:
+        rows = "".join(
+            f'<tr><td align="left"><b>{cmd}</b>&nbsp;&mdash;&nbsp;{desc}</td></tr>'
+            for cmd, desc in items
+        )
+        return (
+            f'<<table border="0" cellborder="1" cellspacing="0" cellpadding="8" '
+            f'color="{color}" bgcolor="white">'
+            f'<tr><td bgcolor="{color}"><font color="white"><b>{title}</b></font></td></tr>'
+            f'{rows}</table>>'
+        )
+
+    nodes = "\n".join(f"  {gid} [label={_cmd_table(t, c, items)}];" for gid, t, c, items in groups)
+    order = " -> ".join(gid for gid, *_ in groups)
+    dot = f"""digraph cli_surface {{
+  rankdir=LR;
+  bgcolor="white";
+  labelloc="t";
+  label=<<b>Command surface: from inspection to release</b>>;
+  fontname="Helvetica";
+  nodesep=0.5;
+  node [shape=plaintext, fontname="Helvetica", fontsize=10];
+  edge [style=invis];
+{nodes}
+  {order};
+}}
+"""
+    render_dot("cli_surface", dot)
 
 
 def example_profile_timeline() -> None:

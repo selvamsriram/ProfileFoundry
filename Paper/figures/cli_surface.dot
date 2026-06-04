@@ -1,0 +1,15 @@
+digraph cli_surface {
+  rankdir=LR;
+  bgcolor="white";
+  labelloc="t";
+  label=<<b>Command surface: from inspection to release</b>>;
+  fontname="Helvetica";
+  nodesep=0.5;
+  node [shape=plaintext, fontname="Helvetica", fontsize=10];
+  edge [style=invis];
+  inspect [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="8" color="#2F6FBB" bgcolor="white"><tr><td bgcolor="#2F6FBB"><font color="white"><b>Inspect</b></font></td></tr><tr><td align="left"><b>verify</b>&nbsp;&mdash;&nbsp;one profile per locale smoke test</td></tr><tr><td align="left"><b>person</b>&nbsp;&mdash;&nbsp;single Person JSON</td></tr><tr><td align="left"><b>household</b>&nbsp;&mdash;&nbsp;linked household JSON</td></tr></table>>];
+  generate [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="8" color="#1F9E8A" bgcolor="white"><tr><td bgcolor="#1F9E8A"><font color="white"><b>Generate</b></font></td></tr><tr><td align="left"><b>scale</b>&nbsp;&mdash;&nbsp;n profile JSONL</td></tr><tr><td align="left"><b>scale-households</b>&nbsp;&mdash;&nbsp;n households as Person JSONL</td></tr><tr><td align="left"><b>export</b>&nbsp;&mdash;&nbsp;JSONL + 12 parquet files + card</td></tr></table>>];
+  audit [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="8" color="#E3A72F" bgcolor="white"><tr><td bgcolor="#E3A72F"><font color="white"><b>Audit</b></font></td></tr><tr><td align="left"><b>validate</b>&nbsp;&mdash;&nbsp;KS, consistency, leakage snapshot</td></tr><tr><td align="left"><b>scale-smoke</b>&nbsp;&mdash;&nbsp;throughput timing</td></tr></table>>];
+  release [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="8" color="#5FA85F" bgcolor="white"><tr><td bgcolor="#5FA85F"><font color="white"><b>Release scripts</b></font></td></tr><tr><td align="left"><b>run_full_core.py</b>&nbsp;&mdash;&nbsp;100K artifact + reports</td></tr><tr><td align="left"><b>verify_reproducibility.py</b>&nbsp;&mdash;&nbsp;fixture byte check</td></tr><tr><td align="left"><b>ingest_wikidata_persons.py</b>&nbsp;&mdash;&nbsp;Bloom leakage filter</td></tr><tr><td align="left"><b>push_to_hf.py</b>&nbsp;&mdash;&nbsp;publish dataset bundle</td></tr></table>>];
+  inspect -> generate -> audit -> release;
+}
