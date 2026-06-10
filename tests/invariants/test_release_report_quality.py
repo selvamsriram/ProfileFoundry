@@ -84,20 +84,50 @@ def test_release_stats_include_current_metadata_and_row_counts() -> None:
 def test_paper_headline_counts_match_release_reports() -> None:
     stats = _release_stats()
     leakage = _release_leakage()
+    validation = _release_validation()
     paper = (ROOT / "Paper/main.tex").read_text()
-    figure_script = (ROOT / "Paper/figures/make_submission_figures.py").read_text()
+    figure_script = (ROOT / "Paper/figures/make_distribution_figures.py").read_text()
     release_plan = (ROOT / "notes/RELEASE_PLAN.md").read_text()
 
-    for key in ("n_events", "n_households", "n_employers", "n_relationships"):
+    for key in (
+        "n_events",
+        "n_addresses",
+        "n_employment_records",
+        "n_education_records",
+        "n_social_handles",
+        "n_health_allergies",
+        "n_households",
+        "n_employers",
+        "n_relationships",
+    ):
         assert _latex_int(stats[key]) in paper, key
+
+    # Release provenance pins.
+    assert stats["reference_manifest_hash"] in paper
+    assert str(stats["global_seed"]) in paper
+    assert stats["generation_date"] in paper
+    assert f"{stats['duration_seconds']:.1f}" in paper
+
+    # Per-locale validation gaps as rounded in the paper table.
+    for row in validation.values():
+        for key in ("age_ks_male", "age_ks_female", "education_ks", "marital_ks"):
+            assert f"{row[key]:.3f}" in paper, key
+        mean = sum(
+            row[key]
+            for key in ("age_ks_male", "age_ks_female", "education_ks", "marital_ks")
+        ) / 4
+        assert f"{mean:.3f}" in paper
 
     wikidata_rate = leakage["wikidata"]["metadata"]["leakage_rate"] * 100
     assert f"{wikidata_rate:.3f}\\%" in paper
 
     name_dob = _collision_count(leakage, "given_name, family_name, dob")
     name_city = _collision_count(leakage, "given_name, family_name, birth_city")
-    assert f"{name_dob} / {_latex_int(stats['n_total'])}" in paper
-    assert f"{name_city} / {_latex_int(stats['n_total'])}" in paper
+    collision_meta = leakage["self_collision"]["metadata"]
+    assert f"name + DOB & {name_dob} &" in paper
+    assert f"name + birth city & {_latex_int(name_city)} &" in paper
+    assert _latex_int(collision_meta["n_unique_name_dob"]) in paper
+    assert _latex_int(collision_meta["n_unique_name_city"]) in paper
 
     assert "syntax/uniqueness audit" in paper or "Email syntax" in paper
 
@@ -125,30 +155,23 @@ def test_paper_headline_counts_match_release_reports() -> None:
     for token in stale_tokens:
         assert token not in paper
 
-    assert "10 relational tables" in paper
-    assert "ten files backing" in paper
-    assert "\\texttt{social\\_handles.parquet}" in paper
-    assert "\\texttt{health\\_allergies.parquet}" in paper
-    assert "10-table parquet" in figure_script
+    assert "social_handles.parquet" in paper
+    assert "health_allergies.parquet" in paper
+    assert "person_objects.parquet" in paper
+
+    # The figure script hard-codes report numbers; they must match the reports.
+    for key in ("n_events", "n_addresses", "n_relationships", "n_households", "n_employers"):
+        assert f"{stats[key]:_}" in figure_script, key
+    assert f"{name_dob} / N_TOTAL" in figure_script
+    assert f"{name_city} / N_TOTAL" in figure_script
+    assert f"{leakage['wikidata']['n_leaks']} / N_TOTAL" in figure_script
     assert "social_handles.parquet" in figure_script
     assert "health_allergies.parquet" in figure_script
     assert "8-table parquet" not in figure_script
+
     assert "10 relational parquet files" in release_plan
     assert "social_handles.parquet" in release_plan
     assert "health_allergies.parquet" in release_plan
-
-    current_hero_tokens = [
-        "donnabushdhicn@us.people.profilefoundry.example",
-        "davis-webbpartners.us.employers.profilefoundry.example",
-        "Loan Officer at Davis-Webb Partners",
-        "emp\\_us\\_0000198",
-        "47 released workers share this employer id",
-        "11d0cf58daf037b2",
-        "Bachelor in Finance; Paul University",
-        "Deterministic non-credit event backfill",
-    ]
-    for token in current_hero_tokens:
-        assert token in paper
 
 
 def test_paper_pdf_is_fresh_for_current_sources() -> None:
@@ -170,17 +193,30 @@ def test_paper_cli_docs_cover_current_hibp_and_release_pin_options() -> None:
     for token in stale_tokens:
         assert token not in paper
 
+    # The repro checklist must pin the generation date and skip live HIBP,
+    # and the leakage section must frame HIBP as optional, not a release metric.
     current_tokens = [
-        "email syntax audit by default",
-        "Live HIBP breached-account checks are explicit and bounded",
-        "\\texttt{--hibp/--skip-hibp}",
-        "\\texttt{--hibp-max-emails}",
-        "\\texttt{--generation-date}",
-        "\\texttt{--exported-at}",
-        "\\texttt{--skip-hibp}",
+        "--generation-date",
+        "--skip-hibp",
+        "optional diagnostic",
     ]
     for token in current_tokens:
         assert token in paper
+
+
+def test_paper_review_version_is_anonymized() -> None:
+    paper = (ROOT / "Paper/main.tex").read_text()
+    if "\\usepackage[review]{acl}" not in paper:
+        return  # camera-ready mode; identifying links are expected
+
+    deanonymizing_tokens = [
+        "srirxml",
+        "github.com/selvamsriram",
+        "huggingface.co/",
+        "\\section*{Acknowledgments}\n\nWe thank",
+    ]
+    for token in deanonymizing_tokens:
+        assert token not in paper, f"review-mode paper contains identifying token: {token}"
 
 
 def test_release_email_audit_uses_reserved_domain_semantics() -> None:
@@ -288,7 +324,7 @@ def test_release_readme_and_manual_testing_notes_do_not_retain_stale_claims() ->
 
 
 def test_submission_figure_script_has_no_stale_hibp_assumptions() -> None:
-    figure_script = (ROOT / "Paper/figures/make_submission_figures.py").read_text()
+    figure_script = (ROOT / "Paper/figures/make_distribution_figures.py").read_text()
 
     stale_tokens = [
         "n_breached",

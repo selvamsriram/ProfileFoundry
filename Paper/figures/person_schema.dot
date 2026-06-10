@@ -1,0 +1,18 @@
+digraph G {
+  graph [rankdir=TB, bgcolor="white", margin=0.02, pad=0.05];
+  node [shape=plain, fontname="Helvetica"];
+  person [label=<
+  <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" COLOR="#17324D">
+    <TR><TD COLSPAN="3" BGCOLOR="#EAF3FA"><FONT POINT-SIZE="18"><B>Person Object v0.1</B></FONT><BR/><FONT POINT-SIZE="12">profile_id, locale, schema_version</FONT></TD></TR>
+    <TR>
+      <TD BGCOLOR="#F4F8FB"><FONT POINT-SIZE="14"><B>Snapshot sections</B></FONT></TD>
+      <TD BGCOLOR="#F4F8FB"><FONT POINT-SIZE="14"><B>Linkage sections</B></FONT></TD>
+      <TD BGCOLOR="#F4F8FB"><FONT POINT-SIZE="14"><B>Timeline and provenance</B></FONT></TD>
+    </TR>
+    <TR>
+      <TD ALIGN="LEFT"><FONT POINT-SIZE="12"><B>identity</B>: names, DOB, gender, marital status, birth city<BR ALIGN="LEFT"/><B>contact</B>: reserved emails, phones, social handles<BR ALIGN="LEFT"/><B>addresses[]</B>: current + history, valid_from/to<BR ALIGN="LEFT"/><B>employment[]</B>: employer_id, title, salary, tenure<BR ALIGN="LEFT"/><B>education[]</B>, <B>finance</B>, <B>health</B>, <B>ids</B></FONT></TD>
+      <TD ALIGN="LEFT"><FONT POINT-SIZE="12"><B>household_id</B>: shared address context<BR ALIGN="LEFT"/><B>family</B>: spouse, parents, children, siblings<BR ALIGN="LEFT"/><B>employer_id</B>: current and historical employer links<BR ALIGN="LEFT"/><B>relationships.parquet</B>: directed graph edges</FONT></TD>
+      <TD ALIGN="LEFT"><FONT POINT-SIZE="12"><B>events[]</B>: date-ordered discriminated union<BR ALIGN="LEFT"/>birth, education, move, job_change,<BR ALIGN="LEFT"/>marriage, divorce, name_change, credit_event<BR ALIGN="LEFT"/><B>documents[]</B>: reserved for v1.1 forms/scenarios<BR ALIGN="LEFT"/><B>generation</B>: seed, SDK version, manifest hash</FONT></TD>
+    </TR>
+  </TABLE>>];
+}

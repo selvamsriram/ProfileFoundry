@@ -83,7 +83,7 @@ def main() -> int:
     validation_md = (REPO_ROOT / "reports/v1_release/validation.md").read_text()
     paper = (REPO_ROOT / "Paper/main.tex").read_text()
     datasheet = (REPO_ROOT / "Paper/datasheet.md").read_text()
-    figure_script = (REPO_ROOT / "Paper/figures/make_submission_figures.py").read_text()
+    figure_script = (REPO_ROOT / "Paper/figures/make_distribution_figures.py").read_text()
     readme = (REPO_ROOT / "README.md").read_text()
     manual = (REPO_ROOT / "notes/FEATURES_AND_MANUAL_TESTING.md").read_text()
     release_plan = (REPO_ROOT / "notes/RELEASE_PLAN.md").read_text()
@@ -162,17 +162,33 @@ def main() -> int:
     max_mean = max(validation_means.values())
     max_mean_token = f"{max_mean:.3f}"
 
-    for key in ("n_events", "n_households", "n_employers", "n_relationships"):
+    for key in (
+        "n_events",
+        "n_addresses",
+        "n_employment_records",
+        "n_education_records",
+        "n_social_handles",
+        "n_health_allergies",
+        "n_households",
+        "n_employers",
+        "n_relationships",
+    ):
         expected = _latex_int(stats[key])
         if expected not in paper:
             errors.append(f"Paper/main.tex does not contain current {key}={expected}")
-    if f"at or below {max_gap_token} per attribute" not in paper:
+    if stats["reference_manifest_hash"] not in paper:
+        errors.append("Paper/main.tex is missing the current reference manifest hash")
+    if str(stats["global_seed"]) not in paper:
+        errors.append("Paper/main.tex is missing the current global seed")
+    if stats["generation_date"] not in paper:
+        errors.append("Paper/main.tex is missing the current generation date")
+    if f"{stats['duration_seconds']:.1f}" not in paper:
+        errors.append("Paper/main.tex is missing the current release run duration")
+    if max_gap_token not in paper:
         errors.append(f"Paper/main.tex is missing current max validation gap {max_gap_token}")
-    if f"{min_mean_token}--{max_mean_token}" not in paper:
-        errors.append(
-            f"Paper/main.tex is missing current validation mean range "
-            f"{min_mean_token}--{max_mean_token}"
-        )
+    for loc, mean in validation_means.items():
+        if f"{mean:.3f}" not in paper:
+            errors.append(f"Paper/main.tex is missing current {loc} validation mean {mean:.3f}")
 
     wikidata_rate = leakage["wikidata"]["metadata"]["leakage_rate"] * 100
     if f"{wikidata_rate:.3f}\\%" not in paper:
@@ -182,12 +198,16 @@ def main() -> int:
     name_city = _collision_count(leakage, "given_name, family_name, birth_city")
     if name_dob is None:
         errors.append("release leakage report is missing name+dob self-collision detail")
-    elif f"{name_dob} / {_latex_int(stats['n_total'])}" not in paper:
+    elif f"name + DOB & {name_dob} &" not in paper:
         errors.append(f"Paper/main.tex does not contain current name+dob collisions={name_dob}")
     if name_city is None:
         errors.append("release leakage report is missing name+city self-collision detail")
-    elif f"{name_city} / {_latex_int(stats['n_total'])}" not in paper:
+    elif f"name + birth city & {_latex_int(name_city)} &" not in paper:
         errors.append(f"Paper/main.tex does not contain current name+city collisions={name_city}")
+    collision_meta = leakage["self_collision"]["metadata"]
+    for meta_key in ("n_unique_name_dob", "n_unique_name_city"):
+        if _latex_int(collision_meta[meta_key]) not in paper:
+            errors.append(f"Paper/main.tex is missing current {meta_key} count")
 
     email = leakage["email"]
     if email["mode"] != "syntax_only" or email["n_leaks"] != 0:
@@ -225,31 +245,17 @@ def main() -> int:
         if token in paper:
             errors.append(f"Paper/main.tex still contains stale token: {token}")
 
-    current_hero_tokens = (
-        "donnabushdhicn@us.people.profilefoundry.example",
-        "davis-webbpartners.us.employers.profilefoundry.example",
-        "Loan Officer at Davis-Webb Partners",
-        "emp\\_us\\_0000198",
-        "47 released workers share this employer id",
-        "11d0cf58daf037b2",
-        "Bachelor in Finance; Paul University",
-        "Deterministic non-credit event backfill",
-    )
-    for token in current_hero_tokens:
-        if token not in paper:
-            errors.append(f"Paper/main.tex is missing current hero token: {token}")
+    # Review-mode anonymity guard: the submission paper must not carry
+    # identifying artifact links while in ACL review mode.
+    if "\\usepackage[review]{acl}" in paper:
+        for token in ("srirxml", "github.com/selvamsriram", "huggingface.co/"):
+            if token in paper:
+                errors.append(f"review-mode Paper/main.tex contains identifying token: {token}")
 
     current_schema_tokens = (
-        (paper, "Paper/main.tex", "10 relational tables"),
-        (paper, "Paper/main.tex", "ten files backing"),
-        (paper, "Paper/main.tex", "\\texttt{social\\_handles.parquet}"),
-        (paper, "Paper/main.tex", "\\texttt{health\\_allergies.parquet}"),
-        (paper, "Paper/main.tex", "\\texttt{member\\_profile\\_ids\\_json}"),
-        (paper, "Paper/main.tex", "employee profile ID lists"),
-        (paper, "Paper/main.tex", "pool or inferred industry/size metadata"),
-        (paper, "Paper/main.tex", "pool-or-inferred industry/size metadata"),
-        (paper, "Paper/main.tex", "endpoint household context"),
-        (figure_script, "figure script", "10-table parquet"),
+        (paper, "Paper/main.tex", "social_handles.parquet"),
+        (paper, "Paper/main.tex", "health_allergies.parquet"),
+        (paper, "Paper/main.tex", "person_objects.parquet"),
         (figure_script, "figure script", "social_handles.parquet"),
         (figure_script, "figure script", "health_allergies.parquet"),
         (release_plan, "notes/RELEASE_PLAN.md", "10 relational parquet files"),
@@ -356,7 +362,6 @@ def main() -> int:
                 errors.append(f"{label} overclaims unverified Hugging Face currentness: {token!r}")
     current_hf_caveat_tokens = (
         (readme, "README.md", "run `python scripts/verify_hf_release_current.py` with an `HF_TOKEN`"),
-        (paper, "Paper/main.tex", "Treat the hosted artifact"),
         (dataset_card, "dataset_card.md", "verify the remote `MANIFEST.json`"),
         (hf_export, "hf_export.py", "verify the remote `MANIFEST.json`"),
         (release_plan, "notes/RELEASE_PLAN.md", "re-uploaded and verified"),
@@ -364,21 +369,10 @@ def main() -> int:
     for content, label, token in current_hf_caveat_tokens:
         if token not in content:
             errors.append(f"{label} is missing Hugging Face currentness caveat: {token}")
-    current_paper_tokens = (
-        "\\texttt{AU-Equifax-0-1200}",
-        "\\texttt{CA-Equifax-300-900}",
-    )
-    for token in current_paper_tokens:
-        if token not in paper:
-            errors.append(f"Paper/main.tex is missing current credit-scale token: {token}")
     current_paper_cli_tokens = (
-        "email syntax audit by default",
-        "Live HIBP breached-account checks are explicit and bounded",
-        "\\texttt{--hibp/--skip-hibp}",
-        "\\texttt{--hibp-max-emails}",
-        "\\texttt{--generation-date}",
-        "\\texttt{--exported-at}",
-        "\\texttt{--skip-hibp}",
+        "--generation-date",
+        "--skip-hibp",
+        "optional diagnostic",
     )
     for token in current_paper_cli_tokens:
         if token not in paper:
