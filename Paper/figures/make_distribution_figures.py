@@ -56,14 +56,22 @@ row_counts = {
     "relationships.parquet": 518_564,
 }
 
-PF_NAVY = "#17324D"
-PF_BLUE = "#2F70B7"
-PF_TEAL = "#1F9E8A"
-PF_GOLD = "#A76B00"
-PF_MUTED = "#5A6470"
-PF_LIGHT_BLUE = "#F4F8FB"
-PF_LIGHT_GOLD = "#FFF8E8"
-PF_LIGHT_TEAL = "#F0FAF8"
+PF_NAVY = "#3C3C46"
+PF_BLUE = "#3D6FA3"
+PF_GREEN = "#3F7D4F"
+PF_TEAL = "#2F8079"
+PF_GOLD = "#B07D2B"
+PF_MAGENTA = "#A8487F"
+PF_PURPLE = "#6B5AA6"
+PF_RUST = "#A8503A"
+PF_MUTED = "#5A6472"
+PF_LIGHT_NEUTRAL = "#F6F6F4"
+PF_LIGHT_BLUE = "#EDF2F8"
+PF_LIGHT_GOLD = "#F8F1E6"
+PF_LIGHT_GREEN = "#EEF4EF"
+PF_LIGHT_MAGENTA = "#F6EEF3"
+PF_LIGHT_PURPLE = "#F1EFF7"
+PF_LIGHT_TEAL = "#EEF5F4"
 
 def base_rc():
     plt.rcParams.update({
@@ -74,6 +82,8 @@ def base_rc():
         "xtick.labelsize": 7,
         "ytick.labelsize": 7,
         "figure.dpi": 160,
+        "pdf.fonttype": 42,
+        "ps.fonttype": 42,
         "savefig.bbox": "tight",
         "savefig.pad_inches": 0.02,
         "axes.spines.top": False,
@@ -121,9 +131,9 @@ def release_dashboard():
     ax = fig.add_subplot(gs[1, 0])
     vlocs = list(validation.keys())
     means = [validation[k][4] for k in vlocs]
-    colors = [PF_GOLD if m > 0.07 else PF_TEAL for m in means]
+    colors = [PF_GOLD if m > 0.07 else PF_GREEN for m in means]
     bars = ax.bar(vlocs, means, color=colors, edgecolor=PF_NAVY, linewidth=0.6)
-    ax.axhline(0.07, color="#9B1C31", linestyle="--", linewidth=1.0, label="mean target 0.07")
+    ax.axhline(0.07, color=PF_RUST, linestyle="--", linewidth=1.0, label="mean target 0.07")
     ax.set_ylim(0, 0.105)
     ax.set_ylabel("Mean marginal gap")
     ax.set_title("C. Validation means are disclosed, not tuned away", loc="left", color=PF_NAVY, fontweight="bold")
@@ -136,7 +146,7 @@ def release_dashboard():
     ax = fig.add_subplot(gs[1, 1])
     entity_keys = ["households", "employers", "relationships", "events"]
     vals = [counts[k] for k in entity_keys]
-    colors = [PF_LIGHT_GOLD, PF_LIGHT_BLUE, PF_LIGHT_TEAL, "#EAF3FA"]
+    colors = [PF_LIGHT_GOLD, PF_LIGHT_BLUE, PF_LIGHT_TEAL, PF_LIGHT_PURPLE]
     bars = ax.bar(entity_keys, vals, color=colors, edgecolor=PF_NAVY, linewidth=0.7)
     ax.set_yscale("log")
     ax.set_ylabel("Rows / entities (log scale)")
@@ -155,7 +165,7 @@ def validation_heatmap():
     attrs = ["age M", "age F", "education", "marital"]
     locs = list(validation.keys())
     data = np.array([validation[l][:4] for l in locs])
-    cmap = LinearSegmentedColormap.from_list("pf_gap", ["#F0FAF8", "#FFF8E8", "#F4C27A", "#B04A5A"])
+    cmap = LinearSegmentedColormap.from_list("pf_gap", [PF_LIGHT_TEAL, PF_LIGHT_GOLD, PF_GOLD, PF_MAGENTA])
     fig, ax = plt.subplots(figsize=(6.5, 2.6))
     im = ax.imshow(data, cmap=cmap, vmin=0, vmax=0.13, aspect="auto")
     ax.set_xticks(range(len(attrs)), attrs)
@@ -184,7 +194,7 @@ def leakage_dashboard():
     vals = [leakage_rates[k] * 100 for k in keys]
     vals_for_log = [v if v > 0 else 0.0001 for v in vals]
     y = np.arange(len(keys))
-    ax.barh(y, vals_for_log, color=[PF_TEAL, PF_GOLD, PF_BLUE, PF_LIGHT_TEAL], edgecolor=PF_NAVY, linewidth=0.6)
+    ax.barh(y, vals_for_log, color=[PF_GREEN, PF_GOLD, PF_MAGENTA, PF_LIGHT_TEAL], edgecolor=PF_NAVY, linewidth=0.6)
     ax.set_yticks(y, keys)
     ax.invert_yaxis()
     ax.set_xscale("log")
@@ -199,7 +209,7 @@ def leakage_dashboard():
     ax = fig.add_subplot(gs[0, 1])
     comps = ["year key", "city key", "profiles flagged"]
     vals = [231, 118, 342]
-    bars = ax.bar(comps, vals, color=[PF_LIGHT_BLUE, PF_LIGHT_GOLD, PF_BLUE], edgecolor=PF_NAVY, linewidth=0.6)
+    bars = ax.bar(comps, vals, color=[PF_LIGHT_BLUE, PF_LIGHT_GOLD, PF_MAGENTA], edgecolor=PF_NAVY, linewidth=0.6)
     ax.set_ylabel("Bloom hits")
     ax.set_title("B. Wikidata Bloom hit components", loc="left", color=PF_NAVY, fontweight="bold")
     ax.grid(axis="y", alpha=0.25)
@@ -212,7 +222,7 @@ def leakage_dashboard():
     ax = fig.add_subplot(gs[0, 2])
     labels = ["unique\nname+DOB", "unique\nname+city", "unique\npersonal emails", "bad email\nsyntax"]
     vals = [99_993 / 100_000 * 100, 98_906 / 100_000 * 100, 100_000 / 100_000 * 100, 0]
-    bars = ax.bar(labels, vals, color=[PF_LIGHT_TEAL, PF_LIGHT_GOLD, PF_LIGHT_BLUE, "#F7D7DD"], edgecolor=PF_NAVY, linewidth=0.6)
+    bars = ax.bar(labels, vals, color=[PF_LIGHT_GREEN, PF_LIGHT_GOLD, PF_LIGHT_BLUE, PF_LIGHT_MAGENTA], edgecolor=PF_NAVY, linewidth=0.6)
     ax.set_ylim(0, 105)
     ax.set_ylabel("Percent")
     ax.set_title("C. Exact uniqueness checks", loc="left", color=PF_NAVY, fontweight="bold")
@@ -250,11 +260,11 @@ def validation_target_bars():
     fig, ax = plt.subplots(figsize=(7.0, 3.6))
     x = np.arange(len(locs))
     width = 0.15
-    colors = [PF_BLUE, "#699BC9", PF_TEAL, PF_GOLD, "#9B1C31"]
+    colors = [PF_BLUE, PF_PURPLE, PF_TEAL, PF_GOLD, PF_RUST]
     for j, attr in enumerate(attrs):
         vals = [validation[l][j] for l in locs]
         ax.bar(x + (j-2)*width, vals, width, label=attr, color=colors[j], edgecolor=PF_NAVY, linewidth=0.25)
-    ax.axhline(0.10, color="#9B1C31", linestyle=":", linewidth=1.0)
+    ax.axhline(0.10, color=PF_RUST, linestyle=":", linewidth=1.0)
     ax.axhline(0.07, color=PF_MUTED, linestyle="--", linewidth=1.0)
     ax.set_xticks(x, locs)
     ax.set_ylabel("Gap")
@@ -271,3 +281,110 @@ if __name__ == "__main__":
     leakage_dashboard()
     release_inventory()
     validation_target_bars()
+
+
+def structural_distributions():
+    base_rc()
+    fig = plt.figure(figsize=(10.2, 6.2))
+    gs = fig.add_gridspec(2, 3, hspace=0.58, wspace=0.38)
+
+    # A. Release row composition by logical family.
+    ax = fig.add_subplot(gs[0, 0])
+    families = {
+        "profile\nviews": row_counts["profiles.jsonl"] + row_counts["person_objects.parquet"] + row_counts["profiles.parquet"],
+        "history\nrecords": row_counts["addresses.parquet"] + row_counts["employment.parquet"] + row_counts["education.parquet"] + row_counts["events.parquet"],
+        "sparse\nsections": row_counts["social_handles.parquet"] + row_counts["health_allergies.parquet"],
+        "entity\ndims": row_counts["households.parquet"] + row_counts["employers.parquet"],
+        "graph\nedges": row_counts["relationships.parquet"],
+    }
+    labels = list(families.keys())
+    vals = list(families.values())
+    ax.bar(labels, vals, color=[PF_LIGHT_BLUE, PF_TEAL, PF_LIGHT_TEAL, PF_LIGHT_GOLD, PF_BLUE], edgecolor=PF_NAVY, linewidth=0.6)
+    ax.set_yscale("log")
+    ax.set_title("A. Row composition by view family", loc="left", color=PF_NAVY, fontweight="bold")
+    ax.set_ylabel("Rows (log scale)")
+    ax.grid(axis="y", which="both", alpha=0.22)
+    for i, v in enumerate(vals):
+        ax.text(i, v * 1.08, f"{v:,}", ha="center", va="bottom", fontsize=6, rotation=0)
+
+    # B. Multiplicity distribution: rows per profile.
+    ax = fig.add_subplot(gs[0, 1])
+    keys = ["events", "relationships", "addresses", "social handles", "employment", "education", "allergies", "households", "employers"]
+    per = [counts[k] / N_TOTAL for k in keys]
+    y = np.arange(len(keys))
+    ax.barh(y, per, color=PF_TEAL, edgecolor=PF_NAVY, linewidth=0.45)
+    ax.set_yticks(y, keys)
+    ax.invert_yaxis()
+    ax.set_xlabel("Rows/entities per profile")
+    ax.set_title("B. Structural density", loc="left", color=PF_NAVY, fontweight="bold")
+    ax.grid(axis="x", alpha=0.25)
+    for yi, v in zip(y, per):
+        ax.text(v + 0.08, yi, f"{v:.2f}", va="center", fontsize=6)
+    ax.set_xlim(0, max(per) + 1.2)
+
+    # C. Validation gap spectrum.
+    ax = fig.add_subplot(gs[0, 2])
+    gap_items = []
+    for loc, vals in validation.items():
+        for attr, val in zip(["age M", "age F", "education", "marital"], vals[:4]):
+            gap_items.append((f"{loc} {attr}", val))
+    gap_items = sorted(gap_items, key=lambda kv: kv[1])
+    labels = [k for k, _ in gap_items]
+    vals = [v for _, v in gap_items]
+    y = np.arange(len(vals))
+    ax.barh(y, vals, color=[PF_GOLD if v > 0.10 else PF_BLUE for v in vals], edgecolor=PF_NAVY, linewidth=0.35)
+    ax.axvline(0.10, color=PF_RUST, linestyle="--", linewidth=1.0)
+    ax.set_yticks(y, labels)
+    ax.tick_params(axis="y", labelsize=5.8)
+    ax.set_xlabel("Gap")
+    ax.set_title("C. Full-validation gap spectrum", loc="left", color=PF_NAVY, fontweight="bold")
+    ax.grid(axis="x", alpha=0.25)
+
+    # D. Locale validation coverage.
+    ax = fig.add_subplot(gs[1, 0])
+    full = sum(locales[k] for k in ["US", "UK", "IN", "CA", "AU"])
+    light = N_TOTAL - full
+    ax.bar(["full\nvalidation", "light\nvalidation"], [full, light], color=[PF_BLUE, PF_GOLD], edgecolor=PF_NAVY, linewidth=0.6)
+    ax.set_ylabel("Profiles")
+    ax.set_title("D. Validation coverage", loc="left", color=PF_NAVY, fontweight="bold")
+    ax.grid(axis="y", alpha=0.25)
+    for i, v in enumerate([full, light]):
+        ax.text(i, v + 2500, f"{v:,}\n({v/N_TOTAL:.0%})", ha="center", fontsize=7)
+    ax.set_ylim(0, 105000)
+
+    # E. Leakage rates.
+    ax = fig.add_subplot(gs[1, 1])
+    leak_labels = ["name+DOB", "name+city", "Wikidata", "email"]
+    leak_vals = [7 / N_TOTAL * 100, 1038 / N_TOTAL * 100, 342 / N_TOTAL * 100, 0.0001]
+    true = [7 / N_TOTAL * 100, 1038 / N_TOTAL * 100, 342 / N_TOTAL * 100, 0]
+    ax.bar(leak_labels, leak_vals, color=[PF_LIGHT_GREEN, PF_LIGHT_GOLD, PF_MAGENTA, PF_LIGHT_MAGENTA], edgecolor=PF_NAVY, linewidth=0.6)
+    ax.set_yscale("log")
+    ax.set_ylabel("Percent (log scale)")
+    ax.set_title("E. Collision/leakage rates", loc="left", color=PF_NAVY, fontweight="bold")
+    ax.grid(axis="y", which="both", alpha=0.22)
+    ax.tick_params(axis="x", rotation=18)
+    for i, (v, tv) in enumerate(zip(leak_vals, true)):
+        ax.text(i, v * 1.25, "0" if tv == 0 else f"{tv:.3f}%", ha="center", fontsize=7)
+
+    # F. Release artifacts.
+    ax = fig.add_subplot(gs[1, 2])
+    art_labels = ["JSONL", "profile\nviews", "normalized\ntables", "reports +\nmanifest"]
+    art_vals = [1, 2, 10, 5]
+    ax.bar(art_labels, art_vals, color=[PF_GOLD, PF_LIGHT_BLUE, PF_TEAL, PF_LIGHT_GOLD], edgecolor=PF_NAVY, linewidth=0.6)
+    ax.set_ylabel("Artifact count")
+    ax.set_title("F. Release package composition", loc="left", color=PF_NAVY, fontweight="bold")
+    ax.grid(axis="y", alpha=0.25)
+    for i, v in enumerate(art_vals):
+        ax.text(i, v + 0.25, str(v), ha="center", fontsize=8)
+    ax.set_ylim(0, 12)
+
+    fig.suptitle("Appendix structural distributions from the release reports", x=0.01, ha="left", fontsize=12, fontweight="bold", color=PF_NAVY)
+    save(fig, "structural_distributions.pdf")
+
+
+# Extend the command-line entry point without removing the earlier figure calls.
+if __name__ == "__main__":
+    try:
+        structural_distributions()
+    except NameError:
+        pass

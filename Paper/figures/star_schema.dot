@@ -1,15 +1,15 @@
 digraph G {
   graph [rankdir=LR, bgcolor="white", margin=0.02, pad=0.06, nodesep=0.42, ranksep=0.6, splines=ortho];
-  node [shape=box, style="rounded,filled", color="#315A7C", fillcolor="#F7FBFD", fontname="Helvetica", fontsize=11, margin="0.1,0.06"];
-  edge [color="#51687A", arrowsize=0.7, penwidth=1.15, fontname="Helvetica", fontsize=9];
-  canonical [label="profiles.jsonl\n100,000 canonical\nnested Person Objects", fillcolor="#FFF8E8", color="#9A6A10", penwidth=1.5];
+  node [shape=box, style="rounded,filled", color="#3D6FA3", fillcolor="#EDF2F8", fontname="Helvetica", fontsize=11, margin="0.1,0.06"];
+  edge [color="#5A6472", arrowsize=0.7, penwidth=1.15, fontname="Helvetica", fontsize=9];
+  canonical [label="profiles.jsonl\n100,000 canonical\nnested Person Objects", fillcolor="#F8F1E6", color="#B07D2B", penwidth=1.5];
   viewer [label="person_objects.parquet\ncomplete viewer rows\n100,000"];
-  flat [label="profiles.parquet\nflat scalar snapshots\n100,000", fillcolor="#EAF3FA", color="#17324D", penwidth=1.5];
+  flat [label="profiles.parquet\nflat scalar snapshots\n100,000", fillcolor="#EDF2F8", color="#3C3C46", penwidth=1.5];
   history [label="attribute history tables\naddresses 167,089\nemployment 111,955\neducation 74,738\nevents 709,228"];
   sparse [label="sparse sections\nsocial handles 135,103\nhealth allergies 36,792"];
   dims [label="entity dimensions\nhouseholds 40,338\nemployers 52,491"];
   relgraph [label="relationship graph\n518,564 directed edges\nfamily, household, colleague"];
-  manifest [label="MANIFEST.json\nSHA-256 + row counts", fillcolor="#F0FAF8", color="#1F7A6D", penwidth=1.3];
+  manifest [label="MANIFEST.json\nSHA-256 + row counts", fillcolor="#EEF5F4", color="#2F8079", penwidth=1.3];
   canonical -> viewer [label="project"];
   canonical -> flat [label="flatten"];
   flat -> history [label="profile_id"];

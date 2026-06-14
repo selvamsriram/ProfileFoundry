@@ -1,13 +1,13 @@
 digraph G {
   graph [rankdir=LR, bgcolor="white", margin=0.02, pad=0.08, nodesep=0.45, ranksep=0.55, splines=ortho];
-  node [shape=box, style="rounded,filled", color="#17324D", fillcolor="#F4F8FB", fontname="Helvetica", fontsize=13, margin="0.12,0.08", penwidth=1.2];
-  edge [color="#51687A", arrowsize=0.8, penwidth=1.3, fontname="Helvetica", fontsize=10];
-  ref [label="1. Reference data\nbootstrap/derived tables\n+ manifest hash", fillcolor="#FFF8E8", color="#9A6A10"];
-  hh [label="2. Whole households\ncomposition + member slots\n(no trimming)"];
-  factory [label="3. Person factory\nidentity -> education -> work\n-> finance/contact/IDs"];
-  link [label="4. Linkage resolution\nfamily graph + current\nemployer assignment"];
-  time [label="5. Temporal backfill\nUUID5 event IDs\naddress/job histories"];
-  audit [label="6. Release evidence\ndistribution gaps, replay,\nconsistency, leakage", fillcolor="#F0FAF8", color="#1F7A6D"];
-  export [label="7. Export\nJSONL + parquet star schema\n+ MANIFEST hashes", fillcolor="#EAF3FA", color="#17324D"];
+  node [shape=box, style="rounded,filled", color="#3C3C46", fillcolor="#F6F6F4", fontname="Helvetica", fontsize=13, margin="0.12,0.08", penwidth=1.2];
+  edge [color="#5A6472", arrowsize=0.8, penwidth=1.3, fontname="Helvetica", fontsize=10];
+  ref [label="1. Reference data\nbootstrap/derived tables\n+ manifest hash", fillcolor="#F8F1E6", color="#B07D2B"];
+  hh [label="2. Whole households\ncomposition + member slots\n(no trimming)", fillcolor="#EEF5F4", color="#2F8079"];
+  factory [label="3. Person factory\nidentity -> education -> work\n-> finance/contact/IDs", fillcolor="#EEF4EF", color="#3F7D4F"];
+  link [label="4. Linkage resolution\nfamily graph + current\nemployer assignment", fillcolor="#EDF2F8", color="#3D6FA3"];
+  time [label="5. Temporal backfill\nUUID5 event IDs\naddress/job histories", fillcolor="#F1EFF7", color="#6B5AA6"];
+  audit [label="6. Release evidence\ndistribution gaps, replay,\nconsistency, leakage", fillcolor="#F6EEF3", color="#A8487F"];
+  export [label="7. Export\nJSONL + parquet star schema\n+ MANIFEST hashes", fillcolor="#EDF2F8", color="#3C3C46"];
   ref -> hh -> factory -> link -> time -> audit -> export;
 }

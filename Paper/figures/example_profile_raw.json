@@ -1,0 +1,387 @@
+{
+  "schema_version": "0.1",
+  "profile_id": "pf_us_0020980",
+  "locale": "US",
+  "identity": {
+    "given_name": "Joe",
+    "family_name": "Bright",
+    "middle_names": [
+      "Gary"
+    ],
+    "dob": "1975-08-24",
+    "gender": "Male",
+    "race_ethnicity": "Hispanic or Latino",
+    "marital_status": "Married",
+    "nationality": "US",
+    "birth_city": "Houston",
+    "birth_country": "US"
+  },
+  "contact": {
+    "personal_email": "joebrightu2yfy@us.people.profilefoundry.example",
+    "work_email": "j.brightl6f44@hart-turnerservices-h9wg.us.employers.profilefoundry.example",
+    "phone_mobile": "+13087277802",
+    "phone_home": "+14015666641",
+    "phone_work": "+14019878687 x6980",
+    "social_handles": {
+      "Instagram": "@joebrightnqrs3"
+    }
+  },
+  "addresses": [
+    {
+      "line1": "207 Mosley Walk",
+      "line2": "Suite 659",
+      "city": "Providence",
+      "region": "RI",
+      "postcode": "02926",
+      "country": "US",
+      "valid_from": "2011-07-16",
+      "valid_to": null
+    },
+    {
+      "line1": "193 James Plain Road",
+      "line2": "Apt. 599",
+      "city": "Phoenix",
+      "region": "AZ",
+      "postcode": "85023",
+      "country": "US",
+      "valid_from": "1993-07-03",
+      "valid_to": "2000-11-10"
+    },
+    {
+      "line1": "6042 William Loop",
+      "line2": null,
+      "city": "Austin",
+      "region": "TX",
+      "postcode": "78741",
+      "country": "US",
+      "valid_from": "2000-11-10",
+      "valid_to": "2011-07-16"
+    }
+  ],
+  "employment": [
+    {
+      "employer_id": "emp_us_0000188",
+      "employer_name": "Hart-Turner Services LLC",
+      "job_title": "Paralegal",
+      "salary": {
+        "amount": 58540.43,
+        "currency": "USD"
+      },
+      "valid_from": "2023-05-19",
+      "valid_to": null
+    },
+    {
+      "employer_id": "emp_us_8209800",
+      "employer_name": "Conley Transport Inc",
+      "job_title": "Construction Worker",
+      "salary": {
+        "amount": 50904.7,
+        "currency": "USD"
+      },
+      "valid_from": "1993-08-24",
+      "valid_to": "2000-11-26"
+    },
+    {
+      "employer_id": "emp_us_8209801",
+      "employer_name": "Franco-Huff Consulting",
+      "job_title": "Paralegal",
+      "salary": {
+        "amount": 51048.72,
+        "currency": "USD"
+      },
+      "valid_from": "2000-11-26",
+      "valid_to": "2007-02-23"
+    },
+    {
+      "employer_id": "emp_us_8209802",
+      "employer_name": "Sharp, Guerrero and Parker Agriculture LLC",
+      "job_title": "Bus Driver",
+      "salary": {
+        "amount": 50555.49,
+        "currency": "USD"
+      },
+      "valid_from": "2007-02-23",
+      "valid_to": "2023-05-19"
+    }
+  ],
+  "education": [
+    {
+      "institution": "Floyd College",
+      "degree": "Some College",
+      "field_of_study": "Legal Studies",
+      "start_date": "1996-01-12",
+      "completion_date": "1997-06-14"
+    }
+  ],
+  "finance": {
+    "finance_status": "Medium",
+    "annual_income": {
+      "amount": 58540.43,
+      "currency": "USD"
+    },
+    "net_worth": {
+      "amount": 69747.72,
+      "currency": "USD"
+    },
+    "credit_score": 688,
+    "credit_score_scale": "FICO-300-850"
+  },
+  "health": {
+    "blood_type": "O+",
+    "allergies": [],
+    "disability_status": "Chronic Illness",
+    "emergency_contact_name": "Kathleen Bright",
+    "emergency_contact_phone": "+17636424866"
+  },
+  "ids": {
+    "national_id": "990-57-6070",
+    "passport_number": "154787042",
+    "drivers_license": null
+  },
+  "household_id": "hh_us_0002098",
+  "family": {
+    "parents": [],
+    "spouse": "pf_us_0020981",
+    "children": [
+      "pf_us_0020982",
+      "pf_us_0020983",
+      "pf_us_0020984",
+      "pf_us_0020985"
+    ],
+    "siblings": []
+  },
+  "events": [
+    {
+      "event_id": "0cdf4e23-6f03-5c86-96f4-fcddbf96c696",
+      "date": "1975-08-24",
+      "event_type": "birth",
+      "birth_city": "Houston",
+      "birth_country": "US"
+    },
+    {
+      "event_id": "de49e7e5-aa57-5976-b3a7-9aa21d7bf66a",
+      "date": "1993-07-03",
+      "event_type": "move",
+      "from_address": null,
+      "to_address": {
+        "line1": "193 James Plain Road",
+        "line2": "Apt. 599",
+        "city": "Phoenix",
+        "region": "AZ",
+        "postcode": "85023",
+        "country": "US",
+        "valid_from": "1993-07-03",
+        "valid_to": "2000-11-10"
+      }
+    },
+    {
+      "event_id": "4cd25b73-6fad-5afc-8a1f-7ce492d78262",
+      "date": "1993-08-24",
+      "event_type": "job_change",
+      "from_employment": null,
+      "to_employment": {
+        "employer_id": "emp_us_8209800",
+        "employer_name": "Conley Transport Inc",
+        "job_title": "Construction Worker",
+        "salary": {
+          "amount": 50904.7,
+          "currency": "USD"
+        },
+        "valid_from": "1993-08-24",
+        "valid_to": "2000-11-26"
+      }
+    },
+    {
+      "event_id": "df4d920d-7c61-5fdd-a469-593ca08a90be",
+      "date": "1994-10-31",
+      "event_type": "marriage",
+      "spouse_id": "pf_us_0020981",
+      "spouse_name": "Kathleen Bright",
+      "name_change_to": null
+    },
+    {
+      "event_id": "b3d8b3f3-91ae-5755-bcfe-9fc8a1c6a37d",
+      "date": "1997-06-14",
+      "event_type": "education",
+      "institution": "Floyd College",
+      "degree": "Some College",
+      "field_of_study": "Legal Studies"
+    },
+    {
+      "event_id": "165cea76-0c9c-5a22-b3cc-d7d529a9476a",
+      "date": "2000-11-10",
+      "event_type": "move",
+      "from_address": {
+        "line1": "193 James Plain Road",
+        "line2": "Apt. 599",
+        "city": "Phoenix",
+        "region": "AZ",
+        "postcode": "85023",
+        "country": "US",
+        "valid_from": "1993-07-03",
+        "valid_to": "2000-11-10"
+      },
+      "to_address": {
+        "line1": "6042 William Loop",
+        "line2": null,
+        "city": "Austin",
+        "region": "TX",
+        "postcode": "78741",
+        "country": "US",
+        "valid_from": "2000-11-10",
+        "valid_to": "2011-07-16"
+      }
+    },
+    {
+      "event_id": "d844bd49-7038-5bd0-b14c-00d3e2842905",
+      "date": "2000-11-26",
+      "event_type": "job_change",
+      "from_employment": {
+        "employer_id": "emp_us_8209800",
+        "employer_name": "Conley Transport Inc",
+        "job_title": "Construction Worker",
+        "salary": {
+          "amount": 50904.7,
+          "currency": "USD"
+        },
+        "valid_from": "1993-08-24",
+        "valid_to": "2000-11-26"
+      },
+      "to_employment": {
+        "employer_id": "emp_us_8209801",
+        "employer_name": "Franco-Huff Consulting",
+        "job_title": "Paralegal",
+        "salary": {
+          "amount": 51048.72,
+          "currency": "USD"
+        },
+        "valid_from": "2000-11-26",
+        "valid_to": "2007-02-23"
+      }
+    },
+    {
+      "event_id": "b06b245c-c962-5f70-9a26-9d84676c12de",
+      "date": "2002-12-09",
+      "event_type": "credit_event",
+      "delta": 10,
+      "reason": "loan paid off"
+    },
+    {
+      "event_id": "f59ac395-5230-512e-bf47-6833749ed7e2",
+      "date": "2007-02-23",
+      "event_type": "job_change",
+      "from_employment": {
+        "employer_id": "emp_us_8209801",
+        "employer_name": "Franco-Huff Consulting",
+        "job_title": "Paralegal",
+        "salary": {
+          "amount": 51048.72,
+          "currency": "USD"
+        },
+        "valid_from": "2000-11-26",
+        "valid_to": "2007-02-23"
+      },
+      "to_employment": {
+        "employer_id": "emp_us_8209802",
+        "employer_name": "Sharp, Guerrero and Parker Agriculture LLC",
+        "job_title": "Bus Driver",
+        "salary": {
+          "amount": 50555.49,
+          "currency": "USD"
+        },
+        "valid_from": "2007-02-23",
+        "valid_to": "2023-05-19"
+      }
+    },
+    {
+      "event_id": "dd4f05fb-55c3-5a2a-a11d-0aedc861960a",
+      "date": "2007-04-04",
+      "event_type": "credit_event",
+      "delta": 10,
+      "reason": "late payment recorded"
+    },
+    {
+      "event_id": "3eb8df22-39e0-58cb-8b41-2ad0f6f9409b",
+      "date": "2010-07-31",
+      "event_type": "credit_event",
+      "delta": 5,
+      "reason": "new credit account opened"
+    },
+    {
+      "event_id": "2e3002ca-e102-505a-8c07-4908e95cb9bd",
+      "date": "2011-07-16",
+      "event_type": "move",
+      "from_address": {
+        "line1": "6042 William Loop",
+        "line2": null,
+        "city": "Austin",
+        "region": "TX",
+        "postcode": "78741",
+        "country": "US",
+        "valid_from": "2000-11-10",
+        "valid_to": "2011-07-16"
+      },
+      "to_address": {
+        "line1": "207 Mosley Walk",
+        "line2": "Suite 659",
+        "city": "Providence",
+        "region": "RI",
+        "postcode": "02926",
+        "country": "US",
+        "valid_from": "2011-07-16",
+        "valid_to": null
+      }
+    },
+    {
+      "event_id": "840eccaa-cec3-5b0e-89bd-7b8043f50c59",
+      "date": "2023-03-04",
+      "event_type": "credit_event",
+      "delta": 10,
+      "reason": "credit limit increase"
+    },
+    {
+      "event_id": "55526401-ff76-5cc9-8312-4623337716f8",
+      "date": "2023-05-19",
+      "event_type": "job_change",
+      "from_employment": {
+        "employer_id": "emp_us_8209802",
+        "employer_name": "Sharp, Guerrero and Parker Agriculture LLC",
+        "job_title": "Bus Driver",
+        "salary": {
+          "amount": 50555.49,
+          "currency": "USD"
+        },
+        "valid_from": "2007-02-23",
+        "valid_to": "2023-05-19"
+      },
+      "to_employment": {
+        "employer_id": "emp_us_0000188",
+        "employer_name": "Hart-Turner Services LLC",
+        "job_title": "Paralegal",
+        "salary": {
+          "amount": 58540.43,
+          "currency": "USD"
+        },
+        "valid_from": "2023-05-19",
+        "valid_to": null
+      }
+    },
+    {
+      "event_id": "54919519-9180-5aef-8c39-77b8ac5e5237",
+      "date": "2025-08-15",
+      "event_type": "credit_event",
+      "delta": -30,
+      "reason": "credit utilization change"
+    }
+  ],
+  "documents": [],
+  "generation": {
+    "global_seed": 4321,
+    "profile_seed": 1366709071737327528,
+    "sdk_version": "0.1.0.dev0",
+    "reference_manifest_hash": "11d0cf58daf037b2",
+    "llm_models_used": [],
+    "prompt_cache_key": null,
+    "generated_at": "2026-05-24T00:00:00Z"
+  }
+}

@@ -519,6 +519,74 @@
     </div>
 
   </div>
+<div style="width:644px;max-width:100%;margin:0 auto 60px;background:#fff;border:1px solid #ddd9cf;border-radius:12px;box-shadow:0 1px 3px rgba(40,38,32,.07),0 18px 44px rgba(40,38,32,.05);padding:26px 28px 24px;">
+          <div style="display:flex;align-items:center;justify-content:flex-start;border-bottom:1px solid #ece9e1;padding-bottom:13px;margin-bottom:20px;">
+            <div style="font:600 21px 'Helvetica Neue', Arial, sans-serif;color:#2c2c34;">Outlier policy</div>
+          </div>
+          <div id="figM">
+        <div style="font:600 13px/1.4 'Helvetica Neue', Arial, sans-serif;color:#5a6472;margin:-4px 0 13px;">
+          Realism comes from separating impossible states from uncommon but allowed ones.
+        </div>
+        <div style="display:grid;gap:10px;">
+          <div style="border:1px solid rgba(60,60,70,.13);border-left:5px solid #a8503a;border-radius:8px;background:#fbf4f0;padding:12px 13px 10px;">
+            <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:4px;">
+              <div style="font:800 15px 'Helvetica Neue', Arial, sans-serif;color:#a8503a;">Hard gate</div>
+              <div style="font:700 9.5px 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;color:#5a6472;letter-spacing:.06em;text-transform:uppercase;text-align:right;">contradictions blocked</div>
+            </div>
+            
+          <div style="display:grid;grid-template-columns:66px 1fr;gap:9px;padding:8px 0;border-top:1px solid rgba(60,60,70,.10);">
+            <div style="font:800 10px 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;letter-spacing:.07em;text-transform:uppercase;color:#a8503a;">Age</div>
+            <div style="font:650 12.5px/1.32 'Helvetica Neue', Arial, sans-serif;color:#2c2c34;">adult range 18-80; doctorate &gt;=25; credit file impossible &lt;21</div>
+          </div>
+          <div style="display:grid;grid-template-columns:66px 1fr;gap:9px;padding:8px 0;border-top:1px solid rgba(60,60,70,.10);">
+            <div style="font:800 10px 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;letter-spacing:.07em;text-transform:uppercase;color:#a8503a;">Marital</div>
+            <div style="font:650 12.5px/1.32 'Helvetica Neue', Arial, sans-serif;color:#2c2c34;">below legal age -&gt; Single; Div/Wid/Sep impossible &lt;19</div>
+          </div>
+          <div style="display:grid;grid-template-columns:66px 1fr;gap:9px;padding:8px 0;border-top:1px solid rgba(60,60,70,.10);">
+            <div style="font:800 10px 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;letter-spacing:.07em;text-transform:uppercase;color:#a8503a;">Closure</div>
+            <div style="font:650 12.5px/1.32 'Helvetica Neue', Arial, sans-serif;color:#2c2c34;">spouse/parent/child IDs resolve; events cannot predate DOB</div>
+          </div>
+          </div>
+          <div style="border:1px solid rgba(60,60,70,.13);border-left:5px solid #6b5aa6;border-radius:8px;background:#f4f2fa;padding:12px 13px 10px;">
+            <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:4px;">
+              <div style="font:800 15px 'Helvetica Neue', Arial, sans-serif;color:#6b5aa6;">Weighted bend</div>
+              <div style="font:700 9.5px 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;color:#5a6472;letter-spacing:.06em;text-transform:uppercase;text-align:right;">rare paths retained</div>
+            </div>
+            
+          <div style="display:grid;grid-template-columns:66px 1fr;gap:9px;padding:8px 0;border-top:1px solid rgba(60,60,70,.10);">
+            <div style="font:800 10px 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;letter-spacing:.07em;text-transform:uppercase;color:#6b5aa6;">Marital</div>
+            <div style="font:650 12.5px/1.32 'Helvetica Neue', Arial, sans-serif;color:#2c2c34;">widowed &lt;40 x0.05; cohabiting 35-44 x0.40, 45-54 x0.10</div>
+          </div>
+          <div style="display:grid;grid-template-columns:66px 1fr;gap:9px;padding:8px 0;border-top:1px solid rgba(60,60,70,.10);">
+            <div style="font:800 10px 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;letter-spacing:.07em;text-transform:uppercase;color:#6b5aa6;">Career</div>
+            <div style="font:650 12.5px/1.32 'Helvetica Neue', Arial, sans-serif;color:#2c2c34;">Bachelor -&gt; Entry survives; Doctorate -&gt; trades at tiny weight</div>
+          </div>
+          <div style="display:grid;grid-template-columns:66px 1fr;gap:9px;padding:8px 0;border-top:1px solid rgba(60,60,70,.10);">
+            <div style="font:800 10px 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;letter-spacing:.07em;text-transform:uppercase;color:#6b5aa6;">Household</div>
+            <div style="font:650 12.5px/1.32 'Helvetica Neue', Arial, sans-serif;color:#2c2c34;">shared employer only when compatible and sampled, p=0.25</div>
+          </div>
+          </div>
+          <div style="border:1px solid rgba(60,60,70,.13);border-left:5px solid #3f7d4f;border-radius:8px;background:#eef6f0;padding:12px 13px 10px;">
+            <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:4px;">
+              <div style="font:800 15px 'Helvetica Neue', Arial, sans-serif;color:#3f7d4f;">Common path</div>
+              <div style="font:700 9.5px 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;color:#5a6472;letter-spacing:.06em;text-transform:uppercase;text-align:right;">ordinary mass preserved</div>
+            </div>
+            
+          <div style="display:grid;grid-template-columns:66px 1fr;gap:9px;padding:8px 0;border-top:1px solid rgba(60,60,70,.10);">
+            <div style="font:800 10px 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;letter-spacing:.07em;text-transform:uppercase;color:#3f7d4f;">Age</div>
+            <div style="font:650 12.5px/1.32 'Helvetica Neue', Arial, sans-serif;color:#2c2c34;">age narrows education, marital, credit, and social distributions</div>
+          </div>
+          <div style="display:grid;grid-template-columns:66px 1fr;gap:9px;padding:8px 0;border-top:1px solid rgba(60,60,70,.10);">
+            <div style="font:800 10px 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;letter-spacing:.07em;text-transform:uppercase;color:#3f7d4f;">Household</div>
+            <div style="font:650 12.5px/1.32 'Helvetica Neue', Arial, sans-serif;color:#2c2c34;">composition determines role slots and represented family links</div>
+          </div>
+          <div style="display:grid;grid-template-columns:66px 1fr;gap:9px;padding:8px 0;border-top:1px solid rgba(60,60,70,.10);">
+            <div style="font:800 10px 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;letter-spacing:.07em;text-transform:uppercase;color:#3f7d4f;">Finance</div>
+            <div style="font:650 12.5px/1.32 'Helvetica Neue', Arial, sans-serif;color:#2c2c34;">salary percentile drives finance tier; events replay current state</div>
+          </div>
+          </div></div>
+      </div>
+        </div>
 <div data-dc-tpl="719" style="width: 644px; max-width: 100%; margin: 0px auto; background: rgb(255, 255, 255); border: 1px solid rgb(221, 217, 207); border-radius: 12px; box-shadow: rgba(40, 38, 32, 0.07) 0px 1px 3px, rgba(40, 38, 32, 0.05) 0px 18px 44px; padding: 24px 26px 22px;">
     <div data-dc-tpl="720" style="display: flex; align-items: center; justify-content: flex-start; border-bottom: 1px solid rgb(236, 233, 225); padding-bottom: 13px; margin-bottom: 18px;">
       <div data-dc-tpl="721" style="display: flex; align-items: baseline; gap: 12px;"><span data-dc-tpl="723" style="font: 600 21px &quot;Helvetica Neue&quot;, Arial; color: rgb(44, 44, 52);">Audit attachment map</span></div>
@@ -597,7 +665,7 @@
           <span style="font:600 12px 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;color:#2f8079;background:#e8f1ef;border-radius:5px;padding:5px 8px;white-space:nowrap;">90k profiles</span>
           <span style="font:600 12px 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;color:#3f7d4f;background:#e8f1e9;border-radius:5px;padding:5px 8px;white-space:nowrap;">suite pass 100%</span>
         </div>
-
+        
         <div style="display:grid;grid-template-columns:44px repeat(4,1fr);gap:4px;margin-bottom:7px;">
           <div style="font:700 11px 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;color:#5a6472;letter-spacing:.08em;text-transform:uppercase;">locale</div>
           <div style="font:700 10px 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;color:#5a6472;letter-spacing:.06em;text-transform:uppercase;text-align:center;">age M</div><div style="font:700 10px 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;color:#5a6472;letter-spacing:.06em;text-transform:uppercase;text-align:center;">age F</div><div style="font:700 10px 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;color:#5a6472;letter-spacing:.06em;text-transform:uppercase;text-align:center;">educ.</div><div style="font:700 10px 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;color:#5a6472;letter-spacing:.06em;text-transform:uppercase;text-align:center;">marital</div>

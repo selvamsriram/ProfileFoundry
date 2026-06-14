@@ -1,0 +1,32 @@
+digraph T {
+  graph [rankdir=LR, bgcolor="white", margin=0.02, pad=0.08, nodesep=0.35, ranksep=0.55, splines=ortho];
+  node [shape=box, style="rounded,filled", color="#3C3C46", fillcolor="#F6F6F4", fontname="Helvetica", fontsize=11, margin="0.11,0.07", penwidth=1.1];
+  edge [color="#5A6472", arrowsize=0.75, penwidth=1.1, fontname="Helvetica", fontsize=8];
+
+  birth [label="birth\nDOB + birth city", fillcolor="#EDF2F8"];
+  edu [label="education\ndegree + institution", fillcolor="#F1EFF7", color="#6B5AA6"];
+  move1 [label="move\nprior address", fillcolor="#F8F1E6", color="#B07D2B"];
+  job1 [label="job_change\nprior job", fillcolor="#EEF4EF", color="#3F7D4F"];
+  marriage [label="marriage/name_change\nspouse + surname event", fillcolor="#F6EEF3", color="#A8487F"];
+  move2 [label="move\ncurrent address", fillcolor="#F8F1E6", color="#B07D2B"];
+  job2 [label="job_change\ncurrent employer", fillcolor="#EEF4EF", color="#3F7D4F"];
+  snapshot [label=<
+    <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2">
+      <TR><TD><FONT POINT-SIZE="14"><B>snapshot fields</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT">identity.dob</TD></TR>
+      <TR><TD ALIGN="LEFT">addresses[0]</TD></TR>
+      <TR><TD ALIGN="LEFT">employment[0]</TD></TR>
+      <TR><TD ALIGN="LEFT">education[]</TD></TR>
+      <TR><TD ALIGN="LEFT">family.spouse</TD></TR>
+    </TABLE>>, fillcolor="#EDF2F8", color="#3C3C46", penwidth=1.5];
+  validator [label=<
+    <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2">
+      <TR><TD><B>replay validator</B></TD></TR>
+      <TR><TD>latest move = current address</TD></TR>
+      <TR><TD>latest job = current employer</TD></TR>
+      <TR><TD>birth event = DOB</TD></TR>
+    </TABLE>>, fillcolor="#F8F1E6", color="#B07D2B", penwidth=1.5];
+
+  birth -> edu -> move1 -> job1 -> marriage -> move2 -> job2 -> snapshot;
+  snapshot -> validator [label="declared invariant suite"];
+}
