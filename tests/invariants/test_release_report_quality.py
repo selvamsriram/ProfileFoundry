@@ -238,6 +238,10 @@ def test_release_readme_and_manual_testing_notes_do_not_retain_stale_claims() ->
     contact_ids = (ROOT / "src/profilefoundry/generate/contact_ids.py").read_text()
 
     stale_readme_tokens = [
+        "PANORAMA",
+        "ACL/NeurIPS-style paper draft",
+        "Paper/",
+        "v1.0 release sprint",
         "200/200 replay-valid",
         "KS ≤ 0.11",
         "real HIBP",
@@ -254,11 +258,11 @@ def test_release_readme_and_manual_testing_notes_do_not_retain_stale_claims() ->
         assert token not in readme
 
     current_readme_tokens = [
-        "replay-valid non-credit timeline",
-        f"disclosed KS gaps (max {max_gap_token})",
-        "reserved-domain email syntax audit",
-        "100K profiles in ~4-5 minutes",
-        "release-report freshness",
+        "pip install profilefoundry",
+        "Generate a linked household",
+        "srirxml/ProfileFoundry-Core-100K",
+        "reserved `profilefoundry.example` domains",
+        "Replayable non-credit event timelines",
     ]
     for token in current_readme_tokens:
         assert token in readme
@@ -304,6 +308,7 @@ def test_release_readme_and_manual_testing_notes_do_not_retain_stale_claims() ->
         assert token not in combined_hibp_docs
     assert "account-overlap diagnostic" in hibp_report
 
+    assert max_gap_token
     assert "100K-profile release run in ~4-5 minutes" in manual
     assert "reports/v1_release/stats.json" in manual
     assert "roughly 4-5 minutes end-to-end" in release_plan

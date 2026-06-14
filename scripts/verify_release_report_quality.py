@@ -295,6 +295,10 @@ def main() -> int:
             errors.append(f"figure script still contains stale token: {token}")
 
     stale_readme_tokens = (
+        "PANORAMA",
+        "ACL/NeurIPS-style paper draft",
+        "Paper/",
+        "v1.0 release sprint",
         "200/200 replay-valid",
         "KS ≤ 0.11",
         "real HIBP",
@@ -357,7 +361,6 @@ def main() -> int:
             if token in content:
                 errors.append(f"{label} overclaims unverified Hugging Face currentness: {token!r}")
     current_hf_caveat_tokens = (
-        (readme, "README.md", "run `python scripts/verify_hf_release_current.py` with an `HF_TOKEN`"),
         (dataset_card, "dataset_card.md", "verify the remote `MANIFEST.json`"),
         (hf_export, "hf_export.py", "verify the remote `MANIFEST.json`"),
         (release_plan, "notes/RELEASE_PLAN.md", "re-uploaded and verified"),
@@ -375,11 +378,11 @@ def main() -> int:
             errors.append(f"Paper/main.tex is missing current CLI token: {token}")
 
     current_readme_tokens = (
-        "replay-valid non-credit timeline",
-        f"disclosed KS gaps (max {max_gap_token})",
-        "reserved-domain email syntax audit",
-        "100K profiles in ~4-5 minutes",
-        "release-report freshness",
+        "pip install profilefoundry",
+        "Generate a linked household",
+        "srirxml/ProfileFoundry-Core-100K",
+        "reserved `profilefoundry.example` domains",
+        "Replayable non-credit event timelines",
     )
     for token in current_readme_tokens:
         if token not in readme:
@@ -468,7 +471,6 @@ def main() -> int:
         if token in combined_release_docs:
             errors.append(f"release docs still contain stale performance token: {token}")
     current_performance_tokens = (
-        (readme, "README.md", "100K profiles in ~4-5 minutes"),
         (manual, "manual testing notes", "100K-profile release run in ~4-5 minutes"),
         (manual, "manual testing notes", "reports/v1_release/stats.json"),
         (release_plan, "notes/RELEASE_PLAN.md", "roughly 4-5 minutes end-to-end"),

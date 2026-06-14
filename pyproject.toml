@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "profilefoundry"
-version = "1.0.0"
-description = "An open-source generator for structured, internally-consistent, linked, temporally coherent synthetic Person Objects."
+version = "1.0.1"
+description = "Generate deterministic, linked, temporally coherent synthetic Person Objects."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "LicenseRef-ProfileFoundry-Citation-1.0"
