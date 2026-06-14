@@ -9,14 +9,14 @@ repository. Read it before any edit. It is short on purpose.
 
 When two documents disagree, the higher item wins:
 
-1. `schemas/person_v0_1.py` — the canonical data model.
-2. `DECISIONS.md` — locked design decisions.
-3. `PROPOSAL.md` — the original design narrative. Use for context, not as a
-   spec when it conflicts with the two above.
-4. Code in `src/profilefoundry/`.
+1. `src/profilefoundry/schema/v0_1.py` — the canonical Pydantic data model.
+2. `schemas/person_v0_1.schema.json` — the exported public JSON Schema.
+3. Code in `src/profilefoundry/`.
+4. Public release docs in `README.md`, `CITATION.cff`, `LICENSE`, and
+   `reports/v1_release/`.
 
-Never modify (1), (2), or (3) silently. (1) and (2) require an explicit
-`SCHEMA_CHANGE` / `DECISION_CHANGE` step.
+Never modify the canonical schema silently. Schema changes require an explicit
+`SCHEMA_CHANGE` step and a regenerated JSON Schema.
 
 ---
 
@@ -66,18 +66,16 @@ within the source's redistribution license and are recorded in
 
 The v1.0 priority is a realistic, well-balanced dataset. When two
 implementation choices conflict, choose the one whose output more closely
-matches the reference distributions in §9 of the proposal — even if it is
-less elegant code.
+matches the committed reference distributions and release reports, even if it
+is less elegant code.
 
 ---
 
 ## 7. Things you should not do
 
 - Modify `schemas/person_v0_1.py` outside a `SCHEMA_CHANGE` task.
-- Modify `DECISIONS.md` outside a `DECISION_CHANGE` task.
 - Add LLM calls to the core profile generator. The 100 K `-core` dataset is
-  LLM-free by design (see `DECISIONS.md` §D1).
-- Reuse PANORAMA-Plus rows as `-core` data (see `PROPOSAL.md` §5.1).
-- Tune distributions iteratively to chase a reference target (see
-  `DECISIONS.md` §Q12).
+  LLM-free by design.
+- Reuse PANORAMA-Plus rows as `-core` data.
+- Tune distributions iteratively to chase a reference target.
 - Commit large data files. Generated data goes to Hugging Face, not git.

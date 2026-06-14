@@ -42,6 +42,10 @@ data/reference/cache/
 # Wikidata leakage bloom filter (~50 MB, regeneratable via scripts/ingest_wikidata_persons.py)
 data/reference/leakage/
 
+# --- Local planning documents (preserved locally, not part of public git) ---
+PROPOSAL.md
+DECISIONS.md
+
 # --- Reports (regenerated on demand, except v1_release which is committed) ---
 reports/*
 !reports/v1_release/

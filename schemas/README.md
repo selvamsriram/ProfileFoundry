@@ -6,12 +6,9 @@ This directory holds the **published**, citable schema artifacts. The
 (Pydantic v2). The JSON Schema files here are auto-generated from that source
 and must be regenerated whenever the Pydantic model changes.
 
-> **Note on deviation from `PROPOSAL.md` §6.1.**
-> The proposal speaks of `schemas/person_v0_1.py` as the source of truth. We
-> moved the Python model under `src/` so that the package is normally
-> importable (`from profilefoundry.schema import Person`). The published
-> artifact in this directory remains the citable schema — see the JSON file
-> below.
+The Python model lives under `src/` so that the package is normally importable
+(`from profilefoundry.schema import Person`). The published artifact in this
+directory remains the citable schema; see the JSON file below.
 
 ## Files
 

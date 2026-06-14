@@ -1,7 +1,7 @@
 # Validation report — `ProfileFoundry-Core-100K`
 
 Per-locale KS gaps versus reference distributions and consistency rate.
-Locked target per DECISIONS §Q12: KS <= 0.10 per attribute and mean <= 0.07.
+Release target: KS <= 0.10 per attribute and mean <= 0.07.
 This regenerated v1.0 release discloses the observed gaps rather than tuning them to force the target.
 
 | Locale | N | age_ks_M | age_ks_F | edu_ks | marital_ks | mean | consistency |
@@ -12,4 +12,4 @@ This regenerated v1.0 release discloses the observed gaps rather than tuning the
 | CA | 8,000 | 0.109 | 0.102 | 0.007 | 0.080 | 0.074 | 100.00% (8000/8000) |
 | AU | 7,000 | 0.116 | 0.102 | 0.010 | 0.083 | 0.078 | 100.00% (7000/7000) |
 
-IE / NZ / PH receive light validation only (DECISIONS §Q3).
+IE / NZ / PH receive light validation only in v1.0.

@@ -1,8 +1,8 @@
 """Per-profile consistency-rate aggregator (Phase 5d).
 
 Re-runs the structural / age-gating / replay invariants across a batch and
-reports the share of profiles passing every check. Realism target per the
-proposal §15 / DECISIONS §Q12 is ≥ 99.5%.
+reports the share of profiles passing every check. The v1.0 release target is
+at least 99.5%.
 
 The aggregator is the single number that gates a release: if it drops, the
 dataset card surfaces the regression.

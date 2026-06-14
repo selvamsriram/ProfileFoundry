@@ -1354,9 +1354,9 @@ def _dataset_card_body(stats: ExportStats, validation: Optional[dict], leakage: 
             "|---|---|---|---|---|---|\n"
             + "\n".join(rows)
             + "\n\n"
-            "Locked target per `DECISIONS.md` Q12: KS <= 0.10 per attribute and "
-            "mean <= 0.07. This v1.0 release discloses the observed gaps rather "
-            "than tuning them to force the target.\n\n"
+            "Release target: KS <= 0.10 per attribute and mean <= 0.07. "
+            "This v1.0 release discloses the observed gaps rather than tuning "
+            "them to force the target.\n\n"
         )
 
     lmd = ""
@@ -1419,7 +1419,7 @@ hosted artifact as current.
 
 ## License
 
-* Dataset: CC-BY-4.0 (see `DECISIONS.md` §Q1)
+* Dataset: CC-BY-4.0
 * SDK: ProfileFoundry Citation License 1.0 (see `LICENSE` in the source repository)
 * Embedded reference data retains its upstream license.
 

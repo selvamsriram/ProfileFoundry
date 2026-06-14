@@ -8,7 +8,7 @@ household, using the role labels from :class:`HouseholdSpec`:
 * ``child`` ↔ ``child``  →  sibling links
 * ``grandparent`` → parent of the household head
 
-Cross-household edges are deferred to v1.1 per DECISIONS.md §Q15.
+Cross-household edges are deferred to a post-v1 release.
 
 F8 additions:
 * Patches Marriage events' ``spouse_name`` with the resolved spouse identity

@@ -10,7 +10,7 @@ We report KS gaps for:
 * education distribution
 * marital-status distribution
 
-A gap < 0.05 is the realism target per DECISIONS §Q12.
+A gap < 0.05 is the aspirational realism target for marginal checks.
 """
 
 from __future__ import annotations

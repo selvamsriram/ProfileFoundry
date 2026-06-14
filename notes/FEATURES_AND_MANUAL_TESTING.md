@@ -662,7 +662,7 @@ PYTHONPATH=src python3 -m pytest tests/ -v
 | Limitation | Status |
 |---|---|
 | Auxiliary generated-content datasets | Out of scope |
-| Cross-household family edges (uncles, grandparents in separate household) | Deferred to v1.1 (DECISIONS Q15) |
+| Cross-household family edges (uncles, grandparents in separate household) | Deferred to a post-v1 release |
 | HIBP live email k-anonymity ping | Live with `HIBP_API_KEY`; syntax-only / skipped fallback for CI |
 | Full year × gender × locale name conditioning (non-IN) | Decade-bucketed for IN; Faker pools for others |
 | `addresses[0]` is the current address | Historical move addresses follow with `valid_to` populated |

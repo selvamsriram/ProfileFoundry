@@ -54,7 +54,7 @@ def test_replay_validation_passes(locale):
 
 
 def test_consistency_rate_above_target():
-    """Aggregate consistency rate should be ≥ 99.5% (DECISIONS §Q12)."""
+    """Aggregate consistency rate should be at least 99.5%."""
     all_persons = []
     for loc in ["US", "UK", "IN", "CA", "AU"]:
         all_persons.extend(_persons(loc, n=100))

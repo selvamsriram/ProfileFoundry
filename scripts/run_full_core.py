@@ -1,6 +1,6 @@
 """Orchestrate the v1.0 ProfileFoundry-Core-100K generation run.
 
-Uses the locked locale mix from DECISIONS §Q4:
+Uses the v1.0 release locale mix:
 
 | Locale | Share | Target |
 |---|---|---|
@@ -71,7 +71,7 @@ from profilefoundry.validate.leakage import (  # noqa: E402
 )
 
 
-# Locked locale mix (DECISIONS §Q4).
+# v1.0 release locale mix.
 LOCALE_MIX: dict[str, float] = {
     "US": 0.35,
     "UK": 0.20,
@@ -324,7 +324,7 @@ def _write_validation_md(path: Path, validation: dict) -> None:
         "# Validation report — `ProfileFoundry-Core-100K`",
         "",
         "Per-locale KS gaps versus reference distributions and consistency rate.",
-        "Locked target per DECISIONS §Q12: KS <= 0.10 per attribute and mean <= 0.07.",
+        "Release target: KS <= 0.10 per attribute and mean <= 0.07.",
         "This regenerated v1.0 release discloses the observed gaps rather than tuning them to force the target.",
         "",
         "| Locale | N | age_ks_M | age_ks_F | edu_ks | marital_ks | mean | consistency |",
@@ -341,7 +341,7 @@ def _write_validation_md(path: Path, validation: dict) -> None:
             f"{v['consistency_rate']*100:.2f}% ({v['consistency_pass']}/{v['consistency_total']}) |"
         )
     lines.append("")
-    lines.append("IE / NZ / PH receive light validation only (DECISIONS §Q3).")
+    lines.append("IE / NZ / PH receive light validation only in v1.0.")
     path.write_text("\n".join(lines) + "\n")
 
 

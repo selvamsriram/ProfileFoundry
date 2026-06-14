@@ -15,8 +15,8 @@ validation reports, and leakage reports.
 ## Validation Limits
 
 The release discloses observed distributional gaps rather than tuning them away.
-Some full-validation locale means are above the documented mean threshold in
-DECISIONS Q12; these gaps are published as known realism limitations.
+Some full-validation locale means are above the documented mean threshold;
+these gaps are published as known realism limitations.
 
 ## Attribution
 

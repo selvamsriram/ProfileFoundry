@@ -2,9 +2,9 @@
 
 **Owner:** Sriram Selvam
 **Scope locked:** 4 pillars (structured + consistent + linked + temporal). Auxiliary generated-content datasets are out of scope and are not part of the current roadmap.
-**Source of truth:** this file. Supersedes the day-by-day timeline in `PROPOSAL.md` §14 for the v1.0 push.
+**Source of truth:** this file for the v1.0 push.
 
-The proposal §13 task graph remains the abstract dependency graph; this file is the concrete linear order for the 2-week push.
+This file is the concrete linear order for the 2-week push.
 
 ---
 
@@ -16,7 +16,7 @@ A NeurIPS Datasets & Benchmarks paper lives or dies on:
 3. Real validation evidence (distributional + leakage).
 4. Reproducibility.
 
-Everything in this plan exists to satisfy those four. Anything that doesn't is cut. See [PROPOSAL_AUDIT](#what-was-cut-vs-the-proposal) below for the explicit cut list.
+Everything in this plan exists to satisfy those four. Anything that doesn't is cut. See [Scope cuts](#scope-cuts) below for the explicit cut list.
 
 ---
 
@@ -103,10 +103,10 @@ Today `io/hf_export.py` writes `profiles.parquet` and `events.parquet`. Need to 
 - `data/reference/bootstrap/{in,ca,au}/marital.json` — by age × sex bucket.
 - `data/reference/bootstrap/{in,ca,au}/income.json` — household income deciles.
 - Hand-curated from MANIFEST sources. Each file has a `source_url`, `retrieved_on`, `notes` header (see `us/education.json` for the format).
-- Re-run `profilefoundry validate`, publish the realized KS gaps, and explicitly mark any misses against the locked KS <= 0.10 per-attribute / mean <= 0.07 target (DECISIONS §Q12).
+- Re-run `profilefoundry validate`, publish the realized KS gaps, and explicitly mark any misses against the release target of KS <= 0.10 per-attribute / mean <= 0.07.
 
 **Afternoon — the run:**
-- `scripts/run_full_core.py` — orchestrates the full 100K generation using the locked locale mix in DECISIONS §Q4:
+- `scripts/run_full_core.py` — orchestrates the full 100K generation using the v1.0 release locale mix:
   - US 35K, UK 20K, IN 20K, CA 8K, AU 7K, IE 4K, NZ 3K, PH 3K.
   - Writes to `data/raw/profilefoundry-core-v1/`.
   - Runs all validators, dumps reports under `reports/v1_release/`.
@@ -117,13 +117,13 @@ Today `io/hf_export.py` writes `profiles.parquet` and `events.parquet`. Need to 
 **Acceptance:**
 - 100K profiles generated, all parquet tables present.
 - All validators run, reports committed.
-- Consistency rate ≥ 99.5% per DECISIONS §Q12 stretch goal.
+- Consistency rate ≥ 99.5%.
 - Per-locale KS gaps logged with sign of whether they pass threshold.
 
 ### Day 5: Datasheet + reproducibility hash
 
 **Datasheet (Gebru template):**
-- `Paper/datasheet.md` — section-by-section, answers verbatim from PROPOSAL + DECISIONS + Day-4 reports. Sections: motivation, composition, collection process, preprocessing/labeling, uses, distribution, maintenance.
+- `Paper/datasheet.md` — section-by-section, based on release reports and artifact metadata. Sections: motivation, composition, collection process, preprocessing/labeling, uses, distribution, maintenance.
 
 **Reproducibility:**
 - `scripts/verify_reproducibility.py` — given `(global_seed, sdk_version, reference_manifest_hash)`, regenerates a 100-profile subset and byte-compares against committed fixtures under `tests/fixtures/repro/`.
@@ -146,15 +146,15 @@ included by the manuscript.
 
 ### Day 7–10: Paper draft + HF push
 
-**Paper sections (proposal §16.3, narrowed to core):**
+**Paper sections (narrowed to core):**
 - §1 Introduction — **author writes by hand.**
-- §2 Background and related work — agent drafts from PROPOSAL §2.
+- §2 Background and related work — agent drafts from public background and release context.
 - §3 Person Object specification — lifts from `schemas/README.md` + Pydantic source.
-- §4 Generation pipeline — drafts from PROPOSAL §6 + §7.
+- §4 Generation pipeline — drafts from generator and export code.
 - §5 ~~Generated-content infrastructure~~ — **CUT.** Not part of the current roadmap.
-- §6 Validation and grounding — drafts from PROPOSAL §9 + Day-4 KS-gap tables.
-- §7 Leakage audit — drafts from PROPOSAL §9.3 + Day-1/2 reports verbatim.
-- §8 Reference dataset — drafts from PROPOSAL §10.1 only.
+- §6 Validation and grounding — drafts from release validation tables.
+- §7 Leakage audit — drafts from release leakage reports.
+- §8 Reference dataset — drafts from `data/reference/MANIFEST.md`.
 - §9 Limitations and ethics — agent drafts; author edits. Must include: no auxiliary generated-content datasets, no documents, no cross-household edges, light validation on IE/NZ/PH, the Wikidata FP rate caveat.
 - §10 Conclusion — **author writes by hand.**
 
@@ -165,22 +165,22 @@ included by the manuscript.
 
 ---
 
-## What was cut vs. the proposal
+## Scope cuts
 
 These are recorded so a future agent doesn't re-litigate. All cuts are restated in the paper §9 Limitations.
 
-| Cut item | Proposal § | Reason |
+| Cut item | Area | Reason |
 |---|---|---|
-| Auxiliary generated-content datasets | §10.2–10.3 | Not part of the current roadmap. |
-| Generated-content diversity infrastructure | §8.2–8.4 | Not part of the current roadmap. |
-| Wikipedia substring n-gram scan | §9.3 | Only relevant for generated text content. |
-| `pf.load("v1")` loader API + graph accessors | §6.6 | Useful for adoption, not paper-gating. v1.0.1. |
-| PyPI publish | §6.6 | `pip install git+...` is fine for v0.1. |
-| libpostal address normalization | §6.3 | Internal-quality, not paper-visible. |
-| rapidfuzz employer dedup | §6.3 | We pool-assign employers, no natural-name dedup needed. |
-| Per-locale provider refactor | §6.6 | Internal-quality. |
-| Sharded parallel pipeline | §7.2 | Current 100K release runs in roughly 4-5 minutes end-to-end on a laptop; sharding remains useful for future larger releases. |
-| Cross-household family edges | §6.3 | Already deferred per DECISIONS §Q15. |
+| Auxiliary generated-content datasets | Scope | Not part of the current roadmap. |
+| Generated-content diversity infrastructure | Scope | Not part of the current roadmap. |
+| Wikipedia substring n-gram scan | Leakage audit | Only relevant for generated text content. |
+| `pf.load("v1")` loader API + graph accessors | SDK ergonomics | Useful for adoption, not paper-gating. v1.0.1. |
+| PyPI publish | Packaging | `pip install git+...` was acceptable during pre-release work. |
+| libpostal address normalization | Address quality | Internal-quality, not paper-visible. |
+| rapidfuzz employer dedup | Employer linkage | We pool-assign employers, no natural-name dedup needed. |
+| Per-locale provider refactor | Generator internals | Internal-quality. |
+| Sharded parallel pipeline | Scaling | Current 100K release runs in roughly 4-5 minutes end-to-end on a laptop; sharding remains useful for future larger releases. |
+| Cross-household family edges | Linkage | Deferred to a post-v1 release. |
 
 ---
 
@@ -192,7 +192,7 @@ These are recorded so a future agent doesn't re-litigate. All cuts are restated 
 | IN/CA/AU reference data takes longer than half a day | Medium | Accept light validation, document as limitation. |
 | HIBP API key not obtainable | Low | Document and run syntax-only audit. |
 | 100K full run uncovers consistency-rate regression | Medium | Tests run on 1K subsamples already; should catch most issues. |
-| Paper drafts read agent-written | Medium | Author rewrites intro/conclusion/abstract by hand (per PROPOSAL §11). |
+| Paper drafts read agent-written | Medium | Author rewrites intro/conclusion/abstract by hand. |
 
 ---
 
@@ -243,7 +243,7 @@ _Updated by the agent at each merge._
   §2 Background, §3 Person Object, §4 Generation pipeline,
   §5 Storage, §6 Validation, §7 Leakage, §8 Use, §9 Limitations,
   appendix datasheet + reproducibility checklist are all
-  agent-drafted from PROPOSAL / DECISIONS / reports.
+  agent-drafted from release reports and code context.
 - **2026-05-24 (later):** Audit-driven gap closures landed:
   - **Wikidata ingest hardened.** Strip control characters and parse with
     `strict=False`; original ingest crashed at year ~1872 on a label

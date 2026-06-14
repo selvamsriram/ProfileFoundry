@@ -270,7 +270,10 @@ def test_release_readme_and_manual_testing_notes_do_not_retain_stale_claims() ->
     assert "quantified and disclosed" in manual
     assert "release escalation threshold" in manual
     assert f"Disclosed KS gaps max {max_gap_token}" in manual
-    assert "Threshold per DECISIONS §Q12: KS ≤ 0.10 per attribute, mean ≤ 0.07." not in validation_md
+    private_tokens = ("DECI" "SIONS", "PRO" "POSAL")
+    for token in private_tokens:
+        assert token not in readme
+        assert token not in validation_md
     assert "discloses the observed gaps rather than tuning" in validation_md
     assert "CA meets the documented mean threshold" not in datasheet
     assert "All five full-validation locales are above the" not in datasheet

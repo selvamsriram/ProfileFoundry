@@ -421,7 +421,6 @@ def main() -> int:
     stale_validation_doc_tokens = (
         "CA meets the documented mean threshold",
         "KS gaps 0.03–0.10",
-        "Threshold per DECISIONS §Q12: KS ≤ 0.10 per attribute, mean ≤ 0.07.",
         "Re-run `profilefoundry validate` and confirm KS gaps still ≤ 0.10 per attribute, mean ≤ 0.07",
         "All five full-validation locales are above the",
     )
@@ -445,6 +444,17 @@ def main() -> int:
     for content, label, token in current_validation_doc_tokens:
         if token not in content:
             errors.append(f"{label} is missing current validation disclosure token: {token}")
+    private_doc_tokens = ("DECI" "SIONS", "PRO" "POSAL")
+    public_surfaces = (
+        (readme, "README.md"),
+        (validation_md, "reports/v1_release/validation.md"),
+        (dataset_card, "dataset_card.md"),
+        (hf_export, "hf_export.py"),
+    )
+    for token in private_doc_tokens:
+        for content, label in public_surfaces:
+            if token in content:
+                errors.append(f"{label} still references private planning artifact: {token}")
     stale_performance_tokens = (
         "100K-profile run in 67 s",
         "~1490 profiles/s",

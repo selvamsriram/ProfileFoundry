@@ -5,9 +5,9 @@
 
 This repository is the implementation home for ProfileFoundry, which builds
 on the problem setting exposed by [PANORAMA](https://arxiv.org/abs/2505.12238)
-(Selvam & Ghosh, 2025). The full design rationale is in [`PROPOSAL.md`](PROPOSAL.md);
-locked decisions live in [`DECISIONS.md`](DECISIONS.md); meta-rules for
-collaborators (humans and agents) are in [`AGENTS.md`](AGENTS.md).
+(Selvam & Ghosh, 2025). It provides a deterministic generator, schema,
+validation suite, release reports, and Hugging Face export tooling for the
+`ProfileFoundry-Core-100K` dataset.
 
 The ACL/NeurIPS-style paper draft lives in [`Paper/`](Paper/).
 The vetted 100K release package is staged for Hugging Face at
@@ -22,7 +22,7 @@ normalized relational schema.
 
 | Phase | Status |
 |---|---|
-| **0 — Foundation** (schema, scaffolding, decisions) | ✅ complete |
+| **0 — Foundation** (schema and package scaffolding) | ✅ complete |
 | **1 — Reference data** (manifest + bootstrap + loader) | ✅ ref data shipped for 5 validation locales |
 | **2 — Generator factory** (port + joint constraints + age-gating) | ✅ deterministic across processes (set-iteration bug fixed) |
 | **3 — Linkage** (households, employers, family graph) | ✅ household orchestrator + family edges + employer pool |
@@ -33,8 +33,6 @@ normalized relational schema.
 | **7 — Reproducibility** (verify fixture, manifest hash) | ✅ normalized fixture stable across processes; verify script + fixture |
 | **8 — Paper draft** | ✅ submission draft revised |
 | **9 — HF push + tag v1.0.0** | ⏳ HF upload target documented; remote current check requires `HF_TOKEN`; tag pending |
-
-See [`notes/RELEASE_PLAN.md`](notes/RELEASE_PLAN.md) for the full sprint plan.
 
 ## Quick start
 
@@ -68,13 +66,39 @@ Or without installing:
 PYTHONPATH=src python3 -m profilefoundry.cli scale --n 1000 --locale US --out /tmp/us.jsonl
 ```
 
+## CLI reference
+
+All commands are available through `profilefoundry` after installation, or via
+`PYTHONPATH=src python3 -m profilefoundry.cli` from a checkout.
+
+| Command | Purpose | Common example |
+|---|---|---|
+| `profilefoundry verify` | Generate one profile per supported locale as a smoke test. | `profilefoundry verify` |
+| `profilefoundry person` | Print one deterministic Person Object as JSON. | `profilefoundry person --locale US --seed 4321 --profile-seq 1` |
+| `profilefoundry household` | Print one linked household as JSON. | `profilefoundry household --locale UK --seed 4321 --seq 7` |
+| `profilefoundry scale` | Generate flat JSONL profiles for one locale. | `profilefoundry scale --n 1000 --locale CA --out /tmp/ca.jsonl` |
+| `profilefoundry scale-households` | Generate linked household members as JSONL. | `profilefoundry scale-households --n 500 --locale AU --out /tmp/au_households.jsonl` |
+| `profilefoundry validate` | Run distributional, leakage, replay, and consistency checks. | `profilefoundry validate --n 300 --locales US,UK,IN --skip-hibp` |
+| `profilefoundry export` | Write JSONL, parquet tables, manifest, and dataset card. | `profilefoundry export --out /tmp/pf_core --n-per-locale 1000 --generation-date 2026-05-24 --exported-at 2026-05-24T00:00:00Z --skip-hibp` |
+| `profilefoundry scale-smoke` | Time the generator at several sizes. | `profilefoundry scale-smoke --sizes 1000,10000,100000` |
+
+Script-level release utilities:
+
+| Script | Purpose |
+|---|---|
+| `python scripts/run_full_core.py --generation-date 2026-05-24 --skip-hibp --verbose` | Rebuild the 100K release artifact under `data/raw/profilefoundry-core-v1/` and reports under `reports/v1_release/`. |
+| `python scripts/verify_reproducibility.py` | Confirm the pinned reproducibility fixture still matches. |
+| `python scripts/verify_package_reference_data.py` | Confirm reference data is available from an installed wheel. |
+| `python scripts/push_to_hf.py --dry-run` | Preview the Hugging Face upload. |
+| `python scripts/push_to_hf.py --repo srirxml/ProfileFoundry-Core-100K` | Upload the vetted release artifact. |
+| `python scripts/verify_hf_release_current.py` | Compare the local release manifest with the Hugging Face dataset. Requires `HF_TOKEN` for private or gated repos. |
+| `python scripts/export_schema.py --check` | Verify the checked-in JSON Schema matches the Pydantic model. |
+| `python scripts/ingest_us_acs.py` / `python scripts/ingest_uk_ons.py` | Refresh reference-data inputs from upstream sources. |
+
 ## Project layout
 
 ```
 .
-├── PROPOSAL.md                # full design narrative (§§1–16)
-├── DECISIONS.md               # locked answers to PROPOSAL §15 open questions
-├── AGENTS.md                  # meta-rules for collaborators
 ├── README.md                  # this file
 ├── pyproject.toml             # package metadata, deps, ruff/pytest config
 ├── notes/
@@ -120,6 +144,6 @@ reproducibility.
   Public uses and redistributions must cite the ProfileFoundry paper when
   available, or this repository until then. Machine-readable citation metadata
   is in `CITATION.cff`.
-- Generated dataset: **CC-BY-4.0** (see `DECISIONS.md` §Q1).
+- Generated dataset: **CC-BY-4.0**.
 - Embedded reference data retains its upstream license; see
   `data/reference/MANIFEST.md`.

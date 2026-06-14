@@ -8,7 +8,7 @@ Every generator function takes a ``random.Random`` instance derived from
 - A single profile can be regenerated in isolation without re-running
   the whole pipeline.
 
-See ``DECISIONS.md`` §D2 and ``AGENTS.md`` §3.
+This module is the shared seed derivation point for the generator.
 """
 
 from __future__ import annotations
