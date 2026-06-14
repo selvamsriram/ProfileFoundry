@@ -157,10 +157,6 @@ def main() -> int:
         validation_means[loc] = sum(numeric) / len(numeric)
     max_gap = max(validation_values)
     max_gap_token = f"{max_gap:.3f}"
-    min_mean = min(validation_means.values())
-    min_mean_token = f"{min_mean:.3f}"
-    max_mean = max(validation_means.values())
-    max_mean_token = f"{max_mean:.3f}"
 
     for key in (
         "n_events",

@@ -1420,7 +1420,7 @@ hosted artifact as current.
 ## License
 
 * Dataset: CC-BY-4.0 (see `DECISIONS.md` §Q1)
-* SDK: MIT
+* SDK: ProfileFoundry Citation License 1.0 (see `LICENSE` in the source repository)
 * Embedded reference data retains its upstream license.
 
 ## Provenance

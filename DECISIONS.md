@@ -24,10 +24,22 @@ properly attributed aggregate statistics, not raw rows.
 
 ## Q2 — SDK code license
 
-**Decision:** MIT.
+**Decision:** ProfileFoundry Citation License 1.0.
 
-**Rationale:** Standard for a permissively licensed Python SDK, matches the
-research-tool norm.
+**DECISION_CHANGE 2026-06-14:** The SDK is no longer MIT-licensed. v1.0 uses
+a free custom citation license so public uses, redistributions, derived
+artifacts, benchmarks, papers, reports, model cards, data cards, product
+documentation, and repositories must cite the ProfileFoundry paper when it is
+available, or the repository until then.
+
+**Rationale:** The project is intended as a research substrate. The v1.0
+release should remain free to use, modify, redistribute, and commercialize
+while preserving scholarly attribution to the paper or repository.
+
+**Caveats:** This is a custom citation license rather than an OSI-standard
+software license. If strict OSI compatibility becomes a distribution
+requirement, the closest standard alternative is a permissive software license
+plus a non-binding `CITATION.cff` request.
 
 ---
 

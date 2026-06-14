@@ -30,7 +30,7 @@ digraph G {
     <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2">
       <TR><TD><FONT POINT-SIZE="18"><B>Generated Person Object: Pooja Hebbar</B></FONT></TD></TR>
       <TR><TD><FONT POINT-SIZE="11">pf_in_0005851 | IN | household hh_in_0000585 | seed 4321</FONT></TD></TR>
-      <TR><TD><FONT POINT-SIZE="10">schema_version 0.1 | generator 0.1.0.dev0 | generated_at 2026-05-24 | no LLM calls</FONT></TD></TR>
+      <TR><TD><FONT POINT-SIZE="10">schema_version 0.1 | generator 1.0.0 | generated_at 2026-05-24 | no LLM calls</FONT></TD></TR>
     </TABLE>>,
     fillcolor="#3C3C46",
     fontcolor="white",

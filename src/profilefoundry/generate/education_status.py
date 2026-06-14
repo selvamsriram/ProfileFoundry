@@ -14,7 +14,6 @@ F5 additions:
 from __future__ import annotations
 
 import random
-from typing import Optional
 
 from profilefoundry.data import loader
 from profilefoundry.generate.sampling import weighted_choice

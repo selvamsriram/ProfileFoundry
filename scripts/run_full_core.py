@@ -216,7 +216,6 @@ def main() -> int:
     print("\nValidation (per-locale KS gaps + consistency)…")
     t2 = time.time()
     validation: dict[str, dict] = {}
-    today_year = _validation_year(args.generation_date)
     for loc in targets:
         if loc not in VALIDATED_LOCALES:
             continue

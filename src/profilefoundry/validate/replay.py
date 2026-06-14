@@ -22,7 +22,6 @@ generator bug, not a replay bug.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import date
 
 from profilefoundry.schema import Person
 

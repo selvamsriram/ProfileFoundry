@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use ProfileFoundry, please cite the paper when available; until then, cite the repository."
+type: software
+title: "ProfileFoundry: An Audited Person-Object Substrate for Stateful NLP and Agent Evaluation"
+authors:
+  - family-names: Selvam
+    given-names: Sriram
+repository-code: "https://github.com/selvamsriram/ProfileFoundry"
+url: "https://github.com/selvamsriram/ProfileFoundry"
+version: "1.0.0"
+date-released: "2026-06-14"
+license: "LicenseRef-ProfileFoundry-Citation-1.0"

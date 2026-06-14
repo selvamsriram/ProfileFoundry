@@ -7,7 +7,6 @@ The script uses only aggregate release evidence and emits PDF figures.
 from __future__ import annotations
 
 from pathlib import Path
-import math
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap

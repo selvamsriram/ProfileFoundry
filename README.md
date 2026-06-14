@@ -116,7 +116,10 @@ reproducibility.
 
 ## License
 
-- Code: **MIT** (see `pyproject.toml`).
+- Code and SDK: **ProfileFoundry Citation License 1.0** (see `LICENSE`).
+  Public uses and redistributions must cite the ProfileFoundry paper when
+  available, or this repository until then. Machine-readable citation metadata
+  is in `CITATION.cff`.
 - Generated dataset: **CC-BY-4.0** (see `DECISIONS.md` §Q1).
 - Embedded reference data retains its upstream license; see
   `data/reference/MANIFEST.md`.

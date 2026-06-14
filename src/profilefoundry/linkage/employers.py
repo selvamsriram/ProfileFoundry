@@ -29,7 +29,7 @@ from profilefoundry.generate.employer_names import sample_employer_name
 from profilefoundry.generate.locales import faker_code
 from profilefoundry.generate.occupation import TITLE_TO_TIER
 from profilefoundry.generate.seeding import stable_int_hash
-from profilefoundry.schema import EmploymentRecord, Locale, Money, Person
+from profilefoundry.schema import EmploymentRecord, Locale, Person
 
 
 # Industry buckets (loosely mapped from job-tier).

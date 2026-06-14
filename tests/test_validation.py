@@ -14,7 +14,7 @@ from profilefoundry.validate.leakage import (
     self_collision_audit,
     wikidata_leakage_scan,
 )
-from profilefoundry.validate.replay import replay_batch, replay_validate
+from profilefoundry.validate.replay import replay_batch
 
 TODAY = date(2026, 5, 23)
 N = 200  # batch size per locale for validation tests

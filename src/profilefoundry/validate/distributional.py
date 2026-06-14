@@ -172,7 +172,6 @@ def validate_marital(
         return None
 
     statuses = data["statuses"]
-    bands = data["age_bands"]
 
     # Build an expected aggregate across bands using uniform band weights
     # (proper weighting would use population pyramid; uniform is a v1

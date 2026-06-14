@@ -18,7 +18,7 @@ import functools
 import json
 import random
 import re
-from datetime import date, timedelta
+from datetime import date
 from typing import Optional
 
 from faker import Faker
@@ -578,7 +578,7 @@ def _street_address_parts(
     try:
         raw = fake.street_address().replace("\n", " ").strip()
     except Exception:
-        raw = f"1 Main Street"
+        raw = "1 Main Street"
     cleaned = _clean_line1(raw)
     # If the cleanup left us with just a number, append "Main Street"
     if cleaned and cleaned.replace(" ", "").isdigit():

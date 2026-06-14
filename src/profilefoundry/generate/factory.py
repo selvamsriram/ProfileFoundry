@@ -12,7 +12,6 @@ import random
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 from typing import Optional
-from uuid import uuid4
 
 from faker import Faker
 

@@ -7,7 +7,6 @@ without a seeded RNG, ``hash()`` of a string used as a sort key, etc.).
 
 from __future__ import annotations
 
-import json
 import subprocess
 import sys
 from pathlib import Path

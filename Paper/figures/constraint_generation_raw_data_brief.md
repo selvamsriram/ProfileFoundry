@@ -112,7 +112,7 @@ generation_seed,4321
 profile_seed,1366709071737327528
 reference_manifest_hash,11d0cf58daf037b2
 generated_at,2026-05-24T00:00:00Z
-sdk_version,0.1.0.dev0
+sdk_version,1.0.0
 llm_models_used,[]
 ```
 

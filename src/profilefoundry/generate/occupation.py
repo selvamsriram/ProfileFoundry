@@ -13,7 +13,6 @@ import random
 from typing import Optional
 
 from profilefoundry.data import loader
-from profilefoundry.generate.locales import col_multiplier
 from profilefoundry.generate.sampling import weighted_choice
 from profilefoundry.schema import EducationLevel, Locale
 

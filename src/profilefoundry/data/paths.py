@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import sys
 from pathlib import Path
 
 REFERENCE_ROOT_ENV = "PROFILEFOUNDRY_REFERENCE_ROOT"
@@ -22,7 +23,8 @@ def reference_root() -> Path:
 
     module_path = Path(__file__).resolve()
     candidates = (
-        module_path.parents[2] / "data" / "reference",  # installed wheel/target
+        Path(sys.prefix) / "data" / "reference",  # installed wheel
+        module_path.parents[2] / "data" / "reference",  # pip --target install
         module_path.parents[3] / "data" / "reference",  # source checkout
     )
     for candidate in candidates:

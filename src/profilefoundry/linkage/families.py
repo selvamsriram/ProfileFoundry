@@ -27,7 +27,7 @@ from profilefoundry.generate import contact_ids
 from profilefoundry.generate.backfill import _external_partner_name
 from profilefoundry.generate.seeding import stable_int_hash
 from profilefoundry.linkage.households import HouseholdSpec
-from profilefoundry.schema import FamilyGraph, MarriageEvent, Person
+from profilefoundry.schema import FamilyGraph, Person
 
 
 def _full_name(p: Person) -> str:

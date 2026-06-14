@@ -1,8 +1,8 @@
 {
-  "sdk_version": "0.1.0.dev0",
+  "sdk_version": "1.0.0",
   "reference_manifest_hash": "11d0cf58daf037b2",
   "n_records": 70,
-  "sha256": "42700a057c8070de673de783225bc4d7c22330abc24fc44a220d65ebc8b7765f",
+  "sha256": "62d95c14d1fbd497f4b71802d0111ee3f1182c2929bb1bdd77f085699b68612e",
   "seed": 4321,
   "today": "2026-05-24",
   "single_profiles": [

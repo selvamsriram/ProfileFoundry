@@ -5,7 +5,7 @@ The public surface area is intentionally tiny. See the project README for
 worked examples.
 """
 
-__version__ = "0.1.0.dev0"
+__version__ = "1.0.0"
 
 from profilefoundry.schema import (  # noqa: E402,F401
     CURRENT_SCHEMA_VERSION,

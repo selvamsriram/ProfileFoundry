@@ -10,8 +10,6 @@ from __future__ import annotations
 
 from datetime import date
 
-import pytest
-
 from profilefoundry.linkage.orchestrator import build_household, iter_households
 
 TODAY = date(2026, 5, 23)

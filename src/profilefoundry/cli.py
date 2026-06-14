@@ -142,7 +142,6 @@ def validate_cmd(count: int, global_seed: int, locales: str, use_hibp: bool, hib
     )
 
     today = date.today()
-    today_year = today.year
     locale_list = [s.strip() for s in locales.split(",") if s.strip()]
 
     click.echo(f"Validating n={count}/locale across {locale_list}\n")
@@ -287,7 +286,6 @@ def export_cmd(
     stats.n_relationships = row_counts["relationships.parquet"]
 
     # Per-locale validation snapshot for the dataset card.
-    today_year = today.year
     validation: dict = {}
     for loc in loc_list:
         loc_ps = [p for p in all_persons if p.locale == loc]

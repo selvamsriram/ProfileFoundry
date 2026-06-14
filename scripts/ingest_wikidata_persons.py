@@ -158,7 +158,7 @@ def _sparql(query: str, *, timeout: int = 90, max_retries: int = 6) -> dict:
             raw = r.content
             try:
                 return json.loads(raw, strict=False)
-            except json.JSONDecodeError as e:
+            except json.JSONDecodeError:
                 cleaned = _CTRL_RE.sub(b" ", raw)
                 try:
                     body = json.loads(cleaned, strict=False)

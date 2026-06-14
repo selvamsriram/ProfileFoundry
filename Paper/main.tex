@@ -221,7 +221,7 @@ Directed relationship edges & 518{,}564 \\
 \label{tab:counts}
 \end{table}
 
-The export contains canonical JSONL, a one-row-per-person viewer Parquet file, a flat scalar snapshot, normalized relational Parquet tables, \code{MANIFEST.json}, a dataset card, validation reports, and leakage reports. \core{} was generated with generator version \code{0.1.0.dev0}, global seed 4321, generation date 2026-05-24, and reference manifest hash \code{11d0cf58daf037b2}. Event IDs are deterministic UUID5 values, and per-profile RNGs are derived from the global seed and profile ID.
+The export contains canonical JSONL, a one-row-per-person viewer Parquet file, a flat scalar snapshot, normalized relational Parquet tables, \code{MANIFEST.json}, a dataset card, validation reports, and leakage reports. \core{} was generated with generator version \code{1.0.0}, global seed 4321, generation date 2026-05-24, reference manifest hash \code{11d0cf58daf037b2}, and a full-run duration of 238.1 seconds. Event IDs are deterministic UUID5 values, and per-profile RNGs are derived from the global seed and profile ID.
 
 The row multiplicities demonstrate that the release is not a flat table with synthetic decorations. Per profile, \core{} has 7.09 event rows, 5.19 directed relationship rows, 1.67 address rows, 1.35 social-handle rows, 1.12 employment rows, and 0.75 education rows. These counts do not prove population realism, but they make the object, graph, and temporal claims inspectable.
 
@@ -242,9 +242,9 @@ The invariant suite includes structural and semantic checks: no minor employment
 
 \subsection{Leakage and Collision Evidence}
 
-Synthetic-person datasets can collide with real people by chance. \pf{} therefore publishes release-level screens against obvious self-duplication and notable-person coincidence. These screens are not a formal privacy guarantee. The release reports 7 name+DOB self-collisions, 1{,}038 name+birth-city self-collisions, 0 personal-email self-collisions, 0 email-syntax findings, and 342 Wikidata Bloom hits; Appendix Table~\ref{tab:leakage_interpretation} summarizes interpretation.
+Synthetic-person datasets can collide with real people by chance. \pf{} therefore publishes release-level screens against obvious self-duplication and notable-person coincidence. These screens are not a formal privacy guarantee. The release reports 7 name+DOB self-collisions, 1{,}038 name+birth-city self-collisions, 0 personal-email self-collisions, 0 email-syntax findings, and 342 Wikidata Bloom hits; Appendix Table~\ref{tab:leakage_interpretation} summarizes interpretation. Live HIBP account-overlap checks are treated as an optional diagnostic rather than a release metric.
 
-The Bloom filter is built from Wikidata humans with known birth dates and at least five sitelinks \citep{vrandevcic2014wikidata}. It indexes lowercase \code{name|birth_year} and \code{name|birth_city} keys, covers 683{,}897 records across birth years 1850--2015, and uses a target false-positive rate of $10^{-4}$. The release flags 342 profiles, below the 0.5\% escalation threshold, dominated by common-name coincidences. Appendix Figure~\ref{fig:audit_attachment_designer} summarizes where these checks attach to the release artifact.
+The Bloom filter is built from Wikidata humans with known birth dates and at least five sitelinks \citep{vrandevcic2014wikidata}. It indexes lowercase \code{name|birth_year} and \code{name|birth_city} keys, covers 683{,}897 records across birth years 1850--2015, and uses a target false-positive rate of $10^{-4}$. The release flags 342 profiles (0.342\%), below the 0.5\% escalation threshold, dominated by common-name coincidences. Appendix Figure~\ref{fig:audit_attachment_designer} summarizes where these checks attach to the release artifact.
 
 \section{Conclusion}
 
@@ -307,7 +307,7 @@ Address & \code{"city":"...", "region":"CA", "postcode":"...", "valid_from":"201
 Employment & \code{"employer_id":"emp_us_0000173", "job_title":"Project Manager", "valid_from":"2020-...", "valid_to":null} \\
 Family & \code{"spouse":"pf_us_0421891", "children":["pf_us_0421892"], "parents":[]} \\
 Event & \code{"event_type":"job_change", "date":"2020-...", "to_employment":{...}} \\
-Generation & \code{"global_seed":4321, "sdk_version":"0.1.0.dev0", "reference_manifest_hash":"11d0cf58daf037b2"} \\
+Generation & \code{"global_seed":4321, "sdk_version":"1.0.0", "reference_manifest_hash":"11d0cf58daf037b2"} \\
 \bottomrule
 \end{tabularx}
 \caption{Compact schema excerpt. Values are illustrative to avoid reprinting a full synthetic identity in the paper body; the release contains complete JSON objects.}
@@ -378,15 +378,15 @@ File & Rows & Rows/profile & Purpose \\
 \begin{table}[H]
 \centering
 \small
-\begin{tabularx}{\textwidth}{@{}l r r r r r Y@{}}
+\begin{tabularx}{\textwidth}{@{}l r r r r r r Y@{}}
 \toprule
-Locale & $N$ & age M & age F & education & marital & Interpretation \\
+Locale & $N$ & age M & age F & education & marital & mean & Interpretation \\
 \midrule
-US & 35{,}000 & 0.104 & 0.100 & 0.004 & 0.091 & Close to target; age-male slightly above 0.10 after rounding. \\
-UK & 20{,}000 & 0.101 & 0.093 & 0.011 & 0.095 & Close to target; age-male slightly above 0.10. \\
-IN & 20{,}000 & 0.124 & 0.124 & 0.002 & 0.104 & Largest disclosed mismatch; age and marital marginals need future work. \\
-CA & 8{,}000 & 0.109 & 0.102 & 0.007 & 0.080 & Closest mean gap, but age gaps remain above the per-attribute threshold. \\
-AU & 7{,}000 & 0.116 & 0.102 & 0.010 & 0.083 & Age gaps exceed target; education and marital gaps are small. \\
+US & 35{,}000 & 0.104 & 0.100 & 0.004 & 0.091 & 0.075 & Close to target; age-male slightly above 0.10 after rounding. \\
+UK & 20{,}000 & 0.101 & 0.093 & 0.011 & 0.095 & 0.075 & Close to target; age-male slightly above 0.10. \\
+IN & 20{,}000 & 0.124 & 0.124 & 0.002 & 0.104 & 0.089 & Largest disclosed mismatch; age and marital marginals need future work. \\
+CA & 8{,}000 & 0.109 & 0.102 & 0.007 & 0.080 & 0.074 & Closest mean gap, but age gaps remain above the per-attribute threshold. \\
+AU & 7{,}000 & 0.116 & 0.102 & 0.010 & 0.083 & 0.078 & Age gaps exceed target; education and marital gaps are small. \\
 \bottomrule
 \end{tabularx}
 \caption{Validation interpretation by locale. The declared invariant-suite pass rate is 100\% for all five full-validation locales.}
@@ -400,15 +400,15 @@ The full-validation report uses public age-by-sex, education, and marital-status
 \begin{table}[H]
 \centering
 \small
-\begin{tabularx}{\textwidth}{@{}l r Y@{}}
+\begin{tabularx}{\textwidth}{@{}l r r Y@{}}
 \toprule
-Audit & Release result & What the result means \\
+Audit & Findings & Unique tuples & What the result means \\
 \midrule
-Name + DOB self-collision & 7 duplicate tuples & Exact within-release duplicates are rare at 100K scale. \\
-Name + birth-city self-collision & 1{,}038 duplicate tuples & Expected to be higher because city is lower-cardinality than date of birth. \\
-Personal email self-collision & 0 duplicates & Every personal email local-part/domain pair is unique in the release. \\
-Wikidata Bloom scan & 342 flagged profiles & Conservative notable-person coincidence screen, not proof of copying. \\
-Email syntax audit & 0 malformed values & Release emails use reserved domains and pass syntax checks. \\
+name + DOB & 7 & 99{,}993 & Exact within-release duplicates are rare at 100K scale. \\
+name + birth city & 1{,}038 & 98{,}906 & Expected to be higher because city is lower-cardinality than date of birth. \\
+personal email & 0 & 100{,}000 & Every personal email local-part/domain pair is unique in the release. \\
+Wikidata Bloom scan & 342 & -- & Conservative notable-person coincidence screen, not proof of copying. \\
+Email syntax audit & 0 & -- & Release emails use reserved domains and pass syntax checks. \\
 \bottomrule
 \end{tabularx}
 \caption{Interpretation of the release leakage and collision audits.}

@@ -31,7 +31,7 @@ from profilefoundry.generate.locales import faker_code
 from profilefoundry.generate.seeding import profile_rng, stable_int_hash
 from profilefoundry.linkage.employers import assign_employer
 from profilefoundry.linkage.families import build_family_graph
-from profilefoundry.linkage.households import HouseholdSpec, MemberSlot, sample_household
+from profilefoundry.linkage.households import HouseholdSpec, sample_household
 from profilefoundry.schema import Locale, Person
 
 
@@ -170,9 +170,7 @@ def build_household(
     head_profile_id: Optional[str] = None
     head_actual_age: Optional[int] = None
     head_given_name: Optional[str] = None
-    spouse_profile_id: Optional[str] = None
     spouse_actual_age: Optional[int] = None
-    spouse_surname_seed: Optional[str] = None
     spouse_birth_surname_seed: Optional[str] = None
     name_change_lookup: dict[str, tuple[str, str]] = {}
     # Track each child's actual age so successive adult-child slots do not
@@ -337,9 +335,7 @@ def build_household(
         elif slot.role == "child":
             prior_child_ages.append(_age_on(person.identity.dob, today))
         elif slot.role == "spouse":
-            spouse_profile_id = person.profile_id
             spouse_actual_age = _age_on(person.identity.dob, today)
-            spouse_surname_seed = person.identity.family_name
             # The female spouse's BIRTH surname (which she may have replaced
             # on marriage). For PH children's middle-name convention.
             if slot.sex_hint == "Female":

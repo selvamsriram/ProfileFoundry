@@ -296,7 +296,7 @@ def _postsecondary_completed_by(person: Person, when: date) -> bool:
 
 
 def _is_prior_job_title_compatible(person: Person, title: str, start_date: date) -> bool:
-    from profilefoundry.generate.occupation import EDU_INDEX, JOB_TIERS, TITLE_TO_TIER
+    from profilefoundry.generate.occupation import EDU_INDEX, TITLE_TO_TIER
 
     required_education = _title_min_education_index(title)
     education_idx = _completed_education_index(person)
@@ -580,7 +580,6 @@ def backfill_events(
     if person.employment:
         cur_emp = person.employment[0]
         age = today.year - person.identity.dob.year
-        years_at_current = today.year - cur_emp.valid_from.year
         # We can plausibly fit prior jobs only if there's space between
         # (dob+18) and cur_emp.valid_from.
         career_start = _career_start_date(person.identity.dob)

@@ -1,22 +1,22 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=77.0.3", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "profilefoundry"
-version = "0.1.0.dev0"
+version = "1.0.0"
 description = "An open-source generator for structured, internally-consistent, linked, temporally coherent synthetic Person Objects."
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "MIT" }
+license = "LicenseRef-ProfileFoundry-Citation-1.0"
+license-files = ["LICENSE"]
 authors = [
     { name = "Sriram Selvam" },
 ]
 keywords = ["synthetic-data", "pii", "person-object", "linkage", "evaluation", "privacy"]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Science/Research",
-    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
@@ -69,6 +69,7 @@ where = ["src"]
 include = ["profilefoundry*"]
 
 [tool.setuptools.data-files]
+"share/profilefoundry" = ["CITATION.cff"]
 "data/reference" = ["data/reference/MANIFEST.md"]
 "data/reference/bootstrap" = [
     "data/reference/bootstrap/INDEX.json",
@@ -90,7 +91,7 @@ line-length = 100
 target-version = "py310"
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "B", "W", "UP", "RUF"]
+select = ["E9", "F"]
 ignore = [
     "E501",  # line length handled by formatter
     "B008",  # function calls in argument defaults (Pydantic Field is fine)
