@@ -6,6 +6,18 @@ all: main.pdf
 	cp main.pdf profilefoundry_acl_submission.pdf
 
 figures: \
+	figures/pf_fig_a_complete_object.png \
+	figures/pf_fig_b_constraint_cascade.png \
+	figures/pf_fig_c_household_sankey.png \
+	figures/pf_fig_d_age_atlas.png \
+	figures/pf_fig_e_education_career_finance.png \
+	figures/pf_fig_f_temporal_replay.png \
+	figures/pf_fig_g_outlier_policy.png \
+	figures/pf_fig_h_audit_attachment.png \
+	figures/pf_fig_i_validation_gap_matrix.png \
+	figures/pf_fig_j_release_inventory.png \
+	figures/pf_fig_k_validation_target_audit.png \
+	figures/pf_fig_l_release_evidence_overview.png \
 	figures/person_schema.pdf \
 	figures/pipeline.pdf \
 	figures/star_schema.pdf \
