@@ -1,0 +1,4 @@
+measure,mean,median,min,max,p90
+employee_count_in_dataset,2.133,1.0,1,245,1.0
+current_employee_count_in_dataset,1.17,0.0,0,245,0.0
+employment_record_count_in_dataset,2.133,1.0,1,245,1.0

@@ -15,6 +15,7 @@
 \usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage{array}
+\usepackage{pifont}
 \usepackage{multirow}
 \usepackage{amsmath}
 \usepackage{enumitem}
@@ -51,6 +52,9 @@
 \newcommand{\core}{\texttt{ProfileFoundry-Core-100K}}
 \newcommand{\code}[1]{\texttt{\detokenize{#1}}}
 \newcommand{\gapmetric}{$L_{\infty}$ marginal gap}
+\providecommand{\cmark}{\ding{51}}
+\providecommand{\pmark}{\ensuremath{\triangle}}
+\providecommand{\nmark}{--}
 \ifdefined\profilefoundryarxiv
 \newcommand{\artifacticon}[1]{\raisebox{-0.12em}{\includegraphics[height=0.95em]{#1}}}
 \newcommand{\profilefoundryartifacts}{%
@@ -84,13 +88,13 @@ Stateful NLP and agent systems often need structured synthetic people: identitie
 
 \section{Introduction}
 
-Research on language-model privacy, memorization, and user-state behavior has become increasingly dataset-dependent. Memorization studies have used inserted canaries to measure exposure \citep{carlini2019secret}, web-scale extraction attacks to recover verbatim GPT-2 training snippets containing public PII \citep{carlini2021extracting}, and real user traces such as Reddit profiles to study privacy inference beyond memorization \citep{staab2024beyond}. PII detection and redaction work has introduced synthetic span-labeled corpora such as SPY and Nemotron-PII \citep{savkin2025spy,nvidia2025nemotronpii}. Long-term memory and personalization benchmarks use multi-session conversations, user histories, or curated profiles to test whether models can recall, update, and apply user state \citep{maharana2024locomo,wu2025longmemeval,salemi2024lamp,jiang2025personamem}. These lines of work show that synthetic or semi-synthetic personal data is already central to NLP research, especially when real personal data is unsafe or unreleasable.
+Research on language-model privacy, memorization, and user-state behavior has become increasingly dataset-dependent. Memorization studies have used inserted canaries to measure exposure \citep{carlini2019secret}, web-scale extraction attacks to recover verbatim GPT-2 training snippets containing public PII \citep{carlini2021extracting}, and real user traces such as Reddit profiles to study privacy inference beyond memorization \citep{staab2024beyond}. PII detection and redaction work has introduced synthetic span-labeled corpora such as SPY and Nemotron-PII \citep{savkin2025spy,nvidia2025nemotronpii}. Long-term memory and personalization benchmarks use multi-session conversations, user histories, or curated profiles to test whether models can recall, update, and apply user state \citep{maharana2024evaluating,wu2025longmemeval,salemi2024lamp,jiang2025personamem}. These lines of work show that synthetic or semi-synthetic personal data is already central to NLP research, especially when real personal data is unsafe or unreleasable.
 
 These datasets leave a common lower-level gap. Canary studies provide controlled secrets, but not coherent people. Extraction and inference studies often depend on real web or social traces, which are difficult to redistribute, perturb, or audit as synthetic identities. PII corpora provide labeled spans in rendered text, but usually do not expose the underlying person graph that generated those spans. Memory and personalization benchmarks provide fixed conversations, histories, or user profiles for a particular evaluation, but not a scalable population from which new privacy, memorization, retrieval, dialogue, or document datasets can be derived under the same schema and seed. The missing artifact is therefore not another single task benchmark; it is a reusable source layer: an auditable population of internally consistent synthetic people whose identifiers, relationships, employers, addresses, timelines, and provenance can be rendered into many downstream study designs.
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=0.88\textwidth]{figures/pf_fig_a_complete_object.png}
+  \includegraphics[width=0.99\textwidth]{figures/pf_fig_a_complete_object.png}
   \caption{A released en-US specimen object. The same deterministic source record yields current snapshot fields, household links, replayed address and employment histories, normalized rows, and generation provenance.}
   \label{fig:complete_object}
 \end{figure*}
@@ -111,46 +115,96 @@ Our contributions are:
 \end{itemize}
 
 \section{Related Work}
+\label{sec:related-work}
 
-Synthetic personal data appears in several research traditions, each organized around a different research object: privacy-protected tables, PII-bearing text, textual personas, task environments, or domain-specific simulations. \pf{} contributes the source layer beneath many of these uses. It treats the synthetic person object itself as the reusable artifact: a typed, linked, temporal record with provenance and release evidence that downstream datasets can render into text, forms, memory stores, linkage pairs, or agent state.
+Synthetic personal data spans privacy, personalization, agent evaluation, record linkage, and statistical disclosure control, but these areas usually release different artifacts: rendered private text, span-labeled corpora, fixed benchmark instances, synthetic tables, or local fake fields. \pf{} targets the reusable source layer: schema-governed, linked, temporal Person Objects with snapshot fields, cross-person links, events, normalized exports, provenance, and release-level validation and leakage evidence. Table~\ref{tab:related-feature-matrix} summarizes this distinction.
 
-\paragraph{Privacy, memorization, and PII corpora.}
-Privacy work has shown that language models can memorize and emit training examples, including sensitive strings, and can also infer personal attributes from user text without verbatim memorization \citep{carlini2019secret,carlini2021extracting,staab2024beyond}. PANORAMA responds to this setting by creating PII-laced web-style text from synthetic profiles for memorization studies \citep{selvam2025panorama}; SPY and Nemotron-PII provide synthetic text with PII/PHI annotations for detection models \citep{savkin2025spy,nvidia2025nemotronpii}. \pf{} supports the same privacy research ecosystem at the object layer. It supplies structured identities, households, relationships, employers, identifiers, timelines, and audit reports that can be rendered into exposure corpora or detection benchmarks while preserving a deterministic source record for each rendered artifact.
-
-\paragraph{Personalization, memory, and agent benchmarks.}
-Personalization and memory benchmarks increasingly depend on persistent user state. PersonaBench synthesizes user profiles and private documents for RAG-based personal-information QA \citep{tan2025personabench}; LaMP evaluates personalized language tasks over user profiles and histories \citep{salemi2024lamp}; LoCoMo and LongMemEval study long-term conversational memory \citep{maharana2024locomo,wu2025longmemeval}; PersonaMem evaluates dynamic user profiling and personalized response generation \citep{jiang2025personamem}. AgentBench and $\tau$-bench evaluate agents in multi-turn environments with tool calls, policies, and state changes \citep{liu2024agentbench,yao2024taubench}. \pf{} turns persistent user state into a reusable data artifact that can travel across benchmark designs. Stable profile IDs, household links, employer IDs, relationship edges, and event histories can seed many task designs while retaining a shared provenance and export layout.
-
-\paragraph{Personas and simulated behavior.}
-PersonaChat represents speakers through short textual persona facts for dialogue grounding \citep{zhang2018personalizing}, while Persona Hub scales persona descriptions as promptable perspectives for broad synthetic-data generation \citep{ge2024scaling}. Generative-agent systems simulate behavior in interactive environments using memories, plans, and social interactions \citep{park2023generative}. \pf{} gives this notion of personal context a concrete data substrate. A \pf{} person is a schema-governed record with snapshot fields, graph context, event history, and generation metadata, so persona-like descriptions or agent memories can be derived from an inspectable object with stable provenance.
-
-\paragraph{Synthetic microdata, populations, and domain simulators.}
-Statistical-disclosure work develops formal and empirical methods for releasing useful data with reduced disclosure risk, including $k$-anonymity, multiple imputation, partially synthetic records, \texttt{synthpop}, and the Synthetic Data Vault \citep{sweeney2002kanonymity,raghunathan2003multiple,reiter2005cart,drechsler2011synthetic,nowok2016synthpop,patki2016synthetic}. Domain simulators such as Synthea generate detailed synthetic clinical records and timelines \citep{walonoski2018synthea}; record-linkage tools such as Febrl support synthetic linkage data and linkage experiments \citep{christen2008febrl}. \pf{} brings their release discipline into a general-purpose NLP setting: distributional validation, leakage screens, manifest hashes, normalized tables, and replay checks are attached to person objects that include identities, households, employment, addresses, relationships, and events. The validation is intentionally artifact-level evidence for this release rather than a formal guarantee of privacy, clinical validity, or population representativeness.
-
-\paragraph{From fake fields to audited objects.}
-Faker, Mimesis, and related libraries generate plausible local values such as names, addresses, companies, phone numbers, and emails \citep{faker,mimesis}. \pf{} composes such leaf-level plausibility into source-of-truth person objects. The household-first generator resolves spouse and parent-child references, employer foreign keys, household composition, address histories, employment histories, reserved email domains, and event replay as coupled commitments. The resulting unit of release is therefore a profile embedded in household, employer, relationship, event, manifest, validation, and leakage tables.
-
-\paragraph{Documentation and artifact accountability.}
-Datasheets, model cards, and data cards argue that datasets and models should ship with structured documentation of motivation, composition, collection, preprocessing, intended use, and risks \citep{gebru2021datasheets,mitchell2019modelcards,pushkarna2022datacards}. \pf{} adopts that accountability model for synthetic-person generation. The release includes a dataset card, manifest hashes, validation reports, leakage reports, and an appendix that connects each major claim to evidence, making the assumptions, checks, and known gaps inspectable.
-
-\begin{table*}[t]
+\begin{table*}[!t]
 \centering
-\small
-\begin{tabularx}{\textwidth}{@{}P{0.18\textwidth}P{0.25\textwidth}P{0.25\textwidth}Y@{}}
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\renewcommand{\arraystretch}{0.95}
+\resizebox{1.0\textwidth}{!}{%
+\begin{tabular}{p{0.20\textwidth}ccccccccp{0.26\textwidth}}
 \toprule
-Resource family & Primary strength & \pf{} contribution & Resulting affordance \\
+\textbf{Resource or family}
+& \textbf{Obj.}
+& \textbf{Text}
+& \textbf{Labels}
+& \textbf{Graph}
+& \textbf{Time}
+& \textbf{Locale}
+& \textbf{Rel.}
+& \textbf{Audit}
+& \textbf{Main distinction} \\
 \midrule
-PII text corpora & Realistic exposure of sensitive fields in text & Deterministic source objects with identities, links, and timelines & Rendered artifacts can retain traceable ground truth. \\
-Memory benchmarks & Evaluation tasks over user histories & Reusable personal state with stable IDs and event histories & Multiple tasks can share a common audited substrate. \\
-Persona systems & Diverse promptable identities or simulated actors & Schema-governed records with provenance and validation & Persona text can be derived from inspectable objects. \\
-Synthetic microdata & Statistical utility and disclosure discipline & Object-level validation, leakage screens, and normalized exports & Utility evidence travels with linked person records. \\
-Fake-data libraries & Plausible local field values & Household, graph, replay, and referential commitments & Field plausibility becomes coherent released profiles. \\
+\textsc{ProfileFoundry-Core}
+& \cmark & \pmark & \pmark & \cmark & \cmark & \cmark & \cmark & \cmark
+& Reusable person-object substrate with links, events, normalized views, manifest, validation, replay, and leakage evidence. \\
+
+Privasis~\citep{kim2026privasis}
+& \pmark & \cmark & \cmark & \nmark & \pmark & \nmark & \nmark & \pmark
+& Large privacy-rich text; no exposed replayable person graph. \\
+
+PANORAMA~\citep{selvam2025panorama}
+& \pmark & \cmark & \cmark & \nmark & \nmark & \pmark & \nmark & \pmark
+& PII-laced web text for memorization; \pf{} releases the profile substrate. \\
+
+SynthPAI~\citep{yukhymenko2024synthetic}
+& \pmark & \cmark & \cmark & \nmark & \nmark & \nmark & \nmark & \pmark
+& Reddit-like comments and personal-attribute labels from synthetic profiles. \\
+
+PersonaBench~\citep{tan2025personabench}
+& \pmark & \cmark & \cmark & \pmark & \pmark & \nmark & \nmark & \pmark
+& Synthetic profiles and private documents for RAG QA; benchmark-specific artifact. \\
+
+PII corpora: SPY, Nemotron-PII, Gretel, PIIBench~\citep{savkin2025spy,nvidia2025nemotronpii,gretel2024syntheticpii,jha2026piibench}
+& \nmark & \cmark & \cmark & \nmark & \nmark & \pmark & \nmark & \pmark
+& Span-labeled PII/PHI text; source people and relationship graphs are not primary. \\
+
+Memory and personalization benchmarks: LaMP, LoCoMo, LongMemEval, PersonaMem~\citep{salemi2024lamp,maharana2024evaluating,wu2025longmemeval,jiang2025personamem}
+& \pmark & \cmark & \cmark & \pmark & \cmark & \nmark & \nmark & \pmark
+& Fixed histories/tasks for recall, temporal reasoning, updates, and user-aware response. \\
+
+Persona and behavior simulation: PersonaChat, Persona Hub, Generative Agents~\citep{zhang2018personalizing,ge2024personaHub,park2023generative}
+& \pmark & \cmark & \pmark & \pmark & \pmark & \nmark & \nmark & \pmark
+& Persona prompts, memories, or simulated behavior; not auditable source objects. \\
+
+Synthetic populations and linkage tools: pseudopeople, GeCo, Febrl~\citep{haddock2024pseudopeople,tran2013geco,christen2008febrl}
+& \cmark & \nmark & \pmark & \cmark & \pmark & \nmark & \cmark & \pmark
+& Population/linkage structure for census, admin-record, and entity-resolution research. \\
+
+Tabular/domain synthesis: synthpop, SDV, PrivBayes, PrivSyn, Synthea~\citep{nowok2016synthpop,patki2016sdv,zhang2017privbayes,zhang2021privsyn,walonoski2018synthea}
+& \pmark & \nmark & \nmark & \pmark & \pmark & \nmark & \cmark & \cmark
+& Statistical, relational, DP, or domain-specific synthesis; not NLP personal-state objects. \\
+
+Fake-data libraries: Faker and Mimesis~\citep{faker2025,mimesis2025}
+& \nmark & \nmark & \nmark & \nmark & \nmark & \cmark & \nmark & \nmark
+& Plausible local fields without release-level graph, replay, or provenance commitments. \\
 \bottomrule
-\end{tabularx}
-\caption{Positioning of \pf{} relative to adjacent resource families. \pf{} exposes the upstream person-object layer that many downstream resources construct only implicitly.}
-\label{tab:related_matrix}
+\end{tabular}}
+\caption{Feature comparison with adjacent resources. \cmark{} = primary released capability, \pmark{} = partial or benchmark-specific support, and \nmark{} = not a primary exposed artifact. Obj. = source person object; Text = rendered text; Labels = span/task labels; Graph = cross-person/entity links; Time = temporal state or replay; Rel. = relational exports; Audit = validation, leakage, provenance, DP, or benchmark-quality evidence.}
+\label{tab:related-feature-matrix}
 \end{table*}
 
-\section{Object Contract and Package Surface}
+\paragraph{Privacy-rich text and PII corpora.}
+Language-model privacy work shows that models can memorize sensitive strings and infer private attributes without verbatim reproduction~\citep{carlini2019secret,carlini2021extracting,staab2024beyond}. Privasis, PANORAMA, SynthPAI, SPY, Nemotron-PII, Gretel's multilingual financial PII data, and PIIBench address releasable private text, PII/PHI detection, span labeling, de-identification, or corpus unification~\citep{kim2026privasis,selvam2025panorama,yukhymenko2024synthetic,savkin2025spy,nvidia2025nemotronpii,gretel2024syntheticpii,jha2026piibench}. \pf{} instead releases the upstream source layer: structured identities, households, employers, relationships, identifiers, events, normalized exports, and audit evidence from which privacy corpora can be derived with deterministic provenance.
+
+\paragraph{Personalization, memory, and private-user benchmarks.}
+Personalization and memory benchmarks increasingly depend on persistent user state. PersonaBench, LaMP, LoCoMo, LongMemEval, and PersonaMem evaluate personal-information QA, personalized tasks, long-term conversational memory, temporal reasoning, profile updates, or user-aware response generation~\citep{tan2025personabench,salemi2024lamp,maharana2024evaluating,wu2025longmemeval,jiang2025personamem}. Their primary artifacts are task instances; \pf{} makes the underlying state reusable through stable profile IDs, household links, employer IDs, relationship edges, and replayable event histories.
+
+\paragraph{Personas and simulated behavior.}
+PersonaChat, Persona Hub, and generative-agent systems use persona facts, persona descriptions, memories, planning, or social behavior as conditioning signals~\citep{zhang2018personalizing,ge2024personaHub,park2023generative}. \pf{} turns persona-like context into inspectable source objects with snapshot fields, household and employer context, relationship edges, typed events, and generation metadata.
+
+\paragraph{Synthetic populations, record linkage, and tabular synthesis.}
+Synthetic-data systems such as synthpop, SDV, PrivBayes, PrivSyn, and Synthea generate statistical, relational, DP-oriented, or domain-specific records~\citep{nowok2016synthpop,patki2016sdv,zhang2017privbayes,zhang2021privsyn,walonoski2018synthea}. Febrl, GeCo, and pseudopeople support linkage and population simulation for entity-resolution settings~\citep{christen2008febrl,tran2013geco,haddock2024pseudopeople}. \pf{} draws from this release discipline but targets a multi-locale, NLP-facing person-object layer with JSONL objects, normalized Parquet views, links, typed events, replay validation, manifest hashes, leakage screens, and dataset-card evidence.
+
+\paragraph{From fake fields to auditable objects.}
+Fake-data libraries such as Faker and Mimesis generate plausible local values~\citep{faker2025,mimesis2025}. \pf{} uses this tradition only at the leaf level and differentiates itself through internal consistency rather than stitched-together fields.
+
+Across these adjacent resources, synthetic people are usually implicit: private text records, persona prompts, user histories, benchmark instances, tabular rows, fake fields, or simulated patients. \pf{} makes the person object explicit and auditable, so the same source object can be rendered into text, documents, memory updates, linkage pairs, perturbation sets, or agent-state records while retaining stable identifiers, graph context, temporal provenance, normalized exports, and release-level evidence.
+
+\section{Object Contract}
 
 \pf{} generates from a constrained object space. A Person Object is not a bag of independent fake fields; it is a typed adult record whose snapshot fields, household references, employer links, event history, normalized rows, and provenance are generated as mutually constrained commitments. Figure~\ref{fig:complete_object} shows the object at the level a downstream NLP system would consume: current fields, linked household members, replayable address and job histories, release rows, and seed/manifest metadata.
 
@@ -158,35 +212,13 @@ The canonical schema has four surfaces. The \emph{snapshot} contains identity, c
 
 The schema is also an interoperability contract. The in-memory source is implemented with Pydantic models and exported as JSON Schema for non-Python consumers \citep{pydantic}. Canonical JSONL preserves complete nested objects, while Parquet views expose the same source record as row-counted relational tables. This separation is important for NLP: the same source object can seed an agent-memory store, a rendered document, a PII-tagged passage, a linkage pair, or a perturbation set without losing provenance.
 
-\begin{table*}[t]
-\centering
-\small
-\begin{tabularx}{\textwidth}{@{}P{0.36\textwidth}Y@{}}
-\toprule
-Surface & What it exercises \\
-\midrule
-\code{profilefoundry verify} & Smoke path over supported locales and deterministic example construction. \\
-\code{profilefoundry person} & One deterministic Person Object for inspection or unit tests. \\
-\code{profilefoundry household} & Shared address, surname, family, partner, and emergency-contact constraints. \\
-\code{profilefoundry scale-households} & Linked JSONL generation without trimming partial households. \\
-\code{profilefoundry validate} & Marginal-gap, leakage, replay, and consistency checks. \\
-\code{profilefoundry export} & JSONL, Parquet views, dataset card, and manifest. \\
-\code{scripts/run_full_core.py} & Locked 100K locale mix, pinned date, release reports, and release rebuild. \\
-\bottomrule
-\end{tabularx}
-\caption{Executable surfaces in the package and repository. The paper's artifact claims are tied to commands, not only to prose descriptions.}
-\label{tab:sdk_surface}
-\end{table*}
-
-Table~\ref{tab:sdk_surface} summarizes the package surface. For the audited release, generation is keyed by SDK version \code{1.0.0}, global seed 4321, generation date 2026-05-24, exported timestamp 2026-05-24, and reference manifest hash \code{11d0cf58daf037b2}. The current package can create single profiles, whole linked households, scale JSONL files, normalized release bundles, and validation reports through the same public command surface. The package/release distinction is intentional: the release records the SDK that generated the published files, while newer package builds expose compatible construction and audit workflows.
-
 \section{Constrained Generation}
 
 \subsection{Household-First Linkage}
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=0.88\textwidth]{figures/pf_fig_b_constraint_cascade.png}
+  \includegraphics[width=0.99\textwidth]{figures/pf_fig_b_constraint_cascade.png}
   \caption{Constrained cascade generation. \pf{} carries constraints forward from reference tables and household plans into person fields, link closure, temporal replay, and export-time audits.}
   \label{fig:cascade}
 \end{figure*}
@@ -195,12 +227,12 @@ The generator implements the object contract as the cascade in Figure~\ref{fig:c
 
 Generation begins with a locale-specific household composition table. For en-US, the implemented weights include single households at 0.285, couples without children at 0.265, couples with adult children at 0.190, single-parent households with adult children at 0.090, multigenerational households at 0.045, and unrelated-adult households at 0.045. The ``child'' slots in v1.0 are adult children living with parents, normally age 18--28.
 
-\begin{figure*}[t]
+\begin{figure}[t]
   \centering
-  \includegraphics[width=0.88\textwidth]{figures/pf_fig_c_household_sankey.png}
+  \includegraphics[width=\columnwidth]{figures/pf_fig_c_household_sankey_option_b.png}
   \caption{Household composition to role slots and graph closure. Ribbon widths are expected people per 100 en-US households; 100 sampled households yield 227.9 represented adults in expectation.}
   \label{fig:household_sankey}
-\end{figure*}
+\end{figure}
 
 Figure~\ref{fig:household_sankey} shows why this is not equivalent to sampling marital status and then adding dependents. Composition determines which role slots exist. Role slots then carry sex hints, age bands, marital pins, surname rules, and shared-address context into the person factory. The family builder closes the represented graph: head-spouse mutual links, cohabiting partner links, parent-child links from head and spouse to every adult-child slot, sibling links among adult children, and grandparent-to-head links in multigenerational households. When a married or cohabiting partner is not represented, the partner field is explicitly marked external rather than silently omitted.
 
@@ -216,57 +248,100 @@ After link closure, temporal history is reconstructed from the finalized snapsho
 
 Contact and ID fields are also downstream of earlier commitments. Work email depends on the final employer name and employer ID; phone formatting depends on locale and address region; personal and work emails use reserved \code{profilefoundry.example} domains following RFC 2606 \citep{rfc2606}. Social handles are age-gated, LinkedIn requires age 16, banned platform rules are locale-aware, and platform selection changes with age rather than being flat across the adult range.
 
-\section{Release and Audit Evidence}
+\section{Release}
+\label{sec:release}
 
-\core{} contains 100{,}000 adult profiles across eight locales. The locked locale mix is US 35K, UK 20K, IN 20K, CA 8K, AU 7K, IE 4K, NZ 3K, and PH 3K. US, UK, IN, CA, and AU receive full distributional validation and together cover 90\% of profiles; IE, NZ, and PH are generated by the same engine but receive light validation only.
+We release \pf{} in two complementary forms: an executable Python package and a 100K reference dataset. This allows for us to make incremental fixes and changes to the Python package while the 100K release is audited and documented to be readily available for use by anyone without running generation.
 
-\begin{table}[t]
+\subsection{Python Package Release}
+
+The Python package is available to the users for installation via \code{pip install profilefoundry}. The package emits the same Person Object schema described above, so a single generated profile can be consumed as a nested JSON object, converted into normalized tables, or used as a seed object for downstream NLP artifacts.
+
+\begin{center}
 \centering
-\small
-\begin{tabularx}{\linewidth}{@{}l r@{}}
+\scriptsize
+\begin{tabularx}{\linewidth}{@{}P{0.42\linewidth}Y@{}}
 \toprule
-Quantity & Count \\
+Command & Release role \\
 \midrule
-Adult profiles & 100{,}000 \\
-Typed events & 709{,}228 \\
-Addresses, current + history & 167{,}089 \\
-Employment records & 111{,}955 \\
-Education records & 74{,}738 \\
-Social handles & 135{,}103 \\
-Health allergies & 36{,}792 \\
-Households & 40{,}338 \\
-Employer IDs, current + history & 52{,}491 \\
-Directed relationship edges & 518{,}564 \\
+\code{profilefoundry verify} & Smoke test: generates one deterministic profile per supported locale. \\
+\code{profilefoundry person} & Generates one deterministic Person Object for inspection, tests, or small examples. \\
+\code{profilefoundry household} & Generates one linked household with shared address, family, partner, and emergency-contact constraints. \\
+\begin{tabular}[t]{@{}l@{}}\code{profilefoundry}\\\code{scale-households}\end{tabular} & Generates linked household-based JSONL while preserving whole households. \\
+\code{profilefoundry validate} & Runs sampled marginal-gap, consistency/replay, self-collision, Wikidata, and email checks on freshly generated profiles. \\
+\code{profilefoundry export} & Writes JSONL, normalized Parquet views, dataset card material, manifest metadata, and validation/leakage summaries. \\
 \bottomrule
 \end{tabularx}
-\caption{Release headline counts from the recorded v1.0 release stats.}
-\label{tab:counts}
-\end{table}
+\captionsetup{type=table,hypcap=false}
+\caption{CLI commands available in the released package.}
+\label{tab:release_package_surface}
+\end{center}
+\subsection{100K Reference Release}
 
-The export contains canonical JSONL, a one-row-per-person viewer Parquet file, a flat scalar snapshot, normalized relational Parquet tables, \code{MANIFEST.json}, a dataset card, validation reports, and leakage reports. The row multiplicities demonstrate that the release is not a flat table with synthetic decorations. Per profile, \core{} has 7.09 event rows, 5.19 directed relationship rows, 1.67 address rows, 1.35 social-handle rows, 1.12 employment rows, and 0.75 education rows. These counts do not prove population realism, but they make the object, graph, and temporal claims inspectable.
+\core{} is the fixed reference artifact for direct use and comparison. It is intended for users who want a stable, citable population without rerunning the generator, while the Python package supports task-specific generation under the same schema.
 
-The release pipeline treats documentation as an auditable artifact. The full-release script pins generation date and exported timestamp, uses a whole-household target selector so family references are not orphaned by flat trimming, writes release reports, and can skip live account-overlap diagnostics with \code{--skip-hibp}. A report-quality verifier recomputes validation from the generated JSONL, compares headline counts against report files, checks leakage metrics, and scans the paper, figures, dataset card, and release notes for stale numbers or overclaims. This prevents the common failure mode in synthetic-data papers where code, artifact, and manuscript silently drift after late fixes.
+\begin{center}
+\centering
+\scriptsize
+\begin{tabularx}{\linewidth}{@{}P{0.34\linewidth}Y@{}}
+\toprule
+Release field & Value \\
+\midrule
+Profiles & 100{,}000 adults \\
+Locales & US 35K, UK 20K, IN 20K, CA 8K, AU 7K, IE 4K, NZ 3K, PH 3K \\
+Full-validation locales & US, UK, IN, CA, AU; 90\% of the release \\
+Excluded from locked marginal-fit and consistency table & IE, NZ, PH \\
+Global seed & 4321 \\
+Generation date & \code{2026-05-24} \\
+Exported timestamp & \code{2026-05-24} \\
+Reference manifest hash & \code{11d0cf58daf037b2} \\
+Package compatibility target & \code{profilefoundry} v1.0.1 \\
+\bottomrule
+\end{tabularx}
+\captionsetup{type=table,hypcap=false}
+\caption{Release contents and reproducibility values.}
+\label{tab:release_reference_metadata}
+\end{center}
 
-\subsection{Distributional and Invariant Evidence}
+The release is deliberately more than a flat profile table. The canonical JSONL preserves nested Person Objects, while the Parquet views expose scalar, temporal, relational, household, employer, education, address, social-handle, and allergy views for downstream analysis; Appendix Table~\ref{tab:storage_appendix} gives the full row-counted inventory.
 
-Distributional validation compares generated marginals to reference tables for the five full-validation locales. The code field names use \code{*_ks}; for precision, we call the reported values \emph{KS-style maximum marginal gaps}. The implementation computes the maximum absolute difference between normalized observed and expected bucket shares, not a classical continuous two-sample KS statistic.
+The reference bundle and associated reports are rebuilt from the repository release workflow:
+\begin{center}
+\setlength{\fboxsep}{4pt}
+\fcolorbox{PFMuted}{PFLightNeutral}{%
+\begin{minipage}{0.95\linewidth}
+\scriptsize
+\begin{tabular}{@{}l@{}}
+\code{python scripts/run_full_core.py}\\
+\code{--generation-date 2026-05-24}\\
+\code{--exported-at 2026-05-24}\\
+\code{--skip-hibp}
+\end{tabular}
+\end{minipage}}
+\end{center}
+This separates the frozen dataset from the evolving package: the reference files carry their own provenance metadata, while the repository script records the exact release-build procedure.
 
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=0.92\linewidth]{figures/pf_fig_i_validation_gap_matrix.png}
-  \caption{Validation gaps by full-validation locale and attribute. Stars mark values above the locked per-attribute target of 0.10.}
-  \label{fig:validation_heatmap}
-\end{figure}
+\section{Audit}
 
-The locked target was per-attribute gap $\le 0.10$ and per-locale mean $\le 0.07$. The v1.0 report discloses misses rather than tuning them away. No full-validation locale reaches the mean target, although CA is close at 0.074. IN has the largest mean gap, 0.089, driven by age gaps of 0.124 for both male and female buckets. All 90{,}000 profiles in full-validation locales pass the declared invariant suite; Appendix Table~\ref{tab:validation_interpretation} gives the per-locale details.
+The \core{} audit asks whether the reference release is usable as a synthetic person-object substrate: whether its population shape is disclosed, its objects are internally coherent, its resemblance risks are measured, and its reports stay synchronized with the artifact.
 
-The invariant suite includes structural and semantic checks: no minor employment or credit file, no work email for minors, no under-13 social handles, address validity after DOB, normalized mobile phone syntax, no banned IN TikTok handles, locale-specific credit scale ranges, uniqueness for issued synthetic identifiers and personal emails, employer foreign-key closure, relationship endpoint closure, household member closure, whole-household target selection, and event replay. Because \core{} is adult-only, minor checks serve as regression guards.
+\subsection{Population Fit and Consistency Audit}
 
-\subsection{Leakage and Collision Evidence}
+This audit makes two distinct claims. First, for the five full-validation locales, US, UK, IN, CA, and AU, we measure how far generated age-by-sex, education, and marital-status bucket shares are from public reference tables. Second, we check that every generated object in those locales satisfies the declared structural and replay invariants. For each audited marginal, the validator reports the largest absolute bucket-share difference. IE, NZ, and PH are included in the release but excluded from the locked marginal-fit and consistency table in v1.0.
 
-Synthetic-person datasets can collide with real people by chance. \pf{} therefore publishes release-level screens against obvious self-duplication and notable-person coincidence. These screens are not a formal privacy guarantee. The release reports 7 name+DOB self-collisions, 1{,}038 name+birth-city self-collisions, 0 personal-email self-collisions, 0 email-syntax findings, and 342 Wikidata Bloom hits; Appendix Table~\ref{tab:leakage_interpretation} summarizes interpretation. Live HIBP account-overlap checks are treated as an optional diagnostic rather than a release metric.
+The target was maximum bucket-share gap $\le 0.10$ per attribute and mean gap $\le 0.07$ per locale. The release does not meet that target, and we report the miss directly: CA is closest at 0.074, while IN is largest at 0.089 because both male and female age gaps are 0.124. In contrast, the consistency audit is a pass/fail object check, and all 90{,}000 full-validation profiles pass. Appendix Table~\ref{tab:validation_interpretation} gives per-locale details.
 
-The Bloom filter is built from Wikidata humans with known birth dates and at least five sitelinks \citep{vrandevcic2014wikidata}. It indexes lowercase \code{name|birth_year} and \code{name|birth_city} keys, covers 683{,}897 records across birth years 1850--2015, and uses a target false-positive rate of $10^{-4}$. The release flags 342 profiles (0.342\%), below the 0.5\% escalation threshold, dominated by common-name coincidences. Appendix Figure~\ref{fig:audit_attachment_designer} summarizes where these checks attach to the release artifact.
+\subsection{Object, Linkage, and Replay Audit}
+
+The object audit asks whether profiles remain coherent after household planning, link closure, temporal backfill, and normalized export. The invariant suite covers age gates, address validity after DOB, phone and locale rules, reserved-domain contact fields, identifier uniqueness, employer foreign keys, relationship endpoints, household closure, whole-household selection, and event replay. Because \core{} is adult-only, minor checks serve as regression guards.
+
+Replay validation checks that latest covered events reconstruct current snapshot commitments. In the release, latest move and job-change events agree with current address and employment across 709{,}228 typed events; linkage closure covers 40{,}338 households, 52{,}491 employer IDs, and 518{,}564 directed relationship edges. Appendix Tables~\ref{tab:schema_coverage} and~\ref{tab:invariants} summarize the underlying schema groups and invariant families.
+
+\subsection{Leakage, Collision, and Drift Audit}
+
+Synthetic people can collide with both self generated synthetic profiles and real people by chance, so \pf{} publishes screens for self-duplication and notable-person coincidence. While these are not formal privacy guarantees we feel this is a responsible check to perform. The release reports 7 name+DOB self-collisions, 1{,}038 name+birth-city self-collisions, 0 personal-email self-collisions, 0 email-syntax findings, and 342 Wikidata Bloom hits; Appendix Table~\ref{tab:leakage_interpretation} summarizes interpretation. The generation originally used a mix of public email domains, then we detected higher number of collision rates using Have I Been Pwned (HIBP) ~\citep{haveibeenpwned2026} diagnostic; the release now instead uses reserved \code{profilefoundry.example} domains thus avoiding this risk.
+
+Using Wikidata as the public-person source~\citep{vrandevcic2014wikidata}, the Bloom filter covers 683{,}897 humans with known birth dates and at least five sitelinks, indexing lowercase \code{name|birth_year} and \code{name|birth_city} keys with target false-positive rate $10^{-4}$. The 342 flagged profiles (0.342\%) are below the 0.5\% escalation threshold we set and are dominated by common-name coincidences. Appendix Figure~\ref{fig:audit_attachment_designer} maps where checks attach to the release artifact.
 
 \section{Downstream Use as an NLP Substrate}
 
@@ -276,11 +351,19 @@ For \emph{document AI}, the same Person Object can generate forms, emails, state
 
 This design also makes negative controls practical. Researchers can render two profiles that share household, employer, city, or surname context without being the same person; construct stale-memory cases where a later move or job event supersedes an earlier one; or build linkage pairs whose difficulty comes from generated graph context rather than from hidden real personal data. These uses require coherent source objects more than another fixed benchmark split.
 
-\section{Limitations, Ethics, and Conclusion}
+\section{Limitations}
 
-\pf{} contributes an auditable, constrained Person Object substrate for stateful NLP and agent evaluation: linked, temporal, reproducible synthetic people with validation and leakage evidence rather than field-level fakes. Its main artifact is not only a dataset but an executable generation-and-audit loop: schema, package, release bundle, validation reports, leakage screens, manifest hashes, reproducibility commands, and documentation drift checks are designed to travel together.
+\pf{} v1.0 is English-only and locale-bounded. Since the generator internally uses Faker for individual field generation, the locale limitations of Faker applies here too. The reference release is adult-only. Household ``children'' are represented adult children living with parents, not minors, so the dataset does not support pediatric, school, custody, guardian-consent, or child-safety workflows. Family links are closed within households, with external partners marked by sentinel values; extended kin and non-household family graphs are therefore limited. Finally, several full-validation locales remain above the locked marginal targets, and financial, health, identifier, and salary fields should be treated as plausible synthetic attributes rather than official population estimates.
 
-The release has explicit limits. Distributional gaps remain above locked targets for several full-validation locales; v1.0 is adult-only; household ``children'' are adult children living with parents; family links are within-household; and self-collision plus Wikidata screens cannot prove non-resemblance to real people. Synthetic identifiers also create dual-use risk for fraud rehearsal or impersonation. Reserved email domains, dataset-card warnings, leakage reports, and licensing reduce some risk, but derived artifacts should preserve attribution, use constraints, and release evidence. \pf{} should not be treated as official population simulation, a privacy-proof substitute for real data, or training data for consequential decisions about real people.
+\section{Ethical Considerations}
+
+\pf{} is designed for research on privacy, memory, agents, document processing, and record linkage, but synthetic person objects can still be misused for impersonation, fraud rehearsal, or misleading demonstrations. The release mitigates some risk with reserved \code{profilefoundry.example} email domains, synthetic provenance, leakage and collision reports, dataset-card warnings, and licensing requirements. These safeguards do not provide formal privacy, differential privacy, or proof of non-resemblance to real people. In addition we choose not to generate synthetic profiles of minors, owing to a cautious stance on NLP research that includes minors. Derived artifacts should preserve attribution, use constraints, and audit evidence, and \pf{} should not be used for consequential decisions about real people.
+
+\section{Conclusion}
+
+\pf{} argues for a different unit of synthetic personal data: not isolated fake fields, fixed personas, or unreleasable real traces, but schema-governed people whose identities, households, links, histories, exports, and provenance can be inspected together. This matters for stateful NLP because memory, privacy, document, agent, and linkage evaluations often depend on the same hidden requirement: a coherent source person that can be rendered, perturbed, replayed, and audited.
+
+The v1.0 release makes that substrate concrete through both software and evidence: a Python package for deterministic generation and a 100K reference population with normalized views, manifest hashes, validation reports, replay checks, leakage screens, and reproducibility commands. The release is intentionally not presented as a perfect population model or a privacy guarantee. Its contribution is a reusable, accountable baseline for building downstream evaluations where the synthetic person behind each artifact remains visible.
 
 \bibliography{references}
 
@@ -418,7 +501,7 @@ AU & 7{,}000 & 0.116 & 0.102 & 0.010 & 0.083 & 0.078 & Age gaps exceed target; e
 \label{tab:validation_interpretation}
 \end{table}
 
-The full-validation report uses public age-by-sex, education, and marital-status reference tables for US, UK, IN, CA, and AU. The metric is a maximum bucket-share discrepancy. The report does not tune the generator repeatedly against the target because that would overfit the release to its own audit. IE, NZ, and PH are excluded from the full target table and should be described only as light-validated in v1.0.
+The full-validation report uses public age-by-sex, education, and marital-status reference tables for US, UK, IN, CA, and AU. The metric is a maximum bucket-share discrepancy. The report does not tune the generator repeatedly against the target because that would overfit the release to its own audit. IE, NZ, and PH are included in the release but excluded from the locked marginal-fit and consistency table in v1.0.
 
 \section{Leakage Methodology Detail}
 

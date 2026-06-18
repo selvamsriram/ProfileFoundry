@@ -1,0 +1,20 @@
+locale,race_ethnicity,n,share_within_locale_pct
+AU,,7000,100.0
+CA,,8000,100.0
+IE,,4000,100.0
+IN,,20000,100.0
+NZ,,3000,100.0
+PH,,3000,100.0
+UK,Asian or Asian British,1870,9.35
+UK,"Black, Black British, Caribbean or African",837,4.185
+UK,Mixed or Multiple ethnic groups,550,2.75
+UK,Other ethnic group,510,2.55
+UK,White,16233,81.165
+US,American Indian or Alaska Native (non-Hispanic),201,0.5743
+US,Asian (non-Hispanic),1769,5.0543
+US,Black (non-Hispanic),3426,9.7886
+US,Hispanic or Latino,7955,22.7286
+US,Native Hawaiian or Pacific Islander (non-Hispanic),66,0.1886
+US,Other (non-Hispanic),57,0.1629
+US,Two or more races (non-Hispanic),2839,8.1114
+US,White (non-Hispanic),18687,53.3914

@@ -1,0 +1,55 @@
+locale,highest_education,n,share_within_locale_pct
+AU,Bachelor,1335,19.0714
+AU,Diploma,557,7.9571
+AU,Doctorate,108,1.5429
+AU,High School,1642,23.4571
+AU,Master,532,7.6
+AU,Vocational,1683,24.0429
+AU,,1143,16.3286
+CA,Associate,1501,18.7625
+CA,Bachelor,1459,18.2375
+CA,Doctorate,67,0.8375
+CA,High School,1859,23.2375
+CA,Master,460,5.75
+CA,Some College,665,8.3125
+CA,Vocational,773,9.6625
+CA,,1216,15.2
+IE,Bachelor,788,19.7
+IE,Diploma,1020,25.5
+IE,Doctorate,151,3.775
+IE,High School,1129,28.225
+IE,Master,297,7.425
+IE,,615,15.375
+IN,Bachelor,1500,7.5
+IN,Diploma,576,2.88
+IN,Doctorate,117,0.585
+IN,High School,5467,27.335
+IN,Master,420,2.1
+IN,Vocational,551,2.755
+IN,,11369,56.845
+NZ,Bachelor,632,21.0667
+NZ,Diploma,339,11.3
+NZ,Doctorate,109,3.6333
+NZ,High School,832,27.7333
+NZ,Master,228,7.6
+NZ,Vocational,456,15.2
+NZ,,404,13.4667
+PH,Bachelor,528,17.6
+PH,Diploma,714,23.8
+PH,Doctorate,83,2.7667
+PH,High School,914,30.4667
+PH,Master,216,7.2
+PH,,545,18.1667
+UK,Bachelor,3835,19.175
+UK,Diploma,4745,23.725
+UK,Doctorate,298,1.49
+UK,High School,4789,23.945
+UK,Master,1706,8.53
+UK,,4627,23.135
+US,Associate,3408,9.7371
+US,Bachelor,6848,19.5657
+US,Doctorate,1133,3.2371
+US,High School,10151,29.0029
+US,Master,2913,8.3229
+US,Some College,5204,14.8686
+US,,5343,15.2657

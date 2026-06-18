@@ -341,7 +341,7 @@ def _write_validation_md(path: Path, validation: dict) -> None:
             f"{v['consistency_rate']*100:.2f}% ({v['consistency_pass']}/{v['consistency_total']}) |"
         )
     lines.append("")
-    lines.append("IE / NZ / PH receive light validation only in v1.0.")
+    lines.append("IE, NZ, and PH are included in the release but excluded from the locked marginal-fit and consistency table in v1.0.")
     path.write_text("\n".join(lines) + "\n")
 
 

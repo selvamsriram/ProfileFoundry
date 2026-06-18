@@ -1,0 +1,13 @@
+file,row_count,rows_per_profile
+profiles.jsonl,100000,1.0
+person_objects.parquet,100000,1.0
+profiles.parquet,100000,1.0
+addresses.parquet,167089,1.67089
+employment.parquet,111955,1.11955
+education.parquet,74738,0.74738
+social_handles.parquet,135103,1.35103
+health_allergies.parquet,36792,0.36792
+events.parquet,709228,7.09228
+households.parquet,40338,0.40338
+employers.parquet,52491,0.52491
+relationships.parquet,518564,5.18564

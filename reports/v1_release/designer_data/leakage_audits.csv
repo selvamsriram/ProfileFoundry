@@ -1,0 +1,8 @@
+audit,mode,profiles_checked,findings,rate_pct,detail
+self_collision_total,exact,100000,1045,1.045,combined exact tuple collisions
+name_dob_self_collision,exact,100000,7,0.007,"(given_name, family_name, dob) tuples appearing in >1 profile"
+name_birth_city_self_collision,exact,100000,1038,1.038,"(given_name, family_name, birth_city) tuples appearing in >1 profile"
+wikidata_bloom_profiles_flagged,bloom,100000,342,0.342,Bloom filter upper-bound profile flags
+wikidata_year_hits,bloom,100000,231,0.231,component hit count; non-exclusive
+wikidata_city_hits,bloom,100000,118,0.118,component hit count; non-exclusive
+email_syntax_findings,syntax_only,100000,0,0.0,malformed generated email findings; HIBP skipped

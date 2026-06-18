@@ -1,0 +1,9 @@
+event_type,n_events,share_of_events_pct
+birth,100000,14.0998
+credit_event,173688,24.4897
+divorce,5290,0.7459
+education,74738,10.5379
+job_change,111955,15.7855
+marriage,65748,9.2704
+move,167089,23.5593
+name_change,10720,1.5115

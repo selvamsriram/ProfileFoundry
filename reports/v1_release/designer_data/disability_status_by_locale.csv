@@ -1,0 +1,57 @@
+locale,disability_status,n
+AU,Chronic Illness,227
+AU,Cognitive,87
+AU,Hearing,130
+AU,Mental Health,258
+AU,Mobility,168
+AU,None,5966
+AU,Visual,164
+CA,Chronic Illness,240
+CA,Cognitive,108
+CA,Hearing,156
+CA,Mental Health,289
+CA,Mobility,190
+CA,None,6816
+CA,Visual,201
+IE,Chronic Illness,104
+IE,Cognitive,60
+IE,Hearing,71
+IE,Mental Health,162
+IE,Mobility,111
+IE,None,3405
+IE,Visual,87
+IN,Chronic Illness,609
+IN,Cognitive,291
+IN,Hearing,429
+IN,Mental Health,704
+IN,Mobility,459
+IN,None,17010
+IN,Visual,498
+NZ,Chronic Illness,85
+NZ,Cognitive,38
+NZ,Hearing,67
+NZ,Mental Health,94
+NZ,Mobility,56
+NZ,None,2584
+NZ,Visual,76
+PH,Chronic Illness,78
+PH,Cognitive,36
+PH,Hearing,48
+PH,Mental Health,103
+PH,Mobility,64
+PH,None,2611
+PH,Visual,60
+UK,Chronic Illness,665
+UK,Cognitive,321
+UK,Hearing,412
+UK,Mental Health,703
+UK,Mobility,534
+UK,None,16858
+UK,Visual,507
+US,Chronic Illness,1139
+US,Cognitive,518
+US,Hearing,693
+US,Mental Health,1271
+US,Mobility,848
+US,None,29667
+US,Visual,864
