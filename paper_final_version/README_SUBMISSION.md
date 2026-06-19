@@ -1,50 +1,61 @@
-# ProfileFoundry ACL submission package
+# ProfileFoundry ACL/ARR paper package - restored full-length revision
 
-This folder contains a combined ACL-review version of the ProfileFoundry paper. It keeps the Version 1 visual system and all Version 1 figure assets, while incorporating the stronger Version 2 technical framing around the schema contract, Python package surface, release-rebuild workflow, report-quality checks, documentation drift checks, and downstream NLP-substrate uses.
+This directory contains the revised paper source and two compiled PDFs:
 
-## Contents
+- `profilefoundry_acl_submission.pdf`: anonymous ACL review-mode PDF with line numbers.
+- `profilefoundry_acl_arxiv.pdf`: author-visible preprint PDF without review line numbers.
 
-- `main.tex` - revised ACL review-mode LaTeX source.
-- `profilefoundry_acl_submission.pdf` - compiled PDF for quick review.
-- `main.pdf` - same compiled PDF under the default LaTeX output name.
-- `references.bib` - bibliography used by the build.
-- `main.bbl` - pre-generated bibliography so the PDF can be rebuilt without rerunning BibTeX.
-- `acl.sty`, `acl_natbib.bst` - local ACL-style build files used for this package. Replace with the venue-provided official ACL style files if the submission kit supplies newer ones.
-- `figures/*.png` - all figure assets used in Version 1, preserved under their original paper filenames.
-- `figures/ProfileFoundry Figures (standalone).html` - lightweight standalone figure gallery that keeps the visual review surface available with the packaged PNGs.
-- `figures/FIGURE_MANIFEST.md` - mapping of figure filenames to their role in the paper.
+The revision was rebuilt from the original manuscript, not from the earlier compressed AI rewrite. The scientific body occupies eight ACL content pages; the conclusion ends on page 8, followed by Limitations, Ethical Considerations, references, and a two-column appendix.
+
+## What is included
+
+- `main.tex`: anonymous review/preprint-shared manuscript source.
+- `main_arxiv.tex` and `authors_arxiv.tex`: author-visible wrapper.
+- `main.bbl` and `main_arxiv.bbl`: generated bibliographies.
+- `references.bib`: bibliography source.
+- `acl.sty` and `acl_natbib.bst`: local ACL style files used for the build.
+- `figures/`: all original figure assets plus the additional release/audit figures derived from the supplied appendix handoff.
+- `APPENDIX_RELEASED_DATA_AUDIT_DESIGNER_HANDOFF.md`: the supplied evidence handoff, retained for traceability in the complete package only.
+- `REVISION_NOTES.md`: substantive changes made to the paper.
+- `RESTORATION_REPORT.md`: page/word-count checks documenting that the original body was restored.
+- `PRE_SUBMISSION_ACTIONS.md`: artifact-side checks that still require the authors' credentials or an actual new experiment.
 
 ## Build
 
-The package includes `main.bbl`, so the usual build is:
+The `.bbl` files are included, so the standard builds are:
 
 ```bash
 make
+make arxiv
 ```
 
-or manually:
+Equivalent manual commands are:
 
 ```bash
 pdflatex -interaction=nonstopmode -halt-on-error main.tex
 pdflatex -interaction=nonstopmode -halt-on-error main.tex
+pdflatex -interaction=nonstopmode -halt-on-error main.tex
+
+pdflatex -interaction=nonstopmode -halt-on-error main_arxiv.tex
+pdflatex -interaction=nonstopmode -halt-on-error main_arxiv.tex
+pdflatex -interaction=nonstopmode -halt-on-error main_arxiv.tex
 ```
 
-To regenerate the bibliography:
+To regenerate the bibliography first:
 
 ```bash
 BIBTEX=bibtex8 make bib
-# or, on systems where the standard BibTeX binary is available:
-BIBTEX=bibtex make bib
-pdflatex -interaction=nonstopmode -halt-on-error main.tex
-pdflatex -interaction=nonstopmode -halt-on-error main.tex
 ```
 
-## Main revision decisions
+## Submission properties checked
 
-The main paper keeps the concrete generated-object figure, related-work positioning matrix, cascade diagram, household Sankey, validation heatmap, and release counts in the body. The age atlas, education-career-finance figure, temporal replay figure, outlier policy, audit attachment map, release dashboard, release inventory, and validation target audit are retained in the appendix.
+- Anonymous review mode and ACL line numbering are enabled in `main.tex`.
+- The abstract is 166 words by a conservative source-text count.
+- The scientific content and conclusion occupy pages 1-8.
+- Conclusion precedes Limitations and Ethical Considerations.
+- The appendix remains two-column.
+- All fonts in both compiled PDFs are embedded.
+- The final LaTeX builds have no undefined citations/references or overfull boxes.
+- Review-PDF author metadata is blank.
 
-The main technical additions are an explicit object-contract/package-surface section, an executable CLI/API surface table, release-rebuild and report-quality framing, stronger invariant/referential-integrity language, a downstream-use section for document AI, memory/agent state, PII/privacy, linkage, and perturbation studies, and a tighter limitations/ethics conclusion.
-
-## Review-mode note
-
-`main.tex` uses `\usepackage[review]{acl}` for anonymous ACL-style review. For camera-ready builds, switch to `\usepackage[final]{acl}`, restore author metadata, and add public code/dataset links.
+No downstream benchmark, human study, or household-first ablation result was fabricated. The paper explicitly identifies those as missing evidence and proposes the appropriate next evaluation.

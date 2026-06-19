@@ -1,6 +1,7 @@
-.PHONY: all bib arxiv clean distclean
+.PHONY: all bib arxiv check clean distclean
 
 BIBTEX ?= bibtex8
+FIGURES := $(wildcard figures/*.png) $(wildcard figures/logos/*.png)
 
 all: profilefoundry_acl_submission.pdf
 
@@ -12,11 +13,13 @@ profilefoundry_acl_submission.pdf: main.pdf
 profilefoundry_acl_arxiv.pdf: main_arxiv.pdf
 	cp main_arxiv.pdf profilefoundry_acl_arxiv.pdf
 
-main.pdf: main.tex main.bbl acl.sty acl_natbib.bst figures/pf_fig_a_complete_object.png figures/pf_fig_b_constraint_cascade.png figures/pf_fig_c_household_sankey_option_b.png figures/pf_fig_i_validation_gap_matrix.png
+main.pdf: main.tex main.bbl acl.sty acl_natbib.bst $(FIGURES)
+	pdflatex -interaction=nonstopmode -halt-on-error main.tex
 	pdflatex -interaction=nonstopmode -halt-on-error main.tex
 	pdflatex -interaction=nonstopmode -halt-on-error main.tex
 
-main_arxiv.pdf: main_arxiv.tex main.tex main_arxiv.bbl acl.sty acl_natbib.bst figures/pf_fig_a_complete_object.png figures/pf_fig_b_constraint_cascade.png figures/pf_fig_c_household_sankey_option_b.png figures/pf_fig_i_validation_gap_matrix.png
+main_arxiv.pdf: main_arxiv.tex main.tex authors_arxiv.tex main_arxiv.bbl acl.sty acl_natbib.bst $(FIGURES)
+	pdflatex -interaction=nonstopmode -halt-on-error main_arxiv.tex
 	pdflatex -interaction=nonstopmode -halt-on-error main_arxiv.tex
 	pdflatex -interaction=nonstopmode -halt-on-error main_arxiv.tex
 
@@ -28,9 +31,11 @@ main_arxiv.bbl: references.bib acl_natbib.bst main_arxiv.tex main.tex
 	pdflatex -interaction=nonstopmode -halt-on-error main_arxiv.tex
 	$(BIBTEX) main_arxiv
 
-bib: references.bib acl_natbib.bst main.tex
-	pdflatex -interaction=nonstopmode -halt-on-error main.tex
-	$(BIBTEX) main
+bib: main.bbl main_arxiv.bbl
+
+check: all
+	pdfinfo profilefoundry_acl_submission.pdf
+	pdffonts profilefoundry_acl_submission.pdf
 
 clean:
 	rm -f *.aux *.blg *.fdb_latexmk *.fls *.log *.out *.synctex.gz *.toc
