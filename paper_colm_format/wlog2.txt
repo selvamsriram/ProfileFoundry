@@ -1,0 +1,259 @@
+This is pdfTeX, Version 3.141592653-2.6-1.40.22 (TeX Live 2022/dev/Debian) (preloaded format=pdflatex)
+ restricted \write18 enabled.
+entering extended mode
+(./main.tex
+LaTeX2e <2021-11-15> patch level 1
+L3 programming layer <2022-01-21>
+(/usr/share/texlive/texmf-dist/tex/latex/base/article.cls
+Document Class: article 2021/10/04 v1.4n Standard LaTeX document class
+(/usr/share/texlive/texmf-dist/tex/latex/base/size11.clo)) (./acl.sty
+Conference Style for ACL
+(/usr/share/texlive/texmf-dist/tex/latex/xcolor/xcolor.sty
+(/usr/share/texlive/texmf-dist/tex/latex/graphics-cfg/color.cfg)
+(/usr/share/texlive/texmf-dist/tex/latex/graphics-def/pdftex.def))
+(/usr/share/texlive/texmf-dist/tex/latex/lineno/lineno.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/etoolbox/etoolbox.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/geometry/geometry.sty
+(/usr/share/texlive/texmf-dist/tex/latex/graphics/keyval.sty)
+(/usr/share/texlive/texmf-dist/tex/generic/iftex/ifvtex.sty
+(/usr/share/texlive/texmf-dist/tex/generic/iftex/iftex.sty)))
+(/usr/share/texlive/texmf-dist/tex/latex/caption/caption.sty
+(/usr/share/texlive/texmf-dist/tex/latex/caption/caption3.sty))
+(/usr/share/texlive/texmf-dist/tex/latex/natbib/natbib.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/hyperref/hyperref.sty
+(/usr/share/texlive/texmf-dist/tex/generic/ltxcmds/ltxcmds.sty)
+(/usr/share/texlive/texmf-dist/tex/generic/pdftexcmds/pdftexcmds.sty
+(/usr/share/texlive/texmf-dist/tex/generic/infwarerr/infwarerr.sty))
+(/usr/share/texlive/texmf-dist/tex/generic/kvsetkeys/kvsetkeys.sty)
+(/usr/share/texlive/texmf-dist/tex/generic/kvdefinekeys/kvdefinekeys.sty)
+(/usr/share/texlive/texmf-dist/tex/generic/pdfescape/pdfescape.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/hycolor/hycolor.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/letltxmacro/letltxmacro.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/auxhook/auxhook.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/kvoptions/kvoptions.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/hyperref/pd1enc.def)
+(/usr/share/texlive/texmf-dist/tex/latex/hyperref/hyperref-langpatches.def)
+(/usr/share/texlive/texmf-dist/tex/generic/intcalc/intcalc.sty)
+(/usr/share/texlive/texmf-dist/tex/generic/etexcmds/etexcmds.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/hyperref/puenc.def)
+(/usr/share/texlive/texmf-dist/tex/latex/url/url.sty)
+(/usr/share/texlive/texmf-dist/tex/generic/bitset/bitset.sty
+(/usr/share/texlive/texmf-dist/tex/generic/bigintcalc/bigintcalc.sty))
+(/usr/share/texlive/texmf-dist/tex/latex/base/atbegshi-ltx.sty))
+(/usr/share/texlive/texmf-dist/tex/latex/hyperref/hpdftex.def
+(/usr/share/texlive/texmf-dist/tex/latex/base/atveryend-ltx.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/rerunfilecheck/rerunfilecheck.sty
+(/usr/share/texlive/texmf-dist/tex/generic/uniquecounter/uniquecounter.sty))))
+(/usr/share/texlive/texmf-dist/tex/latex/base/fontenc.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/base/inputenc.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/psnfss/times.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/base/latexsym.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/microtype/microtype.sty
+(/usr/share/texlive/texmf-dist/tex/latex/microtype/microtype-pdftex.def)
+(/usr/share/texlive/texmf-dist/tex/latex/microtype/microtype.cfg))
+(/usr/share/texlive/texmf-dist/tex/latex/graphics/graphicx.sty
+(/usr/share/texlive/texmf-dist/tex/latex/graphics/graphics.sty
+(/usr/share/texlive/texmf-dist/tex/latex/graphics/trig.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/graphics-cfg/graphics.cfg)))
+(/usr/share/texlive/texmf-dist/tex/latex/booktabs/booktabs.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/tools/tabularx.sty
+(/usr/share/texlive/texmf-dist/tex/latex/tools/array.sty))
+(/usr/share/texlive/texmf-dist/tex/latex/multirow/multirow.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/amsmath/amsmath.sty
+For additional information on amsmath, use the `?' option.
+(/usr/share/texlive/texmf-dist/tex/latex/amsmath/amstext.sty
+(/usr/share/texlive/texmf-dist/tex/latex/amsmath/amsgen.sty))
+(/usr/share/texlive/texmf-dist/tex/latex/amsmath/amsbsy.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/amsmath/amsopn.sty))
+(/usr/share/texlive/texmf-dist/tex/latex/enumitem/enumitem.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/colortbl/colortbl.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/float/float.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/psnfss/t1ptm.fd)
+(/usr/share/texlive/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def)
+(./main.aux) (/usr/share/texlive/texmf-dist/tex/context/base/mkii/supp-pdf.mkii
+
+[Loading MPS to PDF converter (version 2006.09.02).]
+) (/usr/share/texlive/texmf-dist/tex/latex/epstopdf-pkg/epstopdf-base.sty
+(/usr/share/texlive/texmf-dist/tex/latex/latexconfig/epstopdf-sys.cfg))
+*geometry* driver: auto-detecting
+*geometry* detected driver: pdftex
+(/usr/share/texlive/texmf-dist/tex/latex/hyperref/nameref.sty
+(/usr/share/texlive/texmf-dist/tex/latex/refcount/refcount.sty)
+(/usr/share/texlive/texmf-dist/tex/generic/gettitlestring/gettitlestring.sty))
+(./main.out) (./main.out)
+(/usr/share/texlive/texmf-dist/tex/latex/microtype/mt-ptm.cfg)
+(/usr/share/texlive/texmf-dist/tex/latex/microtype/mt-cmr.cfg)
+(/usr/share/texlive/texmf-dist/tex/latex/base/ulasy.fd) [1{/var/lib/texmf/fonts
+/map/pdftex/updmap/pdftex.map}]
+(/usr/share/texlive/texmf-dist/tex/latex/psnfss/t1pcr.fd)
+Underfull \vbox (badness 10000) has occurred while \output is active
+(/usr/share/texlive/texmf-dist/tex/latex/psnfss/ts1ptm.fd)
+Underfull \vbox (badness 1552) has occurred while \output is active [2 <./figur
+es/pf_fig_a_complete_object.png (PNG copy)>]
+Underfull \hbox (badness 1515) in paragraph at lines 91--92
+[]\T1/ptm/b/n/10.95 (+20) Artifact-accountability pro-to-col: \T1/ptm/m/n/10.95
+ (+20) marginal
+
+Underfull \hbox (badness 2452) in paragraph at lines 126--127
+ []\T1/ptm/b/n/10.95 (+20) Personalization, mem-ory, and private-user
+
+Underfull \hbox (badness 10000) in paragraph at lines 126--127
+\T1/ptm/m/n/10.95 (+20) Long-MemEval, and Per-son-aMem eval-u-ate
+
+Underfull \hbox (badness 4429) in paragraph at lines 126--127
+\T1/ptm/m/n/10.95 (+20) personal-information QA, per-son-al-ized tasks,
+
+Underfull \hbox (badness 10000) in paragraph at lines 126--127
+\T1/ptm/m/n/10.95 (+20) long-term con-ver-sa-tional mem-ory, tem-po-ral
+
+Underfull \hbox (badness 1558) in paragraph at lines 126--127
+\T1/ptm/m/n/10.95 (+20) rea-son-ing, knowl-edge up-dates, or user-aware
+
+Underfull \hbox (badness 2005) in paragraph at lines 126--127
+\T1/ptm/m/n/10.95 (+20) IDs, represented-person links, em-ployer IDs,
+[3]
+Underfull \hbox (badness 1033) in paragraph at lines 140--141
+\T1/ptm/m/n/10.95 (+20) mem-ber-ship, spouse or part-ner links, parent--
+
+Underfull \hbox (badness 3590) in paragraph at lines 140--141
+\T1/ptm/m/n/10.95 (+20) and em-ployer IDs. The \T1/ptm/m/it/10.95 (+20) tem-po-
+ral \T1/ptm/m/n/10.95 (+20) sur-face
+
+Underfull \hbox (badness 1248) in paragraph at lines 140--141
+\T1/pcr/m/n/10.95 name_change\T1/ptm/m/n/10.95 (+20) , and \T1/pcr/m/n/10.95 cr
+edit_event\T1/ptm/m/n/10.95 (+20) . The
+[4]
+Underfull \vbox (badness 6978) has occurred while \output is active [5 <./figur
+es/pf_fig_b_constraint_cascade.png (PNG copy)> <./figures/pf_fig_c_household_sa
+nkey_option_b.png>]
+Underfull \hbox (badness 1735) in paragraph at lines 181--182
+\T1/ptm/m/n/10.95 (+20) pack-age sup-ports in-cre-men-tal fixes and task-
+
+Underfull \hbox (badness 3323) in paragraph at lines 181--182
+\T1/ptm/m/n/10.95 (+20) specific gen-er-a-tion un-der the same schema;
+
+Underfull \hbox (badness 5741) in paragraph at lines 181--182
+\T1/pcr/m/n/10.95 ProfileFoundry-Core-100K \T1/ptm/m/n/10.95 (+20) pro-vides a
+[6]
+Underfull \hbox (badness 10000) in paragraph at lines 254--255
+\T1/ptm/m/n/10.95 (+20) The \T1/pcr/m/n/10.95 ProfileFoundry-Core-100K \T1/ptm/
+m/n/10.95 (+20) au-dit
+
+Underfull \hbox (badness 1337) in paragraph at lines 254--255
+\T1/ptm/m/n/10.95 (+20) lim-ited pop-u-la-tion com-par-isons are dis-closed,
+
+Underfull \hbox (badness 1953) in paragraph at lines 254--255
+\T1/ptm/m/n/10.95 (+20) its de-clared ref-er-ences and cov-ered his-to-ries
+[7]
+Underfull \hbox (badness 1014) in paragraph at lines 270--271
+\T1/ptm/m/n/10.95 (+20) re-lease re-ports 7 re-peated name+DOB tu-ples,
+
+Underfull \hbox (badness 2012) in paragraph at lines 270--271
+\T1/ptm/m/n/10.95 (+20) de-v-cic and Kroet-zsch[][], [][]2014[][]). Bloom flags
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 272--273
+[]\T1/ptm/m/n/10.95 (+20) The cur-rent re-lease uses re-served
+
+Underfull \hbox (badness 10000) in paragraph at lines 272--273
+\T1/pcr/m/n/10.95 profilefoundry.example \T1/ptm/m/n/10.95 (+20) do-mains,
+
+Underfull \hbox (badness 2142) in paragraph at lines 272--273
+\T1/ptm/m/n/10.95 (+20) fol-low-ing RFC 2606, so its email ev-i-dence
+
+Underfull \hbox (badness 2990) in paragraph at lines 272--273
+\T1/ptm/m/n/10.95 (+20) con-cerns syn-tax and unique-ness rather than
+
+Underfull \hbox (badness 1997) in paragraph at lines 272--273
+\T1/ptm/m/n/10.95 (+20) report-quality ver-i-fier checks that manuscript
+[8] (./main.bbl
+Underfull \hbox (badness 10000) in paragraph at lines 10--16
+\T1/pcr/m/n/10 org / conference / usenixsecurity19 /
+
+Underfull \hbox (badness 3590) in paragraph at lines 20--27
+[]\T1/ptm/m/n/10 (+20) Nicholas Car-lini, Flo-rian Tramer, Eric Wal-lace,
+
+Underfull \hbox (badness 4954) in paragraph at lines 20--27
+\T1/ptm/m/n/10 (+20) Ex-tract-ing train-ing data from large lan-guage
+
+Underfull \hbox (badness 10000) in paragraph at lines 20--27
+\T1/pcr/m/n/10 org / conference / usenixsecurity21 /
+[9]
+Underfull \hbox (badness 3557) in paragraph at lines 58--64
+[]\T1/ptm/m/n/10 (+20) Gretel AI.  Syn-thetic PII fi-nance mul-ti-lin-gual.
+
+Underfull \hbox (badness 10000) in paragraph at lines 58--64
+[][]$\T1/pcr/m/n/10 https : / / huggingface . co / datasets /
+
+Underfull \hbox (badness 10000) in paragraph at lines 58--64
+\T1/pcr/m/n/10 gretelai / synthetic _ pii _ finance _
+
+Underfull \hbox (badness 10000) in paragraph at lines 109--114
+[][]$\T1/pcr/m/n/10 https : / / mimesis . name / master / schema .
+
+Underfull \hbox (badness 1694) in paragraph at lines 123--127
+[]\T1/ptm/m/n/10 (+20) NVIDIA Cor-po-ra-tion.  Nemotron-PII.  [][]$\T1/pcr/m/n/
+10 https :
+
+Underfull \hbox (badness 10000) in paragraph at lines 123--127
+\T1/pcr/m/n/10 / / huggingface . co / datasets / nvidia /
+
+Underfull \hbox (badness 3138) in paragraph at lines 123--127
+\T1/pcr/m/n/10 Nemotron-[]PII$[][]\T1/ptm/m/n/10 (+20) , 2025.  Syn-thetic, per
+sona-
+
+Underfull \hbox (badness 2096) in paragraph at lines 187--193
+\T1/ptm/m/n/10 (+20) Sil-vio Savarese, Huan Wang, Caim-ing Xiong,
+[10]
+Underfull \hbox (badness 10000) in paragraph at lines 252--258
+\T1/pcr/m/n/10 org / conference / usenixsecurity21 /
+) [11]
+Underfull \hbox (badness 10000) in alignment at lines 457--457
+[][][][][][] 
+
+Underfull \hbox (badness 2181) in paragraph at lines 615--616
+[]\T1/ptm/m/n/10.95 (+20) The HIBP pro-to-type au-dit is in-ten-tion-ally
+
+Underfull \hbox (badness 7012) in paragraph at lines 615--616
+\T1/ptm/m/n/10.95 (+20) not a re-lease met-ric. The public-email-
+
+Underfull \hbox (badness 2617) in paragraph at lines 615--616
+\T1/ptm/m/n/10.95 (+20) domain pro-to-type demon-strated that re-al-is-tic
+
+Underfull \hbox (badness 2277) in paragraph at lines 615--616
+\T1/pcr/m/n/10.95 first.last@provider \T1/ptm/m/n/10.95 (+20) pat-terns can ove
+r-
+
+Underfull \hbox (badness 2158) in paragraph at lines 615--616
+\T1/ptm/m/n/10.95 (+20) lap breached-account cor-pora even when no
+
+Underfull \hbox (badness 3199) in paragraph at lines 615--616
+\T1/ptm/m/n/10.95 (+20) real iden-tity was copied. The cur-rent re-
+
+Underfull \hbox (badness 2418) in paragraph at lines 615--616
+\T1/ptm/m/n/10.95 (+20) lease changes the de-sign by us-ing re-served
+[12] [13 <./figures/app_n_claim_evidence_ledger.png (PNG copy)>] [14] [15 <./fi
+gures/app_d_age_atlas.png (PNG copy)> <./figures/app_e_edu_career_finance.png (
+PNG copy)>] [16 <./figures/app_g_outlier_policy.png (PNG copy)> <./figures/app_
+f_temporal_replay.png (PNG copy)>] [17 <./figures/app_i_release_topology.png (P
+NG copy)> <./figures/app_j_profile_coverage.png (PNG copy)>] [18 <./figures/app
+_k_household_graph.png (PNG copy)> <./figures/app_l_temporal_surface.png (PNG c
+opy)>] [19 <./figures/app_m_employer_network.png (PNG copy)>] [20 <./figures/ap
+p_h_audit_attachment.png (PNG copy)> <./figures/app_o_validation.png (PNG copy)
+> <./figures/app_p_closure.png (PNG copy)>] [21 <./figures/app_q_leakage.png (P
+NG copy)>] [22 <./figures/app_r_reproducibility.png (PNG copy)>] [23] [24]
+(./main.aux) )
+(see the transcript file for additional information){/usr/share/texlive/texmf-d
+ist/fonts/enc/dvips/base/8r.enc}</usr/share/texlive/texmf-dist/fonts/type1/publ
+ic/amsfonts/cm/cmmi10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/ams
+fonts/cm/cmmi9.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/c
+m/cmr10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.
+pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></
+usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/sha
+re/texlive/texmf-dist/fonts/type1/urw/courier/ucrr8a.pfb></usr/share/texlive/te
+xmf-dist/fonts/type1/urw/helvetic/uhvb8a.pfb></usr/share/texlive/texmf-dist/fon
+ts/type1/urw/times/utmb8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/ti
+mes/utmr8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmri8a.pfb
+>
+Output written on main.pdf (24 pages, 5952980 bytes).
+Transcript written on main.log.
