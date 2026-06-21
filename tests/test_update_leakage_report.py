@@ -29,7 +29,7 @@ def _write_release_files(root: Path) -> tuple[Path, Path]:
     leakage_md = root / "leakage.md"
     leakage_json = root / "leakage.json"
     leakage_md.write_text(
-        "# Leakage audit report -- `ProfileFoundry-Core-100K`\n\n"
+        "# Leakage audit report -- `ProfileFoundry-Synthetic-Person-Objects`\n\n"
         "## email\n\n"
         "- Mode: `syntax_only`\n"
         "- Profiles checked: 100,000\n"
@@ -66,7 +66,7 @@ def test_superseded_hibp_report_is_not_merged(tmp_path: Path) -> None:
     hibp_report = tmp_path / "hibp_audit.md"
     hibp_report.write_text(
         "# Superseded HIBP prototype audit\n\n"
-        "This report is not part of the current `ProfileFoundry-Core-100K` release evidence.\n\n"
+        "This report is not part of the current `ProfileFoundry-Synthetic-Person-Objects` release evidence.\n\n"
         "- Mode: `hibp_live`\n"
         "- Profiles checked: 497\n"
         "- Emails queried: 500\n"

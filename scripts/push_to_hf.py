@@ -1,4 +1,4 @@
-"""Push the ProfileFoundry-Core-100K dataset to Hugging Face.
+"""Push the ProfileFoundry-Synthetic-Person-Objects dataset to Hugging Face.
 
 Usage
 -----
@@ -16,7 +16,7 @@ Usage
     python scripts/push_to_hf.py
 
     # Push to a different repo:
-    python scripts/push_to_hf.py --repo your-hf-name/ProfileFoundry-Core-100K
+    python scripts/push_to_hf.py --repo your-hf-name/ProfileFoundry-Synthetic-Person-Objects
 
 Prerequisites
 -------------
@@ -65,7 +65,7 @@ try:
 except ImportError:
     pass
 
-DATASET_NAME = "ProfileFoundry-Core-100K"
+DATASET_NAME = "ProfileFoundry-Synthetic-Person-Objects"
 DEFAULT_HF_REPO = DATASET_NAME
 REQUIRED_FILES = [
     "profiles.jsonl",
@@ -193,7 +193,7 @@ def _resolve_repo_id(api, repo: str, *, dry_run: bool) -> str:
     except Exception as exc:
         raise RuntimeError(
             f"Could not resolve Hugging Face namespace for repo {repo!r}. "
-            "Pass --repo your-hf-name/ProfileFoundry-Core-100K or authenticate first."
+            "Pass --repo your-hf-name/ProfileFoundry-Synthetic-Person-Objects or authenticate first."
         ) from exc
     return f"{namespace}/{repo}"
 

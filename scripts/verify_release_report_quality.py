@@ -346,7 +346,7 @@ def main() -> int:
         "public Hugging Face release",
         "public release lives at",
         "The public Hugging Face release is named",
-        "Via Hugging Face as `ProfileFoundry-Core-100K`",
+        "Via Hugging Face as `ProfileFoundry-Synthetic-Person-Objects`",
     )
     hf_current_docs = (
         (readme, "README.md"),
@@ -380,7 +380,7 @@ def main() -> int:
     current_readme_tokens = (
         "pip install profilefoundry",
         "Generate a linked household",
-        "srirxml/ProfileFoundry-Core-100K",
+        "srirxml/ProfileFoundry-Synthetic-Person-Objects",
         "reserved `profilefoundry.example` domains",
         "Replayable non-credit event timelines",
     )

@@ -1,13 +1,13 @@
-# ProfileFoundry-Core-100K single-file designer handoff
+# ProfileFoundry-Synthetic-Person-Objects single-file designer handoff
 
 This file is a standalone handoff for building paper visualizations for the
-ProfileFoundry-Core-100K release. It consolidates the release facts, figure map,
+ProfileFoundry-Synthetic-Person-Objects release. It consolidates the release facts, figure map,
 design cautions, and aggregate tables that were generated from the local release
 copy in `data/raw/profilefoundry-core-v1/` plus `reports/v1_release/*.json`.
 
 ## Quick release facts
 
-- Public dataset: `srirxml/ProfileFoundry-Core-100K` on Hugging Face.
+- Public dataset: `srirxml/ProfileFoundry-Synthetic-Person-Objects` on Hugging Face.
 - Profiles: **100,000** adult synthetic Person Objects.
 - SDK version: **1.0.0**.
 - Release seed: **4321**.

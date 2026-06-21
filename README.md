@@ -1,7 +1,7 @@
 # ProfileFoundry
 
 [GitHub: selvamsriram/ProfileFoundry](https://github.com/selvamsriram/ProfileFoundry) ·
-[Hugging Face dataset: srirxml/ProfileFoundry-Core-100K](https://huggingface.co/datasets/srirxml/ProfileFoundry-Core-100K)
+[Hugging Face dataset: srirxml/ProfileFoundry-Synthetic-Person-Objects](https://huggingface.co/datasets/srirxml/ProfileFoundry-Synthetic-Person-Objects)
 
 ProfileFoundry is a Python package for generating structured, deterministic
 synthetic Person Objects. It is built for tests, demos, evaluations, and data
@@ -108,7 +108,7 @@ The same seed and pinned generation date reproduce the same generated content.
 
 The public 100K-profile dataset is available on Hugging Face:
 
-[srirxml/ProfileFoundry-Core-100K](https://huggingface.co/datasets/srirxml/ProfileFoundry-Core-100K)
+[srirxml/ProfileFoundry-Synthetic-Person-Objects](https://huggingface.co/datasets/srirxml/ProfileFoundry-Synthetic-Person-Objects)
 
 The Hugging Face release includes canonical JSONL, a complete
 `person_objects.parquet` viewer table, normalized relational parquet files,

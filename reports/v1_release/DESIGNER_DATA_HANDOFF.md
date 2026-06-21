@@ -1,4 +1,4 @@
-# ProfileFoundry-Core-100K designer data handoff
+# ProfileFoundry-Synthetic-Person-Objects designer data handoff
 
 This is the compact source map for redesigning paper visualizations around the
 100K Hugging Face release. The designer should receive this file, the generated

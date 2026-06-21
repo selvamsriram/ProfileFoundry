@@ -50,7 +50,7 @@
     "validation_gaps.csv"
   ],
   "notes": [
-    "All aggregates are derived from the local ProfileFoundry-Core-100K release copy plus reports/v1_release JSON files.",
+    "All aggregates are derived from the local ProfileFoundry-Synthetic-Person-Objects release copy plus reports/v1_release JSON files.",
     "For final publication, rerun scripts/verify_hf_release_current.py after accepting the gated HF dataset terms or setting HF_TOKEN.",
     "Do not treat implemented generator weights as real-world causal probabilities.",
     "v1.0 is adult-only; child roles in household tables mean represented adult children."

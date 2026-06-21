@@ -60,10 +60,10 @@ from profilefoundry.schema import (
     Person,
 )
 
-HF_DATASET_NAME = "ProfileFoundry-Core-100K"
+HF_DATASET_NAME = "ProfileFoundry-Synthetic-Person-Objects"
 HF_DATASET_CONFIG_YAML = """---
 license: cc-by-4.0
-pretty_name: ProfileFoundry-Core-100K
+pretty_name: ProfileFoundry-Synthetic-Person-Objects
 configs:
 - config_name: person_objects
   default: true

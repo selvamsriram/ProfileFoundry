@@ -16,7 +16,7 @@ from urllib.request import Request, urlopen
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DATASET_DIR = REPO_ROOT / "data" / "raw" / "profilefoundry-core-v1"
-DEFAULT_REPO = "srirxml/ProfileFoundry-Core-100K"
+DEFAULT_REPO = "srirxml/ProfileFoundry-Synthetic-Person-Objects"
 
 
 def _read_url_json(url: str, token: str | None = None) -> dict:

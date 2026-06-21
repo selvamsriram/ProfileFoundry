@@ -15,7 +15,7 @@ counts be the only evidence. Pair the inventory with rows-per-profile,
 topology, closure checks, replay/source checks, and audit outcomes so the
 research claim is inspectable:
 
-> ProfileFoundry-Core-100K is not a flat synthetic profile table. It is a
+> ProfileFoundry-Synthetic-Person-Objects is not a flat synthetic profile table. It is a
 > linked, temporal, normalized, auditable person-object release whose graph,
 > history, provenance, validation, leakage, and manifest evidence can be
 > inspected.
@@ -89,7 +89,7 @@ Additional package evidence:
 
 Caption draft:
 
-> Release inventory and topology. ProfileFoundry-Core-100K exposes a canonical
+> Release inventory and topology. ProfileFoundry-Synthetic-Person-Objects exposes a canonical
 > nested Person Object plus row-counted analytical views for snapshot fields,
 > histories, graph edges, households, employers, social handles, and allergies.
 > Raw row counts orient the reader; rows-per-profile and table connections show

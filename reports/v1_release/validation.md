@@ -1,4 +1,4 @@
-# Validation report — `ProfileFoundry-Core-100K`
+# Validation report — `ProfileFoundry-Synthetic-Person-Objects`
 
 Per-locale KS gaps versus reference distributions and consistency rate.
 Release target: KS <= 0.10 per attribute and mean <= 0.07.

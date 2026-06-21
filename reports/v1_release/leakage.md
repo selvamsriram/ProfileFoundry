@@ -1,4 +1,4 @@
-# Leakage audit report — `ProfileFoundry-Core-100K`
+# Leakage audit report — `ProfileFoundry-Synthetic-Person-Objects`
 
 ## self_collision
 

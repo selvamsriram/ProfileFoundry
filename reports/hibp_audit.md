@@ -2,7 +2,7 @@
 
 This report is retained as historical debugging evidence for an earlier
 prototype that emitted plausible addresses on public email domains. It is not
-part of the current `ProfileFoundry-Core-100K` release evidence. The current
+part of the current `ProfileFoundry-Synthetic-Person-Objects` release evidence. The current
 release emits reserved ProfileFoundry domains and records email safety in
 `reports/v1_release/leakage.{json,md}` as a syntax/uniqueness audit.
 

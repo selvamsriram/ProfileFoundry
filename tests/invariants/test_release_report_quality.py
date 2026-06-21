@@ -260,7 +260,7 @@ def test_release_readme_and_manual_testing_notes_do_not_retain_stale_claims() ->
     current_readme_tokens = [
         "pip install profilefoundry",
         "Generate a linked household",
-        "srirxml/ProfileFoundry-Core-100K",
+        "srirxml/ProfileFoundry-Synthetic-Person-Objects",
         "reserved `profilefoundry.example` domains",
         "Replayable non-credit event timelines",
     ]

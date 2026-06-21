@@ -1,4 +1,4 @@
-"""Orchestrate the v1.0 ProfileFoundry-Core-100K generation run.
+"""Orchestrate the v1.0 ProfileFoundry-Synthetic-Person-Objects generation run.
 
 Uses the v1.0 release locale mix:
 
@@ -321,7 +321,7 @@ def main() -> int:
 
 def _write_validation_md(path: Path, validation: dict) -> None:
     lines = [
-        "# Validation report — `ProfileFoundry-Core-100K`",
+        "# Validation report — `ProfileFoundry-Synthetic-Person-Objects`",
         "",
         "Per-locale KS gaps versus reference distributions and consistency rate.",
         "Release target: KS <= 0.10 per attribute and mean <= 0.07.",
@@ -346,7 +346,7 @@ def _write_validation_md(path: Path, validation: dict) -> None:
 
 
 def _write_leakage_md(path: Path, leakage: dict) -> None:
-    lines = ["# Leakage audit report — `ProfileFoundry-Core-100K`", ""]
+    lines = ["# Leakage audit report — `ProfileFoundry-Synthetic-Person-Objects`", ""]
     for name, lk in leakage.items():
         lines.append(f"## {name}")
         lines.append("")

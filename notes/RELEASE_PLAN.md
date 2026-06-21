@@ -159,7 +159,7 @@ included by the manuscript.
 - §10 Conclusion — **author writes by hand.**
 
 **HF push:**
-- `ProfileFoundry-Core-100K` dataset on HF: `scripts/push_to_hf.py` with all parquet files + MANIFEST + dataset card + datasheet.
+- `ProfileFoundry-Synthetic-Person-Objects` dataset on HF: `scripts/push_to_hf.py` with all parquet files + MANIFEST + dataset card + datasheet.
 - Banner update on PANORAMA-Plus pointing to ProfileFoundry.
 - Tag the repo `v1.0.0`.
 
@@ -286,7 +286,7 @@ _Updated by the agent at each merge._
     fixes. Current release evidence lives in `reports/v1_release/`.
   - `reports/v1_release/leakage.{md,json}` updated with bloom stats.
 - **2026-05-31:** Initial Hugging Face upload target recorded as
-  `srirxml/ProfileFoundry-Core-100K`; the current vetted local release must be
+  `srirxml/ProfileFoundry-Synthetic-Person-Objects`; the current vetted local release must be
   re-uploaded and verified with `scripts/verify_hf_release_current.py` before
   public announcement or paper submission.
   Remaining release hygiene: banner update on PANORAMA-Plus pointing to
