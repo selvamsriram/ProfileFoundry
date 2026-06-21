@@ -1,12 +1,37 @@
-\documentclass{article}
-\ifdefined\profilefoundryarxiv
-  \usepackage[preprint]{colm2026_conference}
+\newif\ifpfacl
+\newif\ifpfpreprint
+\newif\ifpfsubmission
+\ifdefined\profilefoundryacl\pfacltrue\fi
+\ifdefined\profilefoundrypreprint\pfpreprinttrue\fi
+\ifdefined\profilefoundryarxiv\pfpreprinttrue\fi
+\ifpfpreprint
+  \pfsubmissionfalse
 \else
-  \usepackage[submission]{colm2026_conference}
+  \pfsubmissiontrue
+\fi
+
+\ifpfacl
+  \documentclass[11pt]{article}
+  \ifpfpreprint
+    \usepackage[preprint]{acl}
+  \else
+    \usepackage[review]{acl}
+  \fi
+\else
+  \documentclass{article}
+  \ifpfpreprint
+    \usepackage[preprint]{colm2026_conference}
+  \else
+    \usepackage[submission]{colm2026_conference}
+  \fi
 \fi
 
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
+\ifpfacl
+  \usepackage{times}
+  \usepackage{latexsym}
+\fi
 \usepackage{microtype}
 \usepackage{graphicx}
 \usepackage{booktabs}
@@ -16,13 +41,22 @@
 \usepackage{amsmath}
 \usepackage{xcolor}
 \usepackage{colortbl}
-\usepackage{hyperref}
+\ifpfacl\else
+  \usepackage{hyperref}
+\fi
 \usepackage{url}
-\usepackage{lineno}
+\ifpfacl\else
+  \usepackage{lineno}
+\fi
 \usepackage{placeins}
+\ifpfacl
+  \usepackage{stfloats}
+\fi
 
 \definecolor{darkblue}{rgb}{0, 0, 0.5}
-\hypersetup{colorlinks=true, citecolor=darkblue, linkcolor=darkblue, urlcolor=darkblue}
+\ifpfacl\else
+  \hypersetup{colorlinks=true, citecolor=darkblue, linkcolor=darkblue, urlcolor=darkblue}
+\fi
 
 \definecolor{PFCharcoal}{HTML}{3C3C46}
 \definecolor{PFGold}{HTML}{B07D2B}
@@ -56,17 +90,23 @@
   \centering Table~\thetable: #1\label{#2}
   \end{minipage}\par}%
 }
-\title{ProfileFoundry: A Synthetic Person-Object Substrate for Sensitive-Data Evaluation}
+\title{ProfileFoundry: A Synthetic Person-Object Substrate for \\ Privacy, Memory, and Tool-Use Evaluation in LLM Agents}
 
-\ifdefined\profilefoundryarxiv
+\ifpfpreprint
   \input{authors_arxiv.tex}
 \else
-  \author{Anonymous authors\\Paper under double-blind review}
+  \ifpfacl
+    \author{Anonymous ACL submission}
+  \else
+    \author{Anonymous authors\\Paper under double-blind review}
+  \fi
 \fi
 
 \begin{document}
-\ifcolmsubmission
-\linenumbers
+\ifpfsubmission
+  \ifpfacl\else
+    \linenumbers
+  \fi
 \fi
 \maketitle
 \begin{abstract}
@@ -136,14 +176,14 @@ The generator implements the object contract as the cascade summarized in Append
 
 Generation begins with a locale-specific household composition table. For en-US, the eight implemented weights are single households at 0.285, couples without children at 0.265, couples with represented adult children at 0.190, single-parent households with represented adult children at 0.090, cohabiting households without children at 0.050, cohabiting households with represented adult children at 0.030, multigenerational households at 0.045, and unrelated-adult households at 0.045. The weights sum to one. The ``child'' slots in v1.0 are adult children living with parents, normally age 18--28.
 
-\begin{figure}[t]
+\begin{figure*}[t]
   \centering
-  \includegraphics[width=0.99\textwidth]{figures/pf_fig_c_household_sankey.png}
-  \caption{Household composition to role slots and represented-graph closure. Ribbon widths are expected people per 100 en-US households; 100 sampled households yield 227.9 represented adults in expectation.}
-  \label{fig:household_sankey}
-\end{figure}
+  \includegraphics[width=0.99\textwidth]{figures/pf_constraint_influence_graph.png}
+  \caption{Constraint influence graph, the full dependency map: which factor constrains which, and whether the effect is a hard gate, a soft prior, or both.}
+  \label{fig:constraint_influence_graph}
+\end{figure*}
 
-Figure~\ref{fig:household_sankey} shows why this is not equivalent to sampling marital status and then adding dependents. Composition determines which role slots exist. Role slots then carry sex hints, age bands, marital pins, surname rules, and shared-address context into the person factory. The family builder closes the represented graph: head-spouse mutual links, cohabiting partner links, parent-child links from head and spouse to every adult-child slot, sibling links among adult children, and grandparent-to-head links in multigenerational households. When a married or cohabiting partner is not represented, the partner field is explicitly marked external rather than silently omitted or assigned a dangling profile ID.
+Figure~\ref{fig:constraint_influence_graph} shows the dependency map behind this household-first design and why it is not equivalent to sampling marital status and then adding dependents. Composition determines which role slots exist. Role slots then carry sex hints, age bands, marital pins, surname rules, and shared-address context into the person factory. The family builder closes the represented graph: head-spouse mutual links, cohabiting partner links, parent-child links from head and spouse to every adult-child slot, sibling links among adult children, and grandparent-to-head links in multigenerational households. When a married or cohabiting partner is not represented, the partner field is explicitly marked external rather than silently omitted or assigned a dangling profile ID.
 
 Several small constraints are deliberately visible in the generated object. Spouse ages are sampled within an 11-year band around the head with mass near small gaps; adult-child ages are capped by the youngest represented parent; adult siblings are spaced by at least three current-age years when possible; co-residents share a home phone when one is present; and emergency contacts prefer spouse, parent, sibling, then another household adult. Current employers are assigned from a deterministic locale pool of 250 employers; compatible working adults in a household share an employer with probability 0.25. These rules support internal coherence but are modeling heuristics, not claims about every locale's real household structure. Appendix Figure~\ref{fig:employer_network} shows the resulting employer and colleague-edge structure in the release.
 
@@ -178,7 +218,10 @@ The release is deliberately more than a flat profile table. The canonical JSONL 
 The reference bundle and associated reports are rebuilt through the repository release workflow, "\code{python scripts/run_full_core.py --generation-date 2026-05-24 --exported-at 2026-05-24 --skip-hibp}".
 The fixed data identity is pinned by its manifest identifier, per-file hashes, row counts, seed, and dates. Appendix Figure~\ref{fig:reproducibility} and Table~\ref{tab:repro_checklist} record the reproducibility pin and the command-level verification checklist.
 
-\ifcolmsubmission\nolinenumbers\fi
+\ifpfsubmission\nolinenumbers\fi
+\ifpfacl
+\begin{table*}[!t]
+\fi
 \vspace{-0.35em}
 \noindent\begingroup
 \centering
@@ -219,7 +262,10 @@ Surfaces & canonical JSONL plus 11 Parquet views \\
 \end{minipage}
 \par\endgroup
 \vspace{-0.85em}
-\ifcolmsubmission\linenumbers\fi
+\ifpfacl
+\end{table*}
+\fi
+\ifpfsubmission\linenumbers\fi
 \par\vspace{-0.75em}
 \section{Audit}
 \label{sec:audit}
@@ -261,7 +307,9 @@ The v1.0 release makes that substrate concrete through an executable generator a
 Synthetic person objects can still be misused for impersonation, fraud rehearsal, spam, credential testing, or misleading demonstrations. The release uses reserved email domains, excludes minors, records synthetic provenance, and publishes collision and notable-person coincidence screens. These safeguards do not provide differential privacy, proof of non-resemblance, or authorization to use generated contact-like fields outside controlled research. Generated phone numbers, government identifiers, addresses, names, and other identity-like values should not be used to contact, authenticate, evaluate, or make decisions about real people.
 
 Because demographic and socioeconomic rules may reproduce stereotypes, downstream studies should report which fields and locales they use, preserve synthetic labeling and provenance, audit group-conditioned outcomes, and avoid treating the resource as demographic ground truth. Derived text or documents should retain the dataset card, license, and relevant risk disclosures. \pf{} should not be used to train or validate consequential decision systems about real people.
+\ifpfacl\else
 \bibliographystyle{colm2026_conference}
+\fi
 \bibliography{references}
 \clearpage
 \appendix

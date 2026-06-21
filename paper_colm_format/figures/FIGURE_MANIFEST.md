@@ -4,9 +4,10 @@ All original figure assets are retained. Figures `m`-`o` were added from the sup
 
 | Filename | Paper role |
 |---|---|
-| `pf_fig_a_complete_object.png` | Main-body specimen Person Object. |
+| `pf_fig_a_complete_object.png` | Main-body option-B specimen Person Object. |
 | `pf_fig_b_constraint_cascade.png` | Main-body constrained generation cascade. |
-| `pf_fig_c_household_sankey.png` | Main-body household composition, role slots, and represented-graph closure. |
+| `pf_constraint_influence_graph.png` | Main-body primary influence graph and dependency map. |
+| `pf_fig_c_household_sankey.png` | Preserved household composition, role slots, and represented-graph closure asset. |
 | `pf_fig_c_household_sankey_option_b.png` | Preserved alternative household figure asset. |
 | `pf_fig_d_age_atlas.png` | Appendix age-gated constraint atlas. |
 | `pf_fig_e_education_career_finance.png` | Appendix education-career-finance signature. |
