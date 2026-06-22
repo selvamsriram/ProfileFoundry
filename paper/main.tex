@@ -88,12 +88,17 @@
   \renewcommand{\thefootnote}{}%
   \long\def\@makefntext##1{\parindent 0pt\noindent ##1}%
   \footnotetext{%
+    \ifpfsubmission
+    The dataset, schema, validation artifacts, and generation code are publicly released.
+    Links are withheld during anonymous review and will be included in the camera-ready version.
+    \else
     \begin{tabular}{@{}l@{\ }l@{}}
     \textbf{Code:} &
       \href{https://github.com/selvamsriram/ProfileFoundry}{\nolinkurl{github.com/selvamsriram/ProfileFoundry}}\\
     \textbf{Dataset:} &
       \href{https://huggingface.co/datasets/srirxml/ProfileFoundry-Synthetic-Person-Objects}{\nolinkurl{hf.co/datasets/srirxml/ProfileFoundry-Synthetic-Person-Objects}}
-    \end{tabular}}%
+    \end{tabular}%
+    \fi}%
   \addtocounter{footnote}{-1}%
   \endgroup
 }
@@ -126,7 +131,7 @@
 \fi
 \maketitle
 \begin{abstract}
-Foundation-model research increasingly needs data about people: user state, personal histories, relationships, contact-like fields, documents, and longitudinal updates. Real user data is difficult to share, perturb, audit, or redistribute responsibly, while independently generated fake fields rarely preserve the cross-field and temporal consistency needed for controlled evaluation. We present \pf{}\ifpfpreprint\pffirstpageavailability\fi, a deterministic generator and fixed reference release of 100,000 adult synthetic Person Objects across eight locales. Each object combines a typed current snapshot, household, family, and employer links, snapshot-aligned events, normalized relational views, and generation provenance. The release contains 709,228 events, 40,338 households, 52,491 employers, and 518,564 directed relationship edges. We report evidence in separate categories: selected population-marginal comparisons, per-object invariant checks, release-wide referential and temporal closure, and coincidence/provenance screens. \pf{} is not a population-fidelity model, a rendered-text corpus, or a formal privacy mechanism. Instead, it is a responsible synthetic source layer for constructing downstream foundation-model evaluations involving memory, privacy, document understanding, record linkage, and agent state while keeping the synthetic person behind each artifact inspectable.
+Foundation-model research increasingly needs data about people: user state, personal histories, relationships, contact-like fields, documents, and longitudinal updates. Real user data is difficult to share, perturb, audit, or redistribute responsibly, while independently generated fake fields rarely preserve the cross-field and temporal consistency needed for controlled evaluation. We present \pf{}\pffirstpageavailability, a deterministic generator and fixed reference release of 100,000 adult synthetic Person Objects across eight locales. Each object combines a typed current snapshot, household, family, and employer links, snapshot-aligned events, normalized relational views, and generation provenance. The release contains 709,228 events, 40,338 households, 52,491 employers, and 518,564 directed relationship edges. We report evidence in separate categories: selected population-marginal comparisons, per-object invariant checks, release-wide referential and temporal closure, and coincidence/provenance screens. \pf{} is not a population-fidelity model, a rendered-text corpus, or a formal privacy mechanism. Instead, it is a responsible synthetic source layer for constructing downstream foundation-model evaluations involving memory, privacy, document understanding, record linkage, and agent state while keeping the synthetic person behind each artifact inspectable.
 \end{abstract}
 \section{Introduction}
 
