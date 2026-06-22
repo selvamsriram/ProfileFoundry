@@ -18,7 +18,8 @@ and `MODE=submission|preprint` to select a single PDF, or build all four variant
 - `references.bib`: bibliography source.
 - `colm2026_conference.sty`, `colm2026_conference.bst`, `acl.sty`, `acl_natbib.bst`, `natbib.sty`, and `fancyhdr.sty`: local style files used for reproducible builds.
 - `figures/`: figure assets referenced by `main.tex`.
-- `APPENDIX_RELEASED_DATA_AUDIT_DESIGNER_HANDOFF.md`: the supplied evidence handoff, retained for traceability in the complete package only.
+- Designer evidence handoff files are local-only artifacts kept outside the
+  repository with the release-design working materials.
 
 ## Build
 

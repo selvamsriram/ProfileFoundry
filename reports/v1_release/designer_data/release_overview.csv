@@ -1,8 +1,0 @@
-metric,value,notes
-sdk_version,1.0.0,local report value
-global_seed,4321,deterministic release seed
-reference_manifest_hash,11d0cf58daf037b2,reference-data manifest hash
-generation_date,2026-05-24,pinned generation date
-exported_at,2026-05-24T00:00:00Z,pinned export timestamp
-n_total,100000,profiles
-duration_seconds,238.145,release generation duration

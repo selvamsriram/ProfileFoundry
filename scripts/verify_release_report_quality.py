@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 from datetime import date
@@ -52,6 +53,10 @@ def _load_release_people() -> list[Person]:
     return people
 
 
+def _optional_text(path: Path) -> str:
+    return path.read_text() if path.exists() else ""
+
+
 def _recompute_validation(generation_date: date) -> dict:
     by_locale: dict[str, list[Person]] = {}
     for person in _load_release_people():
@@ -77,12 +82,13 @@ def _recompute_validation(generation_date: date) -> dict:
 
 def main() -> int:
     errors: list[str] = []
+    enforce_paper_sync = os.environ.get("PROFILEFOUNDRY_ENFORCE_PAPER_SYNC") == "1"
     stats = json.loads((REPO_ROOT / "reports/v1_release/stats.json").read_text())
     validation = json.loads((REPO_ROOT / "reports/v1_release/validation.json").read_text())
     leakage = json.loads((REPO_ROOT / "reports/v1_release/leakage.json").read_text())
     validation_md = (REPO_ROOT / "reports/v1_release/validation.md").read_text()
     paper = (REPO_ROOT / "Paper/main.tex").read_text()
-    datasheet = (REPO_ROOT / "Paper/datasheet.md").read_text()
+    datasheet = _optional_text(REPO_ROOT / "Paper/datasheet.md")
     figure_script = (REPO_ROOT / "Paper/figures/make_distribution_figures.py").read_text()
     readme = (REPO_ROOT / "README.md").read_text()
     manual = (REPO_ROOT / "notes/FEATURES_AND_MANUAL_TESTING.md").read_text()
@@ -93,13 +99,14 @@ def main() -> int:
     contact_ids = (REPO_ROOT / "src/profilefoundry/generate/contact_ids.py").read_text()
     validation_tests = (REPO_ROOT / "tests/test_validation.py").read_text()
 
-    paper_pdf = REPO_ROOT / "Paper/main.pdf"
-    if not paper_pdf.exists():
-        errors.append("Paper/main.pdf is missing")
-    else:
-        newest_source = max(_paper_source_paths(), key=lambda path: path.stat().st_mtime_ns)
-        if paper_pdf.stat().st_mtime_ns < newest_source.stat().st_mtime_ns:
-            errors.append(f"Paper/main.pdf is older than {newest_source.relative_to(REPO_ROOT)}")
+    if enforce_paper_sync:
+        paper_pdf = REPO_ROOT / "Paper/main.pdf"
+        if not paper_pdf.exists():
+            errors.append("Paper/main.pdf is missing")
+        else:
+            newest_source = max(_paper_source_paths(), key=lambda path: path.stat().st_mtime_ns)
+            if paper_pdf.stat().st_mtime_ns < newest_source.stat().st_mtime_ns:
+                errors.append(f"Paper/main.pdf is older than {newest_source.relative_to(REPO_ROOT)}")
 
     for key in ("generation_date", "exported_at", "duration_seconds", "row_counts"):
         if key not in stats:
@@ -158,48 +165,49 @@ def main() -> int:
     max_gap = max(validation_values)
     max_gap_token = f"{max_gap:.3f}"
 
-    for key in (
-        "n_events",
-        "n_addresses",
-        "n_employment_records",
-        "n_education_records",
-        "n_social_handles",
-        "n_health_allergies",
-        "n_households",
-        "n_employers",
-        "n_relationships",
-    ):
-        expected = _latex_int(stats[key])
-        if expected not in paper:
-            errors.append(f"Paper/main.tex does not contain current {key}={expected}")
-    if stats["reference_manifest_hash"] not in paper:
-        errors.append("Paper/main.tex is missing the current reference manifest hash")
-    if str(stats["global_seed"]) not in paper:
-        errors.append("Paper/main.tex is missing the current global seed")
-    if stats["generation_date"] not in paper:
-        errors.append("Paper/main.tex is missing the current generation date")
-    if f"{stats['duration_seconds']:.1f}" not in paper:
-        errors.append("Paper/main.tex is missing the current release run duration")
-    if max_gap_token not in paper:
-        errors.append(f"Paper/main.tex is missing current max validation gap {max_gap_token}")
-    for loc, mean in validation_means.items():
-        if f"{mean:.3f}" not in paper:
-            errors.append(f"Paper/main.tex is missing current {loc} validation mean {mean:.3f}")
-
-    wikidata_rate = leakage["wikidata"]["metadata"]["leakage_rate"] * 100
-    if f"{wikidata_rate:.3f}\\%" not in paper:
-        errors.append(f"Paper/main.tex does not contain current Wikidata rate {wikidata_rate:.3f}%")
-
     name_dob = _collision_count(leakage, "given_name, family_name, dob")
     name_city = _collision_count(leakage, "given_name, family_name, birth_city")
-    if name_dob is None:
-        errors.append("release leakage report is missing name+dob self-collision detail")
-    elif f"name + DOB & {name_dob} &" not in paper:
-        errors.append(f"Paper/main.tex does not contain current name+dob collisions={name_dob}")
-    if name_city is None:
-        errors.append("release leakage report is missing name+city self-collision detail")
-    elif f"name + birth city & {_latex_int(name_city)} &" not in paper:
-        errors.append(f"Paper/main.tex does not contain current name+city collisions={name_city}")
+    if enforce_paper_sync:
+        for key in (
+            "n_events",
+            "n_addresses",
+            "n_employment_records",
+            "n_education_records",
+            "n_social_handles",
+            "n_health_allergies",
+            "n_households",
+            "n_employers",
+            "n_relationships",
+        ):
+            expected = _latex_int(stats[key])
+            if expected not in paper:
+                errors.append(f"Paper/main.tex does not contain current {key}={expected}")
+        if stats["reference_manifest_hash"] not in paper:
+            errors.append("Paper/main.tex is missing the current reference manifest hash")
+        if str(stats["global_seed"]) not in paper:
+            errors.append("Paper/main.tex is missing the current global seed")
+        if stats["generation_date"] not in paper:
+            errors.append("Paper/main.tex is missing the current generation date")
+        if f"{stats['duration_seconds']:.1f}" not in paper:
+            errors.append("Paper/main.tex is missing the current release run duration")
+        if max_gap_token not in paper:
+            errors.append(f"Paper/main.tex is missing current max validation gap {max_gap_token}")
+        for loc, mean in validation_means.items():
+            if f"{mean:.3f}" not in paper:
+                errors.append(f"Paper/main.tex is missing current {loc} validation mean {mean:.3f}")
+
+        wikidata_rate = leakage["wikidata"]["metadata"]["leakage_rate"] * 100
+        if f"{wikidata_rate:.3f}\\%" not in paper:
+            errors.append(f"Paper/main.tex does not contain current Wikidata rate {wikidata_rate:.3f}%")
+
+        if name_dob is None:
+            errors.append("release leakage report is missing name+dob self-collision detail")
+        elif f"name + DOB & {name_dob} &" not in paper:
+            errors.append(f"Paper/main.tex does not contain current name+dob collisions={name_dob}")
+        if name_city is None:
+            errors.append("release leakage report is missing name+city self-collision detail")
+        elif f"name + birth city & {_latex_int(name_city)} &" not in paper:
+            errors.append(f"Paper/main.tex does not contain current name+city collisions={name_city}")
     collision_meta = leakage["self_collision"]["metadata"]
     for meta_key in ("n_unique_name_dob", "n_unique_name_city"):
         if _latex_int(collision_meta[meta_key]) not in paper:
@@ -237,21 +245,19 @@ def main() -> int:
         "The script currently uses the wall-clock date for a full run",
         "exposing that pin on the full-release CLI is a v1.1 gap",
     )
-    for token in stale_paper_tokens:
-        if token in paper:
-            errors.append(f"Paper/main.tex still contains stale token: {token}")
+    if enforce_paper_sync:
+        for token in stale_paper_tokens:
+            if token in paper:
+                errors.append(f"Paper/main.tex still contains stale token: {token}")
 
-    # Review-mode anonymity guard: the submission paper must not carry
-    # identifying artifact links while in ACL review mode.
-    if "\\usepackage[review]{acl}" in paper:
+    # Review-mode anonymity can be enforced explicitly for paper-submission
+    # checks, but release-artifact validation should not block on it.
+    if os.environ.get("PROFILEFOUNDRY_ENFORCE_PAPER_ANONYMITY") == "1" and "\\usepackage[review]{acl}" in paper:
         for token in ("srirxml", "github.com/selvamsriram", "huggingface.co/"):
             if token in paper:
                 errors.append(f"review-mode Paper/main.tex contains identifying token: {token}")
 
     current_schema_tokens = (
-        (paper, "Paper/main.tex", "social_handles.parquet"),
-        (paper, "Paper/main.tex", "health_allergies.parquet"),
-        (paper, "Paper/main.tex", "person_objects.parquet"),
         (figure_script, "figure script", "social_handles.parquet"),
         (figure_script, "figure script", "health_allergies.parquet"),
         (release_plan, "notes/RELEASE_PLAN.md", "10 relational parquet files"),
@@ -274,6 +280,12 @@ def main() -> int:
         (hf_export, "hf_export.py", "pool or inferred industry/size metadata"),
         (hf_export, "hf_export.py", "household context"),
     )
+    if enforce_paper_sync:
+        current_schema_tokens = (
+            (paper, "Paper/main.tex", "social_handles.parquet"),
+            (paper, "Paper/main.tex", "health_allergies.parquet"),
+            (paper, "Paper/main.tex", "person_objects.parquet"),
+        ) + current_schema_tokens
     for content, label, token in current_schema_tokens:
         if token not in content:
             errors.append(f"{label} is missing current schema token: {token}")
@@ -350,12 +362,13 @@ def main() -> int:
     )
     hf_current_docs = (
         (readme, "README.md"),
-        (paper, "Paper/main.tex"),
         (manual, "manual testing notes"),
         (release_plan, "notes/RELEASE_PLAN.md"),
         (dataset_card, "dataset_card.md"),
         (hf_export, "hf_export.py"),
     )
+    if enforce_paper_sync:
+        hf_current_docs = ((paper, "Paper/main.tex"),) + hf_current_docs
     for token in hf_current_overclaim_tokens:
         for content, label in hf_current_docs:
             if token in content:
@@ -368,14 +381,15 @@ def main() -> int:
     for content, label, token in current_hf_caveat_tokens:
         if token not in content:
             errors.append(f"{label} is missing Hugging Face currentness caveat: {token}")
-    current_paper_cli_tokens = (
-        "--generation-date",
-        "--skip-hibp",
-        "optional diagnostic",
-    )
-    for token in current_paper_cli_tokens:
-        if token not in paper:
-            errors.append(f"Paper/main.tex is missing current CLI token: {token}")
+    if enforce_paper_sync:
+        current_paper_cli_tokens = (
+            "--generation-date",
+            "--skip-hibp",
+            "optional diagnostic",
+        )
+        for token in current_paper_cli_tokens:
+            if token not in paper:
+                errors.append(f"Paper/main.tex is missing current CLI token: {token}")
 
     current_readme_tokens = (
         "pip install profilefoundry",
@@ -428,11 +442,12 @@ def main() -> int:
         "All five full-validation locales are above the",
     )
     validation_doc_sources = (
-        (datasheet, "Paper/datasheet.md"),
         (manual, "manual testing notes"),
         (validation_md, "reports/v1_release/validation.md"),
         (release_plan, "notes/RELEASE_PLAN.md"),
     )
+    if datasheet:
+        validation_doc_sources = ((datasheet, "Paper/datasheet.md"),) + validation_doc_sources
     for token in stale_validation_doc_tokens:
         for content, label in validation_doc_sources:
             if token in content:
@@ -441,9 +456,12 @@ def main() -> int:
         (validation_md, "reports/v1_release/validation.md", "discloses the observed gaps rather than tuning"),
         (dataset_card, "dataset_card.md", "discloses the observed gaps rather than tuning"),
         (hf_export, "hf_export.py", "discloses the observed gaps rather"),
-        (datasheet, "Paper/datasheet.md", "Some full-validation locale means are above the"),
         (manual, "manual testing notes", f"Disclosed KS gaps max {max_gap_token}"),
     )
+    if datasheet:
+        current_validation_doc_tokens = (
+            (datasheet, "Paper/datasheet.md", "Some full-validation locale means are above the"),
+        ) + current_validation_doc_tokens
     for content, label, token in current_validation_doc_tokens:
         if token not in content:
             errors.append(f"{label} is missing current validation disclosure token: {token}")

@@ -52,3 +52,10 @@ reports/*
 !reports/wikidata_spike.md
 !reports/hibp_audit.md
 !reports/.gitkeep
+
+# --- Local-only designer handoff artifacts ---
+paper/APPENDIX_RELEASED_DATA_AUDIT_DESIGNER_HANDOFF.md
+reports/v1_release/APPENDIX_RELEASED_DATA_AUDIT_DESIGNER_HANDOFF.md
+reports/v1_release/DESIGNER_DATA_HANDOFF.md
+reports/v1_release/ProfileFoundry_Core_100K_single_file_designer_handoff.md
+reports/v1_release/designer_data/

@@ -1,9 +1,0 @@
-locale,n_households,mean_member_count,median_member_count,max_member_count,mean_represented_child_count,mean_spouse_pair_count
-AU,3011,2.325,2.0,7,0.642,0.626
-CA,3599,2.223,2.0,6,0.572,0.593
-IE,1607,2.489,2.0,7,0.826,0.635
-IN,5451,3.669,4.0,10,1.468,0.752
-NZ,1242,2.415,2.0,7,0.754,0.615
-PH,806,3.722,4.0,8,1.842,0.784
-UK,9147,2.187,2.0,7,0.566,0.551
-US,15475,2.262,2.0,7,0.607,0.579
